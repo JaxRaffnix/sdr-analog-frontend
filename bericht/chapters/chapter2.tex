@@ -1,13 +1,45 @@
 \chapter{Konzept und Systemarchitektur}
 \label{chap:konzept}
 
-Das Blockschaltbild in Abbildung \ref{fig:blockschaltbild} zeigt den prinzipiellen Aufbau. Die Signale des SDR werden mit einem 1.5 GHz signal einer PLL gemischt um sie entweder hoch oder runter zu transferrieren.
+\section{Die Grundidee}
 
-Dabei gilt der Zusammenhang
+Das Grundkonzept des Analog Frontends besteht daraus, die Signalfrequenz auf ein hohes ISM-Band zu konvertieren. Dabei wird sich das Additionsverhalten eines Frequenzmischers zu Nutze gemacht. Mit der Einfangsfrequenz \(f_{\text{RF}}\) und dem Mischsignal \(f_{\text{LO}}\) eines Oszillators ergibt sich:
 
 \begin{align}
-    f_{\text{LO}} = k f_{\text{RF}} \pm f_{\text{IF}}, \quad k \in \mathbb{Z}
+    f_{\text{IF}} = f_{\text{LO}} \pm f_{\text{RF}}.
 \end{align}
+
+Ein Filter unterdrückt die unerwünschte Summe. Zum Hochkobertieren wird zweckmäßigerweise das Subtrahtintionsergebnis rausgefiltert.
+
+Ziel ist eine Freqquen von 2.45 GHz. Mit Eingangsignalen von 950 MHz ergibt sich eine Oszillatorfreqenv von
+
+\begin{align}
+    f_{\text{LO}} = f_{\text{RF}} - f_{\text{IF}} = \qty{2.45}{\giga\hertz} - \qty{0.95}{\giga\hertz} = \qty{1.5}{\giga\hertz}
+\end{align}
+
+\section{Transmitter}
+
+Neben dem Mischer werden noch Bandfilter benötigt, um die Harmonischen
+
+\missing\
+
+zu unterdrücken. Zusätzlich soll das Ausgangsignal noch verstärkt werden, damit bietet sich ein Power Amplifier an. 
+
+\section{Receiver}
+
+Für den Empfangspfad gilt das gleiche Prinzip. Es wird nur der das untere Frequenmischung genutzt zum runtersetzen der Frequenz.
+
+Das Blockschaltbild in Abbildung \ref{fig:blockschaltbild} zeigt den prinzipiellen Aufbau. Die Signale des SDR werden mit einem 1.5 GHz signal einer PLL gemischt um sie entweder hoch oder runter zu transferrieren.
+
+Da der Receiver üblicherweise mit geringen Freuenzstärken arbeiten bietet es sich an, das Eingangssignal bereits vor der Mischerstufe zu verstärken und zu filtern.
+
+Somit ergibt sich das Blockschaltbild aus \ref{fig:blockschaltbild}.
+
+% Dabei gilt der Zusammenhang
+
+% \begin{align}
+%     f_{\text{LO}} = k f_{\text{RF}} \pm f_{\text{IF}}, \quad k \in \mathbb{Z}
+% \end{align}
 
 \begin{figure}
     \centering
@@ -16,7 +48,17 @@ Dabei gilt der Zusammenhang
     \label{fig:blockschaltbild}
 \end{figure}
 
-\section{Oszillator Lösung}
+\section{Erzeugen der Oszillatorfrequenz}
+
+Das oben stehende Bild zeigt, dass der Aufwand für eine Oszillatorfrequenz von \qty{1.5}{\giga\hertz} nicht unerheblich ist. 
+
+Beide Pfade erhalten exakt das gleiche Oszllatorsignal. Damit werden Störungen bei der Demodulation vermieden. Der Signalsplitter teilt auch die Ausgangsleistung in zwei. Daher wird ein Verstärker genutzt, um eine hinreichend große Leistung für die Mischeranforderungen zu generieren. 
+
+Das differentielle PLL Signal wird mit einem Balun in single-ended verwandelt und mit einem Tiefpassfilter werden Störungen aus dem PLL-Output unterdrückt. 
+
+Die PLL selbst benötigt noch ein Referenzsignal. Dieses wird durch einen temperaturkontrollierten Oszillator mit einigen MHz erzeugt. 
+
+% \subsection{Oszillator Lösung}
 
 Ein großes Problem war schwer zu lösen und hat daher den Zeitplan gesprengt: für 2.5 GHZ signale mit 900 MHz input ist eine Oszillatorfrequenz von 1.5 GHz notwendig. Kein VCO oder TXO kann diese mit Quatkristallen liefern. 
 
