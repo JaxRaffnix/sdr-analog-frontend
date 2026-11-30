@@ -1,129 +1,102 @@
-\chapter{PCB Design und Layout}
+\chapter{Simulation}
+\label{chap:simulation}
 
-\section{layer stack}
+Nachdem die grundlegende Architektur festgelegt wurde, wurde ihre Richtigkeit mit idealen Komponenten simuliert. Wie zu erwarten war, konnte das Signal erfolgreich hochkonvertiert und unerwünschte Frequenzanteile unterdrückt werden.
 
-layer 1: komponents, high speed signals, ground pour
-layer 2: ground plane
-layer 3: split planes vor 3.3 und 1.8 v
-layer 4: some low speed data routing
+Im nächsten Schritt wurden konkrete Bauteile für die benötigten Module ausgewählt. Details werden in Kapitel \ref{chap:pcb} weiter erläutert. Im Folgenden werden hingegen die Simualtionsergebnisse betrchtet.
 
-via stitching um ground pour auf top layer niedrigohmig zu verbinden.
+Dazu wurden die Informationen aus den Datenblättern übernommen. Für das Amplitudenverhalten wurden die Tabellenwerte interpoliert.
 
-Aisler was selected as the manufacturer. The following 4-layer stackup was chosen from the manufacturers' portfolio:
-- 4 Layer
-- 1.6 mm Thickness
-- 35 µm ENIG Surface Finish
-- FR4 TG 150°C Base material 
+\section{Leistungsabschätzung}
 
-\section{Board Größe}
+Gemäß unten stehender Tabelle \ref{tab:dc} beträgt die zu erwatende Leistungsaufnahme insgesamt \qty{4.1}{\watt}. In Spitze sind \qty{5.2}{\watt} zu erwaten. Dies ist unter der Annahme, dass der LDO selbst keine Verluste verursacht.
 
-In order to get a good signal integrity for the high speed traces, they should be as short as possible. This means the path from one the input connector to the output connector should be very narrow. So both Rx and Tx paths are placed parallel to each other.
+Der LDO kann laut Datenblatt maximal mmit \missing\ betrieben werden. Wie \ref{tab:dc_3v3} zeigt, wird dieser Grenzwert nicht überschritten.
 
-The SMA pins are placed so that one side of the board can be connected to the SDR with Tx in and Rx out. The other side will be connected to antennas with Tx out and Rx in.
+\begin{table}
+    \begin{subtable}[t]{0.45\linewidth}
+        \centering
+        \begin{tabular}{l r r}\toprule
+            Bauteil & \multicolumn{2}{r}{Leistung (W)}\\\cmidrule{2-3}
+            & Typisch & Maximal \\\midrule
+            PLL & 0.41 & 0.59 \\
+            ATX & 0.01 & 0.01 \\ \midrule
+            Gesamt & 0.42 & 0.6 \\\bottomrule
+        \end{tabular}
+        \subcaption{3.3 V Versorgungsspannung}
+        \label{tab:dc_3v3}
+    \end{subtable}
+    \hfill
+    \begin{subtable}[t]{0.45\linewidth}
+        \centering
+        \begin{tabular}{l r r}\toprule
+            Bauteil & \multicolumn{2}{r}{Leistung (W)}\\\cmidrule{2-3}
+            & Typisch & Maximal \\\midrule
+            PSA3 & 0.29 & 0.33 \\
+        SE2576 & 2.5 & 3.25 \\
+        HMC & 0.45 & 0.45 \\\midrule
+        Gesamt & 3.24 & 4.03 \\\bottomrule
+        \end{tabular}
+        \subcaption{5 V Versorgungsspannung}
+        \label{tab:dc_5v}
+    \end{subtable}
+    \caption{DC Leistungsaufnahme}
+    \label{tab:dc}
+\end{table}
 
-In Order to keep the board narrow, the IO connections and power supply are placed all to the left and right of the signal paths.
+\section{Oszillator}
 
-The oscialltor interacts with both paths and is thereby placed between them.
-
-The resulting board dimensions are:
-- Width: 204.7 mm
-- Height: 68.5 mm
-
-
-Damit ist die anforderung der damplötmaschine von maximal 250 x 250 mm eingehalten.
-
-\section{Transmission Lines}
-
-Für die hochfrequenten Signale wurde eine Transmission Line with Microstrip verwendet. Auf Layer 2 ist eine durchgehende Groundplane. Das Groundlayer auf Layer 1 hat einen mindestabstand von 
-
-\begin{align}
-    d = \frac{1}{10} f_{\text{signal}} = \frac{1}{10} \qty{2.5}{\giga\hertz} = \qty{10}{\centi\metre}
-\end{align}
+Wenn die PLL korrekt eingestellt ist, erzeugt der Ausgangsamplifier eine Signalstärke von 7.6 dBm und damit im Rahmen der späteren Bauteile.
 
 \begin{figure}
     \centering
-    \includegraphics[width=\imagewidthfactor\columnwidth]{media/Transmission_Line}
-    \caption{Transmission Line Calculations.}
-    \label{fig:transmission_line}
+    \includegraphics[width=\imagewidthfactor\columnwidth]{media/Oszillator}
+    \caption{Blockschaltbild des SDR Frontends.}
+    % \label{fig:blockschaltbild}
 \end{figure}
 
-High Frequency tracks are designed as microstrip lines. They are single ended with an impedance of 50 Ohm. frequencies of 0.9 Ghz, 1 GHz, 1.5 GHz, 2.4-2.5 GHz are used.
+Operating Range: The PLL is stable with an output power between 0.4 dBm and 3.3 dBm.
+Mixer Requirement: This configuration ensures the required 7 dBm LO input power is achieved at the mixer port.
 
-The manufacturer recommends 
-**W = 295 um.**
+\section{Receiver}
 
-With the KiCad calculator, this was the result:
-- er = 4,3
-- H = 0.14 mm
-- T = 0,035 mm
-- R = 50 OHm
-- f =  0,9 Ghz, 1,5 Ghz, 2,5 Ghz
-=> W  = 235,843 um
+Sensitivity: At -100 dBm input, the receiver provides a gain of 15.95 dB (-84.05 dBm output), resulting in an SNR of -30.23 dB.
 
+ADC Constraints: To keep the ADC below the full-scale limit (1 dBm), input power must remain below -15 dBm (resulting in an SNR of 54.77 dB).
 
-Track Width und Clearance
+Protection: The integrated power limiter clamps the output to a maximum of 6 dBm, protecting the ADC (max 14.6 dBm) against input signals. This has been tested with signals up to 50 dBm.
 
-Power, GND
-wire width 0,381 mm
-clearance 0,2032 mm
+The thermal starting point is modeled as -174 dBm/Hz and the receiver bandwidth is 100 MHz, giving an initial noise floor of -94.00 dBm.
 
-default
-rack width 0,2032 mm
-clearance 0,1524 mm
+The final modeled receiver SNR is 33.42 dB at the ADC analysis point, with 5.58 dB cumulative noise figure.
 
-Vias
+\begin{figure}
+    \centering
+    \includegraphics[width=\imagewidthfactor\columnwidth]{media/Receiver}
+    \caption{Blockschaltbild des SDR Frontends.}
+    % \label{fig:blockschaltbild}
+\end{figure}
 
-via size 0.6096 mm
-via hole 0.3048 mm
+\begin{figure}
+    \centering
+    \includegraphics[width=\imagewidthfactor\columnwidth]{media/snr}
+    \caption{Blockschaltbild des SDR Frontends.}
+    % \label{fig:blockschaltbild}
+\end{figure}
 
-Each via can carry roughly 0.5 A. To reduce disturbances and resistance, multiple vias are placed in parallel.
+\section{Transmitter}
 
-Pours and Via Stitching
+Der Power amplifier liefert 25.44 dBm und in der Simulation wird das Nutzsignal korrekt auf 2.45 GHz konvertiert. die OIP3 und P1dB punkte werden nicht überschritten und harmonics werden hinreichend unterdrückt.
 
-On layer 1, a ground pour is used. For via stitching, the plugin `kicad-action-scripts` was used. Distance between vias should be less than lambda/20. At 2.4 GHz, lambda = 125 mm. The distance between vias should therefore be less than 6.25 mm. Selected value is:
-- Spacing: 4 mm
-- size 0.6096 mm
-- drill 0.3048 mm
+Analysis assumes a DAC sample frequency of 7 GHz.
 
-The vias size is used from the vias gnd definition, see section above.
-
-% TODO: fix the calculation
-
-\section{User Input Output}
-
-Every GPIO Pin has a 100 Ohm current limiting resistor in series. Every IO pin on the PCb requires 3.3V or higher for digital HIgh.
-
-There is one analog output signal, the Power Detection of the Power Amplifier for the Tx path. a PWM generator is used to convert it to a digitial signal.
-
-Every digital I/O is passed trough a driver with 3.3 V. and then to pin header with 2,54 mm pitch.
-
-For the input pins, a 3-pin-header is used. Using a jumper, the pin can be connected to GND or 3.3V to select High or Low. Alterantively, the pin can be connected to the GPIO pin of the RFSoC. 
-
-The PLL uses a SPI connection. A level shifter is used to connect the pins to the SPI master. With a NMOS transistor, the level shifter is disabled when no Vcc is supplied by the SPI pin.
-
-\section{Status lEDs}
-
-Jeder Power Rail hat eine power good LED. 
-
-Also, digital Outputs for IC status get a LED.
-- Load Management Power Faulty
-- 3.3 V LDO Faulty
-- PLL Lock Detected
-
-Some Input pins also get a LED:
-- Load Management Enable
-- Amplifier Enable
+Maximum Output: The RFSoC DAC outputs up to 6.5 dBm, resulting in a system output of 25.54 dBm at the antenna port without exceeding amplifier compression limits.
+Target Output: At an input power of -18.5 dBm, the system produces 0.54 dBm at 2.45 GHz.
 
 
-\section{Power Management}
-
-The PCB is designed for a 5V Barrel Jack with max 3A output current. The simulation in [power.py](../simulation/power.py) shows an expected power consumption of 3W and a maximum of 4.5W. So a maxmimal current of 1A is expected.
-
-The LDO can output up to 200 mA. From simulation, the expected value is 130 mA and the peak is 180 mA.
-
-On the input side, a ESD Protection, Revers Polarity Protection and Noise Reduction with Ferrite Bead and Capacitors is used.
-The load management IC provides overcurrent and overtemperature protection. It is hot-plug capable.
-
-**Both the Manual Switch and the GPIO Pin have to be active for the load management to work!**
-
-% TODO: add power calulcation als tabelle
+\begin{figure}
+    \centering
+    \includegraphics[width=\imagewidthfactor\columnwidth]{media/Transmitter}
+    \caption{Blockschaltbild des SDR Frontends.}
+    % \label{fig:blockschaltbild}
+\end{figure}
