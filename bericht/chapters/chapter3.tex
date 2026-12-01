@@ -1,88 +1,66 @@
-\chapter{PCB Design und Layout}
+\chapter{PCB-Design und Layout}
 \label{chap:pcb}
 
-Nachdem in Kapitel \ref{chap:konzept} die grundlegende Architektur erfasst wurde und in Kapitel \ref{chap:simulation} die Fubktionalität gezeigt wurde, konnte im nächsten Schritt das PCB Design beginnenn. Dabei ist anzumerken, dass Simulation und Komponentenauswahl fließend ineinander übergingen. Sobald Bauteile mit den nötigen Anforderungen ausgewählt wurden, wurden die Informationen aus dem Datenblatt in die Simulation hinzugefügt. Auf diese Weise konnte ideales Verhalten nach und nach durch reale Bauteile ersetzt werden.
+Nachdem in Kapitel \ref{chap:systemarchitektur} die grundlegende Architektur festgelegt wurde, konnte im nächsten Schritt der Entwurf der Leiterplatte (PCB) beginnen. 
+Dabei ist anzumerken, dass Simulation und Komponentenauswahl fließend ineinander übergingen. Sobald Bauteile mit den nötigen Anforderungen ausgewählt wurden, wurden die Informationen aus dem Datenblatt in die Simulation hinzugefügt. Auf diese Weise konnte ideales Verhalten nach und nach durch reale Bauteile ersetzt werden.
 
-Um die Auswahl der Komponenten bei einschlägigen Distributoren einzuschränken, wurden relevante Parameter verschiedener Kandidaten miteinander verglichen. Aufgrund der Abhängigkeiten der Komponenten untereinander konnten schließlich finale Entscheidungen in Bezug auf Performance und Kosten getroffen werden.
+Um die Auswahl der Komponenten bei einschlägigen Distributoren einzuschränken, wurden relevante Parameter und Verfügbarkeit verschiedener Kandidaten miteinander verglichen. Aufgrund der Abhängigkeiten der Komponenten untereinander konnten schließlich finale Entscheidungen in Bezug auf Performance und Kosten getroffen werden.
 
-In diesem Prozess zeigte sich beispielsweise die notwendigkeit eines Verstärkers nach dem Signalteiler der PLL auf.
+In diesem Prozess zeigte sich beispielsweise die Notwendigkeit eines Verstärkers nach dem Signalteiler der PLL auf.
 
-\section{PCB Konzept}
+\section{Grundlegendes Konzept zur PCB}
+
+Wann immer möglich wurde auf die Referenzdesigns oder Evaluierungsboards zurückgegriffen, um passende Komponenten auszuwählen.
 
 \subsection{Power Management}
 
-The PCB is designed for a 5V Barrel Jack with max 3A output current. The simulation in [power.py](../simulation/power.py) shows an expected power consumption of 3W and a maximum of 4.5W. So a maxmimal current of 1A is expected.
+Es wird ein 5V Barrel Jack für die Eingangsspannung verwendet. Die zulässige Stromaufnahme beträgt 3 A, aus \ref{chap:simulation} zeigt sich ein maximaler Strom von 1 A.
 
-The LDO can output up to 200 mA. From simulation, the expected value is 130 mA and the peak is 180 mA.
+Der LDO kann bis zu 200 mA liefern. Aus der Simulation ergibt sich ein erwarteter Wert von 130 mA und ein Peak von 180 mA.
 
-On the input side, a ESD Protection, Revers Polarity Protection and Noise Reduction with Ferrite Bead and Capacitors is used.
-The load management IC provides overcurrent and overtemperature protection. It is hot-plug capable.
-
-**Both the Manual Switch and the GPIO Pin have to be active for the load management to work!**
-
-% TODO: add power calulcation als tabelle
+Ferritperlen, ES-Schutz, Kondensatoren, Verpolungsschutz wurden aus dem Konzept umgesetzt. Um das Load Management zu aktivieren, muss sowhl der manuelle Schalter als auch der GPIO Pin (über z.b. Steckbrücken) aktiv sein.
 
 
-\subsection{Status LEDs}
+\subsection{Status-LEDs}
 
-Jeder Power Rail hat eine power good LED. 
-
-Also, digital Outputs for IC status get a LED.
-- Load Management Power Faulty
-- 3.3 V LDO Faulty
-- PLL Lock Detected
-
-Some Input pins also get a LED:
-- Load Management Enable
-- Amplifier Enable
-
-\section{User Input und Output}
-
-Every GPIO Pin has a 100 Ohm current limiting resistor in series. Every IO pin on the PCb requires 3.3V or higher for digital HIgh.
-
-There is one analog output signal, the Power Detection of the Power Amplifier for the Tx path. a PWM generator is used to convert it to a digitial signal.
-
-Every digital I/O is passed trough a driver with 3.3 V. and then to pin header with 2,54 mm pitch.
-
-For the input pins, a 3-pin-header is used. Using a jumper, the pin can be connected to GND or 3.3V to select High or Low. Alterantively, the pin can be connected to the GPIO pin of the RFSoC. 
-
-The PLL uses a SPI connection. A level shifter is used to connect the pins to the SPI master. With a NMOS transistor, the level shifter is disabled when no Vcc is supplied by the SPI pin.
-
-\section{Leiterplattenauswahl}
-
-Der Hersteller Aisler wurde als Fertiger vorgebeben. Aufgrund der zu erwartenden Komplexität im Layout wurde ein 4 Lage gewählt, diese teilen sich folgendermaßen auf:
-
-\begin{enumerate}
-    \item Signal Layer, RF Signals, Ground Pour
-    \item Massenlage
-    \item \qty{5}{\volt} und \qty{3.3}{\volt} Versorgunsspannung
-    \item Signal Layer, low speed
-\end{enumerate}
-
-Der Hersteller gibt folgende Daten zum ausgewählten Layerstack an:
+Zur Überwachung und zum schnelleren debuggen wurden Leuchtdioden verwendet:
 
 \begin{description}
-    \item[Dicke] 1.6 mm
-    \item[Oberflächenmaterial] 35 µm ENIG
-    \item[Grundmaterial] FR4 TG 150°C
+    \item[Versorgungsschienen:] Power-Good-LED für Versorgungsspannungen \qty{5}{\volt}, \qty{3.3}{\volt} und  Eingangsspannung.
+    \item[Digitale Eingänge:] Status-LEDs für \textit{Load Management Enable}, \textit{Amplifier Enable}.
+    \item[Digitale Ausgänge:] Status-LEDS für \textit{Load Management Faulty}, \textit{LDO Faulty}, \textit{PLL Lock Detected}.
 \end{description}
 
-Die Massenfläche auf der obersten Lage wurde mithilfe von via stitching auf das Massenpotential gezogen. Damit werden Potentialunterschiede der Vss-Anaschlüsse vermieden. Nach der Grundregel sollte der Abstand der Vias mit Signalfrequenzen von \(f = \qty{2.5}{\giga\hertz} \) mindestens
+\section{Ein- und Ausgänge}
 
-\begin{align}
-    d = \frac{\lambda}{20} = \frac{c}{20 f} = \qty{5.99}{mm}
-\end{align}
+Sämtliche GPIO-Pins verfügen über serielle Vorwiderstände von \qty{100}{\ohm} zur Strombegrenzung und zum Schutz. Für digitale High-Pegel ist an den IO-Pins eine Spannung von \qty{3.3}{\volt} oder höher erforderlich.
 
-betragen.
+Als analoger Ausgang ist die Leistungsdetektion (\textit{Power Detection}) des Leistungsverstärkers im Sendepfad vorgesehen. Mittels eines PWM-Generators wird dieses Signal für die Weiterverarbeitung aufbereitet.
 
+Alle digitalen Ein- und Ausgänge werden zur Pegelanpassung über Treiberbausteine mit \qty{3.3}{\volt} Logikpegel geführt und auf eine Stiftleiste mit einem Rastermaß von \qty{2.54}{\milli\meter} herausgeführt. Die Konfiguration der Eingangspins erfolgt über 3-Pin-Stiftleisten: Mittels Jumpern kann ein Pin wahlweise fest auf Masse (GND) oder \qty{3.3}{\volt} gelegt oder alternativ direkt mit einem GPIO-Pin des RFSoC verbunden werden.
+
+Die Anbindung der PLL erfolgt über eine SPI-Schnittstelle. Ein Pegelwandler (\textit{Level Shifter}) sorgt für die Kompatibilität der Signalpegel mit dem SPI-Master; über einen NMOS-Transistor wird der Pegelwandler automatisch deaktiviert, sofern keine Versorgungsspannung vom SPI-Master anliegt. Für die Hochfrequenzsignale (RF) kommen standardmäßige 50-$\Omega$-SMA-Buchsen zum Einsatz.
+
+\section{Leiterplattenwahl}
+
+Als Fertiger der Leiterplatte wurde der Hersteller Aisler vorgegeben. Aufgrund der zu erwartenden Komplexität im Layout wurde ein 4-lagiger Aufbau gewählt, diese teilen sich folgendermaßen auf:
+
+\begin{enumerate}
+    \item Hochfrequenzsignale, umgeben von einer Massefläche
+    \item Massenfläche
+    \item Flächen für die Versorgungsspannungen \qty{5}{\volt} und \qty{3.3}{\volt}
+    \item niederfrequente Signale
+\end{enumerate}
+
+Der Hersteller gibt für den Lagenaufbau eine Gesamtdicke von \qty{1.6}{\milli\meter}, eine Oberflächenbeschichtung \qty{35}{\micro\meter} Kupfer, chemisch Gold (\textit{ENIG}) und ein Basismaterial von FR4 ($T_g \ge \qty{150}{\degreeCelsius}$) an.
 
 \section{Dimensionierung der PCB}
 
-Before das eigentliche Layouting begann, wurden die Komponenten nach Gruppen sortiert und die benötige Boardgröße wurde abgeschätzt. Da die Damplötmaschine maximal 250 x 250 mm verarbeiten kann, ist dies ein hartes Limit.  
+Bevor das eigentliche Routing begann, wurden die Komponenten nach Funktionsgruppen sortiert und die benötige Boardgröße wurde abgeschätzt. Denn die Damplötmaschine kann maximal  \qty{250}{\milli\meter} $\times$ \qty{250}{\milli\meter} verarbeiten.
 
-Hochfrequenzsignale sollten eine möglichst kurze Leiterbahn haben, um Verluste und Matchingprobleme zu vermeiden. Aus diesem Grund wird die Strecke vom Eingang bis zum Ausgang eines Pfades möglichst kurz gehalten. Dadurch wird es notwendig, alle anderen Funktionsgruppen links und rechts der Pfade anzuordnen. Die PLL wird an beiden Pfaden benötigt; zweckmäßig wird sie zwischen Transmitter und Receiver gelegt. Die IO und Power Pins kommen an den Rand der Platine.
+Hochfrequenzsignale erfordern eine möglichst kurze Leiterbahn, um Verluste und Fehlanpassungen zu vermeiden. Aus diesem Grund wird die Strecke vom Eingang bis zum Ausgang eines Pfades möglichst kurz und geradlinig gehalten. Andere Gruppen, wie Stromversorgung, Steuerlogik und Oszillator wurden links und rechts der Pfade angeordnet. Die PLL wird an beiden Pfaden benötigt; zweckmäßig wird sie zwischen Transmitter und Receiver gelegt. Die digitalen I/O-Anschlüsse sowie die Versorgungsanschlüsse wurden an den Rand der Platine gelegt.
 
-Außerdem wurde darauf geachtet, dass die SMA-Anschlüsse für das SDR -- also Tx in und Rx out -- auf der gleichen Seite liegen.
+Außerdem wurde darauf geachtet, dass die SMA-Anschlüsse für das SDR -- also Tx-Eingang und Rx-Ausgang -- auf der gleichen Seite liegen.
 
 \begin{figure}
     \centering
@@ -91,13 +69,15 @@ Außerdem wurde darauf geachtet, dass die SMA-Anschlüsse für das SDR -- also T
     \label{fig:3d_render}
 \end{figure}
 
-Die finalen Dimensionen der Platine sind 204.7 x 68.5 mm.
+Das 3D-Render der finalen Leiterplatte ist in Abbildung~\ref{fig:3d_render} dargestellt. Die endgültigen Abmessungen der Platine betragen \qty{204.7}{\milli\meter} $\times$ \qty{68.5}{\milli\meter}.
 
 \section{Leiterbahnen}
 
 \subsection{Transmission Lines}
 
 Für die hochfrequenten Signale wurde eine Transmission Line with Microstrip verwendet. Auf Layer 2 ist eine durchgehende Groundplane. Das Groundlayer auf Layer 1 hat einen mindestabstand von 
+
+% TODO: richtige formel verwenden!
 
 \begin{align}
     d = \frac{1}{10} f_{\text{signal}} = \frac{1}{10} \qty{2.5}{\giga\hertz} = \qty{10}{\centi\metre}
@@ -142,3 +122,9 @@ via size 0.6096 mm
 via hole 0.3048 mm
 
 Each via can carry roughly 0.5 A. To reduce disturbances and resistance, multiple vias are placed in parallel.
+
+Die Massenfläche auf der obersten Lage wurde mithilfe von via stitching auf das Massenpotential gezogen. Damit werden Potentialunterschiede der Vss-Anaschlüsse vermieden. Nach der Grundregel sollte der Abstand der Vias mit Signalfrequenzen von \(f = \qty{2.5}{\giga\hertz} \) mindestens
+\begin{align}
+    d = \frac{\lambda}{20} = \frac{c}{20 f} = \qty{5.99}{mm}
+\end{align}
+betragen.

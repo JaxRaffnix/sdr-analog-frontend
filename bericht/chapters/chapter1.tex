@@ -1,18 +1,16 @@
 \chapter{Motivation und Aufgabenstellung}
+\label{chap:motivation}
 
-Ziel dieser Projektarbeit ist es, ein analoges Frontend für ein Software-Defined-Radio zu entwicklen mit der Aufgabe, die Frequenz von Eingangs- und Ausgangssignalen zu verändern.
+Software-defined Radios (SDR) haben vielfältige Anwendungsbereiche wie Amateurfunk, Satellitenkommunikation, Funküberwachung und Geolokalisierung. Um den effektive nutzbaren Frequenbereich und Bandbreite eines bestehenden Systems zu erweitern, wurde im Rahmen dieser Projektarbeit ein analoges Frontend entwickelt als PCB. Das SDR wird mit dem RFSoC \cite{RFSoC} realisiert und ist nicht Bestandteil dieser Arbeit.
 
-So werden 900 MHz Signale des SDR auf 2.5 GHz konvertiert. bandbreite 100 mhz
+Das SDR arbeitet mit einer Signalfrequenz von \qty{850}{\mega\hertz} und soll auf \qty{2.45}{\giga\hertz} konvertiert werden; sowohl der Sende- als auch der Empfangspfad müssen berücksichtigt werden. Die nutzbare Bandbreite beträgt \qty{100}{\mega\hertz}.
 
-Die Anforderung war, mit dem RFSoC \cite{RFSoC} ADC und Dac einagng/ausgang kompatibel zu sein. 
+Es wurden folgende Anforderungen gestellt:
+\begin{itemize}
+    \item Für den Sende- und für den Empfangsweg wird eine einstellbare Verstärkung gewünscht.
+    \item Ein mögliches Netzbrummen darf den Signalpfad nicht stören.
+    \item Im relevanten Frequenzband soll der SNR 80 dB betragen. %Die Eingangsleistung wurde nicht spezifiziert.
+    \item Unerwünschte Frequenzanteile, Leistungsverluste durch das Konvertieren der Signals mit einem Frequenzmischer müssen mit Filtern und Verstärkern unterdrückt werden.
+\end{itemize}
 
-Im freqenzband soll der SNR 80 dB betragen bei einer eingangsstärke von ??
-
-Außerdem wurde ein Power clipping gewünscht, um die maximale Eingangsleistung des ADC nicht zu übersteigen.
-
-Netzbrummen darf den Signalpfad nicht stören.
-
-Einstellung der Verstärkung für Sende- und Empfangsweg.
-
-
-Vorteile: kleinere antenne, laut ISM mehr bandbreite im kanal erlaubt. private nutzung ist problemlos möglich.
+Der RFSoC darf nicht überlastet werden. Aus diesem Grund darf die maximale Eingangsleistung des ADC von \qty{14.6}{\dbm} nicht überschritten werden. Die mögliche Ausgangsleitung des DAC liegt \qtyrange{-18.5}{6.6}{\dbm}. Alle Terminierungen sind single ended mit \qty{50}{\ohm}.
