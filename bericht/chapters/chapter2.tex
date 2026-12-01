@@ -3,7 +3,7 @@
 
 Im Folgenden wird das Grundkonzept des analogen Frontends beschrieben. Dabei wird auf die einzelnen Komponenten eingegangen und die Systemarchitektur erläutert. 
 
-Während der Entwicklung wurde die Funktionalität des Konzepts simuliert. An dieser Stelle wird jedoch auf die Wiedergabe der Ergebnisse verzichtet, da in Kapitel \ref{chap:simulation} eine detaillierte Simulation mit Verhalten aus den Datenblättern der Bauteile durchgeführt wurde.
+Während der Entwicklung wurde die Funktionalität des Konzepts simuliert. An dieser Stelle wird jedoch auf die Wiedergabe der Ergebnisse verzichtet, da in Kapitel \ref{chap:simulation} eine detaillierte Simulation mit Informationen aus den Datenblättern der Bauteile durchgeführt wurde.
 
 \section{Konvertieren der Signalfrequenz}
 
@@ -19,17 +19,17 @@ Durch ein passend dimensioniertes Filter werden unerwünschte Mischprodukte unte
 \begin{align}
     f_{\text{LO}} = f_{\text{RF}} - f_{\text{IF}} = \qty{2.45}{\giga\hertz} - \qty{0.85}{\giga\hertz} = \qty{1.60}{\giga\hertz}.
 \end{align}
-Zusätzlich zu den idealen Mischprodukten müssen weitere Frequenzanteile beachtet und unterdrückt werden. So erzeugt der Mischer Harmonische des Oszillatorsignals. Hier gilt der Zusammenhang:
+Zusätzlich zu den idealen Mischprodukten müssen weitere Frequenzanteile beachtet und unterdrückt werden. So erzeugt der Mischer Harmonische des Oszillatorsignals. Es gilt der Zusammenhang:
 \begin{align}
     f_{\text{out}} = k \cdot f_{\text{LO}} \pm m \cdot f_{\text{in}}, \quad k, m \in \mathbb{N}_0.
 \end{align}
 
 \section{Verstärker, Filter und Leistungsbegrenzung}
 
-Um im Empfangspfad eine hohe Signalqualität mit einem hohen Signal-Rausch-Verhältnis (SNR) und im Sendepfad eine ausreichende Ausgangsleistung zu erzielen, werden gezielt Verstärker eingesetzt.
+Um im Empfangspfad eine hohe Signalqualität mit einem hohen Signal-Rausch-Verhältnis (SNR) und im Sendepfad eine ausreichende Ausgangsleistung zu erzielen, werden verschiedene Verstärker eingesetzt.
 Da der Empfänger eingangsseitig üblicherweise mit geringen Signalpegeln arbeitet, bietet es sich an, das Signal bereits vor der Mischerstufe zu verstärken.
 
-Um die Verstärkung des LNA am Empfänger zu optimieren, filteret ein Bandpassfilter bereits vor der Verstärkung unerwünschte Frequenzanteile heraus. Dies reduziert die Wahrscheinlichkeit, dass der Mischer durch zu hohe Pegel in die Sättigung getrieben wird.
+Um die Verstärkung des LNA am Empfänger zu optimieren, filteret ein Bandpassfilter bereits vor der Verstärkung unerwünschte Frequenzanteile heraus. Dies reduziert die Wahrscheinlichkeit, dass der Mischer durch zu hohe Pegel in Sättigung gerät.
 
 Um sicherzustellen, dass die erlaubte Eingangsleistung am ADC des RFSoC nicht überschritten wird, sorgt ein Leistungsbegrenzer dafür, dass Leistungen über \qty{6}{\dbm} stark gedämpft werden.
 
@@ -37,7 +37,7 @@ Um sicherzustellen, dass die erlaubte Eingangsleistung am ADC des RFSoC nicht ü
 
 Um Unterschiede in der Modulation/Demodulation zu minimieren, muss das Oszillatorsignal möglichst identisch auf dem Sende- und Empfangspfad sein. 
 
-Falls beide Pfade vom gleichen Geräte ausgeführt werden, kann mit einem einzigen Oszillator, gesplittet auf beide Pfade, gearbeitet werden. Daher wird auf einer Platine das Signal mit einem Powersplitter aufgeteilt. Dies halbiert jedoch die Ausgangsleistung, sodass nachgeschaltete Verstärker notwendig sind, um die für den Mischer erforderlichen Pegel bereitzustellen. Zudem müssen unerwünschte Oberwellen des Oszillators oder Gleichanteile durch geeignete Filter unterdrückt werden.
+Falls beide Pfade vom gleichen Geräte ausgeführt werden, kann mit einem einzigen Oszillator, gesplittet auf beide Mischer, gearbeitet werden. Daher wird auf einer Platine das Signal \(f_{\text{LO}}\) mit einem Powersplitter aufgeteilt. Dies halbiert jedoch die Ausgangsleistung, sodass nachgeschaltete Verstärker notwendig sind, um die für den Mischer erforderlichen Pegel bereitzustellen. Zudem müssen unerwünschte Oberwellen des Oszillators oder Gleichanteile durch geeignete Filter unterdrückt werden.
 
 \subsection{Auswahl des Oszillatortyps}
 
