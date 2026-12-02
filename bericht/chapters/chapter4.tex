@@ -1,7 +1,7 @@
 \chapter{Simulation}
 \label{chap:simulation}
 
-Die hier gezeigte Simulation hatte Auswirkungen sowohl auf die Wahl der Bauteil als auch auf das Design der Leiterplatte. Zum geringen Maße haben Simulationsergebnisse dazu geführt, kleinere Änderungen am Konzept vorzunehmen. Die grundsätzliche Idee des analogen Frontends konnte damit validiert werden.
+Die hier gezeigte Simulation hatte Auswirkungen sowohl auf die Wahl der Bauteil als auch auf das Design der Leiterplatte. Zum geringen Maße haben Simulationsergebnisse dazu geführt, kleinere Änderungen am Konzept vorzunehmen. Die grundsätzliche Idee des analogen Frontends konnte damit validiert werden. Die Simulation wurde mit Python-Skripten und selbst erstellen marimo Noteboks erstellt. Zur Modellierung der Bauteile und ihres physikalischen Verhaltens wurde KI verwendet. 
 
 Dazu wurden die Informationen aus den Datenblättern übernommen. Für das Amplitudenverhalten wurden die Tabellenwerte interpoliert.
 
@@ -73,26 +73,35 @@ Dazu wurden die Informationen aus den Datenblättern übernommen. Für das Ampli
 
     \begin{figure}
         \centering
-        \includegraphics[width=\imagewidthfactor\columnwidth]{media/Transmitter}
+        \includegraphics[width=0.8\columnwidth]{media/Transmitter}
         \caption{Frequenzsimulation des Transmitters.}
         \label{fig:sim_transmitter}
     \end{figure}
 
+    Die Signalleistung am Leistungsverstärker muss kleiner als der \(P_{\text{1dB}} = \qty{32.5}{\dbm}\) und \(P_{\text{OIP3}} = \qty{40}{\dbm}\) sein. Die Simulation zeigt, dass die Signalleistung am Leistungsverstärker \qty{25.51}{\dbm} beträgt und damit die Anforderungen erfüllt werden.
+
 
     \section{Frequenzspektrum des Receivers}
 
+    Für den Receiver müssen einige Anforderungen erfüllt werden, um das korrekte Verhalten aller Komponenten sicherzustellen. 
+    \begin{enumerate}
+        \item Die Ausgangsleistung des rauscharmen Verstärkers (LNA) muss kleiner sein als die maximal mögliche Ausgangsleistung \(P_{\text{max}} = \qty{13}{\dbm}\), \(P_{\text{1db}} = \qty{22}{\dbm}\) und \(P_{\text{OIP3}} = \qty{37}{\dbm}\).
+        \item Der zweite Verstärker muss unterhalb von \(P_{\text{1db}} = \qty{22.3}{\dbm}\) und \(P_{\text{OIP3}} = \qty{41.8}{\dbm}\) betrieben werden.
+        \item Der Leistungsbegrenzer muss mit weniger als \(P_{\text{in}}=\qty{6}{\dbm}\) angetrieben werden. Die Ausgangsleistung daf nicht mehr als \(P_{\text{out}} = \qty{40}{\dbm}\) betragen.
+        \item Die Eingangsleistung am ADC darf nicht größer als die Vollauflösung bei \qty{1}{\dbm} liegen. Ein Abstand von \qty{3}{\dbm} zu diesem Wert wäre besser. Alle Frequenzen sollten innerhalb der Bandbreite von \qty{6}{\giga\hertz} liegen. Die maximale Eingangsleistung am ADC beträgt \qty{14.6}{\dbm}. Falls frequnzen oberhalb dernyquist frequenz von \qty{2.5}{\giga\hertz} liegen, werden sie durch den ADC nicht mehr korrekt abgetastet.
+    \end{enumerate}
 
+    Um das Verhalten des Empfängers zu simulieren, werden zwei Eingangssignale verwendet. Ein Nutzsignal bei \qty{2.45}{\giga\hertz} und ein Störsignal bei \qty{2.5}{\giga\hertz}. Durch die Demodulation ergeben sich die Frequnezen
+    \begin{align}
+        f_{\text{IF, Nutz}} = f_{\text{LO}} - f_{\text{IF, Nutz}} = \qty{1.6}{\giga\hertz} - \qty{2.45}{\giga\hertz} = \qty{-0.85}{\giga\hertz} \\
+        f_{\text{IF, Stör}} = f_{\text{LO}} - f_{\text{IF, Stör}} = \qty{1.6}{\giga\hertz} - \qty{2.5}{\giga\hertz} = \qty{-0.9}{\giga\hertz}
+    \end{align}
 
-
-    Sensitivity: At -100 dBm input, the receiver provides a gain of 15.95 dB (-84.05 dBm output), resulting in an SNR of -30.23 dB.
 
     ADC Constraints: To keep the ADC below the full-scale limit (1 dBm), input power must remain below -15 dBm (resulting in an SNR of 54.77 dB).
 
     Protection: The integrated power limiter clamps the output to a maximum of 6 dBm, protecting the ADC (max 14.6 dBm) against input signals. This has been tested with signals up to 50 dBm.
 
-    The thermal starting point is modeled as -174 dBm/Hz and the receiver bandwidth is 100 MHz, giving an initial noise floor of -94.00 dBm.
-
-    The final modeled receiver SNR is 33.42 dB at the ADC analysis point, with 5.58 dB cumulative noise figure.
 
     \begin{figure}
         \centering
@@ -101,11 +110,34 @@ Dazu wurden die Informationen aus den Datenblättern übernommen. Für das Ampli
         % \label{fig:blockschaltbild}
     \end{figure}
 
+    Auch mit 50 dB eingangssignalen unterdückt der Leistungsbegrenzer die Signale auf \qty{6}{\dbm}. Damit ist der ADC vor Überlastung geschützt.
+
 \section{Rauschunterdrückung des Receivers}
 
-    \begin{figure}
+    \begin{table}[htbp]
         \centering
-        \includegraphics[width=\imagewidthfactor\columnwidth]{media/snr}
-        \caption{Blockschaltbild des SDR Frontends.}
-        % \label{fig:blockschaltbild}
-    \end{figure}
+        \caption{Rauschbudget des Empfangspfads.}
+        \label{tab:noise_budget_short}
+        \begin{tabular}{l r r r r}
+            \toprule
+            Stufe & \(f\) [\si{\giga\hertz}] & SNR [\si{\deci\bel}] & \multicolumn{2}{c}{Noise Figure [\si{\deci\bel}]}  \\\cmidrule{4-5}
+             & & & Stufe & Gesamt \\\midrule
+            Eingang      & 2.45 & 39.00 & --   & 0.00 \\
+            Bandpass     & 2.45 & 37.80 & 1.20 & 1.20 \\
+            LNA          & 2.45 & 35.60 & 2.20 & 3.40 \\
+            Mixer        & 0.85 & 34.44 & 1.16 & 4.56 \\
+            Bandpass Low & 0.85 & 33.86 & 0.58 & 5.14 \\
+            Amplifier IF & 0.85 & 33.65 & 0.21 & 5.35 \\
+            Limiter      & 0.85 & 33.65 & 0.00 & 5.35 \\
+            ADC          & 0.85 & 33.45 & 0.20 & 5.55 \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+
+
+    The thermal starting point is modeled as -174 dBm/Hz and the receiver bandwidth is 100 MHz, giving an initial noise floor of -94.00 dBm.
+
+    The final modeled receiver SNR is 33.42 dB at the ADC analysis point, with 5.58 dB cumulative noise figure.
+
+    
+    Sensitivity: At -100 dBm input, the receiver provides a gain of 15.95 dB (-84.05 dBm output), resulting in an SNR of -30.23 dB.
