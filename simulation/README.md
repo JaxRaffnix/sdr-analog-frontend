@@ -44,6 +44,8 @@ marimo/sandbox
 
 ## Usage
 
+Make sure you are in the `simulation` folder!
+
 To view the simulation results, run the following command. This opens the marimo notebook in a new browser window.
 ```bash
 uv run marimo run power.py

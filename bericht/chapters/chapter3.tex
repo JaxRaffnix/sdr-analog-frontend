@@ -8,114 +8,125 @@ Zu Beginn wurden verschiedene Komponenten bezüglich relevanter Parameter, Preis
 
 Dabei zeigte sich beispielsweise die Notwendigkeit eines Verstärkers nach dem Signalteiler der PLL auf.
 
-\section{Grundlegendes Konzept zur PCB}
-
 Wann immer möglich wurde auf die Referenzdesigns oder Evaluierungsboards zurückgegriffen, um passende Komponenten auszuwählen.
 
-\subsection{Power Management}
+\section{Power Management}
 
-Es wird ein 5V Barrel Jack für die Eingangsspannung verwendet. Die zulässige Stromaufnahme beträgt 3 A, aus \ref{chap:simulation} zeigt sich ein maximaler Strom von 1 A.
+    Es wird ein 5V Barrel Jack für die Eingangsspannung verwendet. Die zulässige Stromaufnahme beträgt 3 A, aus \ref{chap:simulation} zeigt sich ein maximaler Strom von 1 A.
 
-Der LDO kann bis zu 200 mA liefern. Aus der Simulation ergibt sich ein erwarteter Wert von 130 mA und ein Peak von 180 mA.
+    Der LDO kann bis zu 200 mA liefern. Aus der Simulation ergibt sich ein erwarteter Wert von 130 mA und ein Peak von 180 mA.
 
-Ferritperlen, ES-Schutz, Kondensatoren, Verpolungsschutz wurden aus dem Konzept umgesetzt. Um das Load Management zu aktivieren, muss sowhl der manuelle Schalter als auch der GPIO Pin (über z.b. Steckbrücken) aktiv sein.
+    Ferritperlen, ES-Schutz, Kondensatoren, Verpolungsschutz wurden aus dem Konzept umgesetzt. Um das Load Management zu aktivieren, muss sowhl der manuelle Schalter als auch der GPIO Pin (über z.b. Steckbrücken) aktiv sein.
 
-ilim über widerstand. am ldo
+    ilim über widerstand. am ldo gemäß LT3042 \cite{LT3042} mit zu erwartendem Strom von 200 mA. Der Widerstandswert wird mit folgender Formel berechnet:
+    \begin{align}
+        R_{\text{ILIM}} = \frac{125}{I_{\text{max}}} = \frac{125}{\qty{200}{\milli\ampere}} = \qty{625}{\ohm}
+    \end{align}
+    \missing
+    % TODO: minimalwert oder maximla
 
-% TODO: berechnung hinzufügen
+    \section{Status-LEDs}
 
-\subsection{Status-LEDs}
+    Zur Statusüberwachung und zum schnelleren debuggen wurden Leuchtdioden eingesetzt:
 
-Zur Statusüberwachung und zum schnelleren debuggen wurden Leuchtdioden eingesetzt:
-
-\begin{description}
-    \item[Versorgungsschienen:] Power-Good-LED für Versorgungsspannungen \qty{5}{\volt}, \qty{3.3}{\volt} und  Eingangsspannung.
-    \item[Digitale Eingänge:] Status-LEDs für \textit{Load Management Enable}, \textit{Amplifier Enable}.
-    \item[Digitale Ausgänge:] Status-LEDS für \textit{Load Management Faulty}, \textit{LDO Faulty}, \textit{PLL Lock Detected}.
-\end{description}
+    \begin{description}
+        \item[Versorgungsschienen:] Power-Good-LED für Versorgungsspannungen \qty{5}{\volt}, \qty{3.3}{\volt} und  Eingangsspannung.
+        \item[Digitale Eingänge:] Status-LEDs für \textit{Load Management Enable}, \textit{Amplifier Enable}.
+        \item[Digitale Ausgänge:] Status-LEDS für \textit{Load Management Faulty}, \textit{LDO Faulty}, \textit{PLL Lock Detected}.
+    \end{description}
 
 \section{Ein- und Ausgänge}
 
-Die Ein- und Ausgänge der Platine werden mit \qty{2.54}{\milli\meter} 3-Pin Pinheadern realisiert. Mittels Jumpern kann ein Pin wahlweise fest auf Masse oder \qty{3.3}{\volt} gelegt werden. Alternativ kann der Pin direkt mit einem GPIO-Pin des RFSoC verbunden werden.
+    Die Ein- und Ausgänge der Platine werden mit \qty{2.54}{\milli\meter} 3-Pin Pinheadern realisiert. Mittels Jumpern kann ein Pin wahlweise fest auf Masse oder \qty{3.3}{\volt} gelegt werden. Alternativ kann der Pin direkt mit einem GPIO-Pin des RFSoC verbunden werden.
 
-Serielle Vorwiderstände mit einem Wert von \qty{100}{\ohm} dienen als grober Schutz vor transienten Überspannungen. Zudem sind alle SPI-Eingangspins mit Pull-Down-Widerständen versehen, um ein definiertes Signalverhalten während des Startvorgangs zu gewährleisten.
+    Serielle Vorwiderstände mit einem Wert von \qty{100}{\ohm} dienen als grober Schutz vor transienten Überspannungen. Zudem sind alle SPI-Eingangspins mit Pull-Down-Widerständen versehen, um ein definiertes Signalverhalten während des Startvorgangs zu gewährleisten.
 
-Um unterschiedliche Logikpegeln zwischen verschiedenen Boards zu kompensieren, werden Pegelwandler mit mit \qty{3.3}{\volt} auf der Platine an den GPIO sowie SPI Schnittstellen eingesetzt. Über einen NMOS-Transistor wird der Pegelwandler automatisch deaktiviert, sofern keine Versorgungsspannung vom SPI-Master anliegt
+    Um unterschiedliche Logikpegeln zwischen verschiedenen Boards zu kompensieren, werden Pegelwandler mit mit \qty{3.3}{\volt} auf der Platine an den GPIO sowie SPI Schnittstellen eingesetzt. Über einen NMOS-Transistor wird der Pegelwandler automatisch deaktiviert, sofern keine Versorgungsspannung vom SPI-Master anliegt
 
-Der Leistungsverstärker des Sendepfades bietet einen analogen (\textit{Power Detection}) Ausgang. Mithilfe eines PWM-Generators wird das Signal für die Weiterverarbeitung mit digitalen Geräten aufbereitet.
+    Der Leistungsverstärker des Sendepfades bietet einen analogen (\textit{Power Detection}) Ausgang. Mithilfe eines PWM-Generators wird das Signal für die Weiterverarbeitung mit digitalen Geräten aufbereitet.
 
-Für die Hochfrequenzsignale (RF) kommen standardmäßige 50-$\Omega$-SMA-Buchsen zum Einsatz.
+    Für die Hochfrequenzsignale (RF) kommen standardmäßige 50-$\Omega$-SMA-Buchsen zum Einsatz.
 
 \section{Leiterplattenwahl}
 
-Als Fertiger der Leiterplatte wurde der Hersteller Aisler vorgegeben. Aufgrund der zu erwartenden Komplexität im Layout wurde ein 4-lagiger Aufbau gewählt, diese teilen sich folgendermaßen auf:
+    Als Fertiger der Leiterplatte wurde der Hersteller Aisler vorgegeben. Aufgrund der zu erwartenden Komplexität im Layout wurde ein 4-lagiger Aufbau gewählt, diese teilen sich folgendermaßen auf:
 
-\begin{enumerate}
-    \item Hochfrequenzsignale, umgeben von einer Massefläche
-    \item Massenfläche
-    \item Flächen für die Versorgungsspannungen \qty{5}{\volt} und \qty{3.3}{\volt}
-    \item niederfrequente Signale
-\end{enumerate}
+    \begin{enumerate}
+        \item Hochfrequenzsignale, umgeben von einer Massefläche
+        \item Massenfläche
+        \item Flächen für die Versorgungsspannungen \qty{5}{\volt} und \qty{3.3}{\volt}
+        \item niederfrequente Signale
+    \end{enumerate}
 
-Der Hersteller gibt für den Lagenaufbau eine Gesamtdicke von \qty{1.6}{\milli\meter}, eine Oberflächenbeschichtung \qty{35}{\micro\meter} Kupfer, chemisch Gold (\textit{ENIG}) und ein Basismaterial von FR4 ($T_g \ge \qty{150}{\degreeCelsius}$) an.
+    Der Hersteller gibt für den Lagenaufbau eine Gesamtdicke von \qty{1.6}{\milli\meter}, eine Oberflächenbeschichtung \qty{35}{\micro\meter} Kupfer, chemisch Gold (\textit{ENIG}) und ein Basismaterial von FR4 ($T_g \ge \qty{150}{\degreeCelsius}$) an.
 
-\section{Dimensionierung der PCB}
+    \section{Dimensionierung der PCB}
 
-Bevor das eigentliche Routing begann, wurden die Komponenten nach Funktionsgruppen sortiert und die benötige Boardgröße wurde abgeschätzt. Denn die Damplötmaschine kann maximal  \qty{250}{\milli\meter} $\times$ \qty{250}{\milli\meter} verarbeiten.
+    Bevor das eigentliche Routing begann, wurden die Komponenten nach Funktionsgruppen sortiert und die benötige Boardgröße wurde abgeschätzt. Denn die Damplötmaschine kann maximal  \qty{250}{\milli\meter} $\times$ \qty{250}{\milli\meter} verarbeiten.
 
-Hochfrequenzsignale erfordern eine möglichst kurze Leiterbahn, um Verluste und Fehlanpassungen zu vermeiden. Aus diesem Grund wird die Strecke vom Eingang bis zum Ausgang eines Pfades möglichst kurz und geradlinig gehalten. Andere Gruppen, wie Stromversorgung, Steuerlogik und Oszillator wurden links und rechts der Pfade angeordnet. Die PLL wird an beiden Pfaden benötigt; zweckmäßig wird sie zwischen Transmitter und Receiver gelegt. Die digitalen I/O-Anschlüsse sowie die Versorgungsanschlüsse wurden an den Rand der Platine gelegt.
+    Hochfrequenzsignale erfordern eine möglichst kurze Leiterbahn, um Verluste und Fehlanpassungen zu vermeiden. Aus diesem Grund wird die Strecke vom Eingang bis zum Ausgang eines Pfades möglichst kurz und geradlinig gehalten. Andere Gruppen, wie Stromversorgung, Steuerlogik und Oszillator wurden links und rechts der Pfade angeordnet. Die PLL wird an beiden Pfaden benötigt; zweckmäßig wird sie zwischen Transmitter und Receiver gelegt. Die digitalen I/O-Anschlüsse sowie die Versorgungsanschlüsse wurden an den Rand der Platine gelegt.
 
-Außerdem wurde darauf geachtet, dass die SMA-Anschlüsse für das SDR -- also Tx-Eingang und Rx-Ausgang -- auf der gleichen Seite liegen.
+    Außerdem wurde darauf geachtet, dass die SMA-Anschlüsse für das SDR -- also Tx-Eingang und Rx-Ausgang -- auf der gleichen Seite liegen.
 
-\begin{figure}
-    \centering
-    \includegraphics[width=\imagewidthfactor\columnwidth]{media/3d render}
-    \caption{3d Render des Boards.}
-    \label{fig:3d_render}
-\end{figure}
+    \begin{figure}
+        \centering
+        \includegraphics[width=\imagewidthfactor\columnwidth]{media/3d render}
+        \caption{3d Render des Boards.}
+        \label{fig:3d_render}
+    \end{figure}
 
-Das 3D-Render der finalen Leiterplatte ist in Abbildung~\ref{fig:3d_render} dargestellt. Die endgültigen Abmessungen der Platine betragen \qty{204.7}{\milli\meter} $\times$ \qty{68.5}{\milli\meter}.
+    Das 3D-Render der finalen Leiterplatte ist in Abbildung~\ref{fig:3d_render} dargestellt. Die endgültigen Abmessungen der Platine betragen \qty{204.7}{\milli\meter} $\times$ \qty{68.5}{\milli\meter}.
 
 \section{Leiterbahnen}
 
-Die Leiterbahnen und Vias wurden gemäß den erwartenden Frequenzen und Strömen dimensioniert. Für die RF-Pfade werden single-ended Microstrips auf Layer 1 mit einer Zielimpedanz von \qty{50}{\ohm} verwendet. Auf der darunter liegenden Lage 2 befindet sich eine durchgehende Massefläche. Der Platinenhersteller emnpfiehlt für diese Umstände eine LDicke von \(w = 295 \qty{295}{\micro\meter}.\)
+    Die Leiterbahnen und Vias wurden gemäß den erwartenden Frequenzen und Strömen dimensioniert. Für die RF-Pfade werden single-ended Microstrips auf Layer 1 mit einer Zielimpedanz von \qty{50}{\ohm} verwendet. Abbildung \ref{fig:microstrip} zeigt eine Skizze eines Microstrips.
 
-Um das Verhalten der Microstrips nicht zu beeinträchtigen, müssen andere Kupferfläche auf der obersten Lage einen Abstand von mindestens
-\begin{align}
-    d = 3 * w = \qty{885}{\micro\meter}
-\end{align}
-haben.
+    \begin{figure}
+        \centering
+        \includegraphics[width=\imagewidthfactor\columnwidth]{media/microstrip}
+        \caption{Skizze eines Microstrips}
+        \label{fig:microstrip}
+        \imagesource{\cite{Microstrip}}
+    \end{figure}
 
-% \begin{figure}
-%     \centering
-%     \includegraphics[width=\imagewidthfactor\columnwidth]{media/Transmission_Line}
-%     \caption{Transmission Line Calculations.}
-%     \label{fig:transmission_line}
-% \end{figure}
-% With the KiCad calculator, this was the result:
-% - er = 4,3
-% - H = 0.14 mm
-% - T = 0,035 mm
-% - R = 50 OHm
-% - f =  0,9 Ghz, 1,5 Ghz, 2,5 Ghz
-% => W  = 235,843 um
+    Auf der darunter liegenden Lage 2 befindet sich eine durchgehende Massefläche. Der Platinenhersteller empfiehlt für diese Umstände eine Dicke von \(w = \qty{295}{\micro\meter}\) für die Leiterbahnen. \cite{stackup}
 
-Aufgrund der zu erwartnden Ströme von \qty{1}{\ampere} sollte die Dicke von Versorgungsleitungen mindestens 10 mil betragen.
-% todo: richtige formel einfügen, pcb parameter verwenden
-\begin{align}
-    \missing
-\end{align}
+    Um das Verhalten der Microstrips nicht zu beeinträchtigen, müssen andere Kupferfläche auf der obersten Lage einen Abstand von mindestens
+    \begin{align}
+        d = 3 w = \qty{885}{\micro\meter}
+    \end{align}
+    haben.
 
-Es wurde sich für eine Leiterbahnbreite von \qty{0.381}{\milli\meter} und einen Mindestabstand von \qty{0.2032}{\milli\meter} entschieden.
+    % \begin{figure}
+    %     \centering
+    %     \includegraphics[width=\imagewidthfactor\columnwidth]{media/Transmission_Line}
+    %     \caption{Transmission Line Calculations.}
+    %     \label{fig:transmission_line}
+    % \end{figure}
+    % With the KiCad calculator, this was the result:
+    % - er = 4,3
+    % - H = 0.14 mm
+    % - T = 0,035 mm
+    % - R = 50 OHm
+    % - f =  0,9 Ghz, 1,5 Ghz, 2,5 Ghz
+    % => W  = 235,843 um
 
-Für Standardleitungen ohne besondere Anforderungen an Impedanz oder Strombelastung wurde eine Leiterbahnbreite von \qty{0.254}{\milli\meter} und ein Mindestabstand von \qty{0.1524}{\milli\meter} gewählt.
+    Aufgrund der zu erwartenden Ströme von \(I = \qty{1}{\ampere}\) wird die erforderliche Leiterbahnbreite nach dem Standard IPC-2221 berechnet. Bei einer Kupferdicke von \(t = \qty{35}{\micro\meter}\) und einer maximal zulässigen Temperaturerhöhung von \(\Delta T = \qty{10}{\kelvin}\) ergibt sich die benötigte Querschnittsfläche \(A\) zu:
+    \begin{align}
+        A = \left( \frac{I}{k \cdot \Delta T^{0.44}} \right)^{\frac{1}{0.725}} = \qty{0.0107}{\square\milli\meter}
+    \end{align}
+    wobei für Außenlagen der Faktor \(k = 0.048\) gilt. Daraus resultiert eine minimale Leiterbahnbreite \(w\) von:
+    \begin{align}
+        w = \frac{A}{t} = \frac{\qty{0.0107}{\square\milli\meter}}{\qty{0.035}{\milli\meter}} \approx \qty{0.306}{\milli\meter}
+    \end{align}
+    Um eine ausreichende Sicherheitsmarge zu gewährleisten und den Spannungsabfall gering zu halten, wurde für die Versorgungsleitungen eine Leiterbahnbreite von \qty{0.381}{\milli\meter} und ein Mindestabstand von \qty{0.2032}{\milli\meter} gewählt.
 
-Vias wurden mit einem Durchmesser von \qty{0.6096}{\milli\meter} und einem Bohrloch von \qty{0.3048}{\milli\meter} gewählt. Jede Via kann ungefähr \qty{0.5}{\ampere} Strom führen. Um Störungen und Widerstand zu reduzieren, werden mehrere Vias parallel gesetzt.
+    Für Standardleitungen ohne besondere Anforderungen an Impedanz oder Strombelastung wurde eine Leiterbahnbreite von \qty{0.254}{\milli\meter} und ein Mindestabstand von \qty{0.1524}{\milli\meter} gewählt.
 
-Die Massenfläche auf der obersten Lage wurde mithilfe von via stitching auf das Massenpotential gezogen. Damit werden Potentialunterschiede vermieden. Nach der Grundregel sollte der Abstand der Vias mit Signalfrequenzen von \(f = \qty{2.5}{\giga\hertz} \) mindestens
-% TODO: mindestens oder maximal? warum?
-\missing
-\begin{align}
-    d = \frac{\lambda}{20} = \frac{c}{20 f} = \qty{5.99}{mm}
-\end{align}
-betragen.
+    Vias wurden mit einem Durchmesser von \qty{0.6096}{\milli\meter} und einem Bohrloch von \qty{0.3048}{\milli\meter} gewählt. Jede Via kann ungefähr \qty{0.5}{\ampere} Strom führen. Um Störungen und Widerstand zu reduzieren, werden mehrere Vias parallel gesetzt.
+
+    Die Massenfläche auf der obersten Lage wurde mithilfe von via stitching auf das Massenpotential gezogen. Damit werden Potentialunterschiede vermieden. Nach der Grundregel sollte der Abstand der Vias mit Signalfrequenzen von \(f = \qty{2.5}{\giga\hertz} \) maximal
+    \begin{align}
+        d = \frac{\lambda}{20} = \frac{c}{20 f} = \qty{5.99}{mm}
+    \end{align}
+    betragen. Damit werden unerwünschte Antenneneffekte  vermieden.
