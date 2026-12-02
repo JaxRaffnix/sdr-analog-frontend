@@ -35,3 +35,7 @@ Lieferung expected überlicherweise in 3 Tagen. Aufgegeben am 19.08.26.
 - C530: nur 1 bein . **FIXED**
 - IC401: footprint zu groß für tatsächliches Bauteil **FIXED**
 - Fl401: package liegt schräg auf. Pads unklar
+
+fl401 und fl402 ausgetuascht. beim kurzschluss mit mulimeter messung kam aus beiden rauch raus.
+
+tcch80+ aufgelötet. fehelender receiver bandpass kurzgeschlossen.

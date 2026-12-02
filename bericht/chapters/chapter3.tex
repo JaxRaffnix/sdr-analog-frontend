@@ -4,9 +4,9 @@
 Nachdem in Kapitel \ref{chap:systemarchitektur} die grundlegende Architektur festgelegt wurde, konnte im nächsten Schritt der Entwurf der Leiterplatte (PCB) beginnen. 
 Dabei ist anzumerken, dass Simulation und Komponentenauswahl fließend ineinander übergingen. Sobald Bauteile mit den nötigen Anforderungen ausgewählt wurden, wurden die Informationen aus dem Datenblatt in die Simulation hinzugefügt. Auf diese Weise konnte ideales Verhalten nach und nach durch reale Bauteile ersetzt werden.
 
-Um die Auswahl der Komponenten bei einschlägigen Distributoren einzuschränken, wurden relevante Parameter und Verfügbarkeit verschiedener Kandidaten miteinander verglichen. Aufgrund der Abhängigkeiten der Komponenten untereinander konnten schließlich finale Entscheidungen in Bezug auf Performance und Kosten getroffen werden.
+Zu Beginn wurden verschiedene Komponenten bezüglich relevanter Parameter, Preis und Verfügbarkeit miteinander verglichen. Die gegenseitigen Abhängigkeiten haben dann die Auswahl eingeschränkt und eine finale Entscheidung in Bezug auf Performance und Kosten ermöglicht.
 
-In diesem Prozess zeigte sich beispielsweise die Notwendigkeit eines Verstärkers nach dem Signalteiler der PLL auf.
+Dabei zeigte sich beispielsweise die Notwendigkeit eines Verstärkers nach dem Signalteiler der PLL auf.
 
 \section{Grundlegendes Konzept zur PCB}
 
@@ -22,9 +22,11 @@ Ferritperlen, ES-Schutz, Kondensatoren, Verpolungsschutz wurden aus dem Konzept 
 
 ilim über widerstand. am ldo
 
+% TODO: berechnung hinzufügen
+
 \subsection{Status-LEDs}
 
-Zur Überwachung und zum schnelleren debuggen wurden Leuchtdioden verwendet:
+Zur Statusüberwachung und zum schnelleren debuggen wurden Leuchtdioden eingesetzt:
 
 \begin{description}
     \item[Versorgungsschienen:] Power-Good-LED für Versorgungsspannungen \qty{5}{\volt}, \qty{3.3}{\volt} und  Eingangsspannung.
@@ -34,13 +36,15 @@ Zur Überwachung und zum schnelleren debuggen wurden Leuchtdioden verwendet:
 
 \section{Ein- und Ausgänge}
 
-Sämtliche GPIO-Pins verfügen über serielle Vorwiderstände von \qty{100}{\ohm} zur Strombegrenzung und zum Schutz. Für digitale High-Pegel ist an den IO-Pins eine Spannung von \qty{3.3}{\volt} oder höher erforderlich.
+Die Ein- und Ausgänge der Platine werden mit \qty{2.54}{\milli\meter} 3-Pin Pinheadern realisiert. Mittels Jumpern kann ein Pin wahlweise fest auf Masse oder \qty{3.3}{\volt} gelegt werden. Alternativ kann der Pin direkt mit einem GPIO-Pin des RFSoC verbunden werden.
 
-Als analoger Ausgang ist die Leistungsdetektion (\textit{Power Detection}) des Leistungsverstärkers im Sendepfad vorgesehen. Mittels eines PWM-Generators wird dieses Signal für die Weiterverarbeitung aufbereitet.
+Serielle Vorwiderstände mit einem Wert von \qty{100}{\ohm} dienen als grober Schutz vor transienten Überspannungen. Zudem sind alle SPI-Eingangspins mit Pull-Down-Widerständen versehen, um ein definiertes Signalverhalten während des Startvorgangs zu gewährleisten.
 
-Alle digitalen Ein- und Ausgänge werden zur Pegelanpassung über Treiberbausteine mit \qty{3.3}{\volt} Logikpegel geführt und auf eine Stiftleiste mit einem Rastermaß von \qty{2.54}{\milli\meter} herausgeführt. Die Konfiguration der Eingangspins erfolgt über 3-Pin-Stiftleisten: Mittels Jumpern kann ein Pin wahlweise fest auf Masse (GND) oder \qty{3.3}{\volt} gelegt oder alternativ direkt mit einem GPIO-Pin des RFSoC verbunden werden.
+Um unterschiedliche Logikpegeln zwischen verschiedenen Boards zu kompensieren, werden Pegelwandler mit mit \qty{3.3}{\volt} auf der Platine an den GPIO sowie SPI Schnittstellen eingesetzt. Über einen NMOS-Transistor wird der Pegelwandler automatisch deaktiviert, sofern keine Versorgungsspannung vom SPI-Master anliegt
 
-Die Anbindung der PLL erfolgt über eine SPI-Schnittstelle. Ein Pegelwandler (\textit{Level Shifter}) sorgt für die Kompatibilität der Signalpegel mit dem SPI-Master; über einen NMOS-Transistor wird der Pegelwandler automatisch deaktiviert, sofern keine Versorgungsspannung vom SPI-Master anliegt. Für die Hochfrequenzsignale (RF) kommen standardmäßige 50-$\Omega$-SMA-Buchsen zum Einsatz.
+Der Leistungsverstärker des Sendepfades bietet einen analogen (\textit{Power Detection}) Ausgang. Mithilfe eines PWM-Generators wird das Signal für die Weiterverarbeitung mit digitalen Geräten aufbereitet.
+
+Für die Hochfrequenzsignale (RF) kommen standardmäßige 50-$\Omega$-SMA-Buchsen zum Einsatz.
 
 \section{Leiterplattenwahl}
 
@@ -74,57 +78,43 @@ Das 3D-Render der finalen Leiterplatte ist in Abbildung~\ref{fig:3d_render} darg
 
 \section{Leiterbahnen}
 
-\subsection{Transmission Lines}
+Die Leiterbahnen und Vias wurden gemäß den erwartenden Frequenzen und Strömen dimensioniert. Für die RF-Pfade werden single-ended Microstrips auf Layer 1 mit einer Zielimpedanz von \qty{50}{\ohm} verwendet. Auf der darunter liegenden Lage 2 befindet sich eine durchgehende Massefläche. Der Platinenhersteller emnpfiehlt für diese Umstände eine LDicke von \(w = 295 \qty{295}{\micro\meter}.\)
 
-Für die hochfrequenten Signale wurde eine Transmission Line with Microstrip verwendet. Auf Layer 2 ist eine durchgehende Groundplane. Das Groundlayer auf Layer 1 hat einen mindestabstand von 
-
-% TODO: richtige formel verwenden!
-
+Um das Verhalten der Microstrips nicht zu beeinträchtigen, müssen andere Kupferfläche auf der obersten Lage einen Abstand von mindestens
 \begin{align}
-    d = \frac{1}{10} f_{\text{signal}} = \frac{1}{10} \qty{2.5}{\giga\hertz} = \qty{10}{\centi\metre}
+    d = 3 * w = \qty{885}{\micro\meter}
+\end{align}
+haben.
+
+% \begin{figure}
+%     \centering
+%     \includegraphics[width=\imagewidthfactor\columnwidth]{media/Transmission_Line}
+%     \caption{Transmission Line Calculations.}
+%     \label{fig:transmission_line}
+% \end{figure}
+% With the KiCad calculator, this was the result:
+% - er = 4,3
+% - H = 0.14 mm
+% - T = 0,035 mm
+% - R = 50 OHm
+% - f =  0,9 Ghz, 1,5 Ghz, 2,5 Ghz
+% => W  = 235,843 um
+
+Aufgrund der zu erwartnden Ströme von \qty{1}{\ampere} sollte die Dicke von Versorgungsleitungen mindestens 10 mil betragen.
+% todo: richtige formel einfügen, pcb parameter verwenden
+\begin{align}
+    \missing
 \end{align}
 
-\begin{figure}
-    \centering
-    \includegraphics[width=\imagewidthfactor\columnwidth]{media/Transmission_Line}
-    \caption{Transmission Line Calculations.}
-    \label{fig:transmission_line}
-\end{figure}
+Es wurde sich für eine Leiterbahnbreite von \qty{0.381}{\milli\meter} und einen Mindestabstand von \qty{0.2032}{\milli\meter} entschieden.
 
-High Frequency tracks are designed as microstrip lines. They are single ended with an impedance of 50 Ohm. frequencies of 0.9 Ghz, 1 GHz, 1.5 GHz, 2.4-2.5 GHz are used.
+Für Standardleitungen ohne besondere Anforderungen an Impedanz oder Strombelastung wurde eine Leiterbahnbreite von \qty{0.254}{\milli\meter} und ein Mindestabstand von \qty{0.1524}{\milli\meter} gewählt.
 
-The manufacturer recommends 
-**W = 295 um.**
+Vias wurden mit einem Durchmesser von \qty{0.6096}{\milli\meter} und einem Bohrloch von \qty{0.3048}{\milli\meter} gewählt. Jede Via kann ungefähr \qty{0.5}{\ampere} Strom führen. Um Störungen und Widerstand zu reduzieren, werden mehrere Vias parallel gesetzt.
 
-With the KiCad calculator, this was the result:
-- er = 4,3
-- H = 0.14 mm
-- T = 0,035 mm
-- R = 50 OHm
-- f =  0,9 Ghz, 1,5 Ghz, 2,5 Ghz
-=> W  = 235,843 um
-
-\subsection{tracks}
-Track Width und Clearance
-
-Power, GND
-wire width 0,381 mm
-clearance 0,2032 mm
-
-default
-rack width 0,2032 mm
-clearance 0,1524 mm
-
-\subsection{vias}
-
-Vias
-
-via size 0.6096 mm
-via hole 0.3048 mm
-
-Each via can carry roughly 0.5 A. To reduce disturbances and resistance, multiple vias are placed in parallel.
-
-Die Massenfläche auf der obersten Lage wurde mithilfe von via stitching auf das Massenpotential gezogen. Damit werden Potentialunterschiede der Vss-Anaschlüsse vermieden. Nach der Grundregel sollte der Abstand der Vias mit Signalfrequenzen von \(f = \qty{2.5}{\giga\hertz} \) mindestens
+Die Massenfläche auf der obersten Lage wurde mithilfe von via stitching auf das Massenpotential gezogen. Damit werden Potentialunterschiede vermieden. Nach der Grundregel sollte der Abstand der Vias mit Signalfrequenzen von \(f = \qty{2.5}{\giga\hertz} \) mindestens
+% TODO: mindestens oder maximal? warum?
+\missing
 \begin{align}
     d = \frac{\lambda}{20} = \frac{c}{20 f} = \qty{5.99}{mm}
 \end{align}

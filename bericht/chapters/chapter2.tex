@@ -37,7 +37,7 @@ Um sicherzustellen, dass die erlaubte Eingangsleistung am ADC des RFSoC nicht ü
 
 Um Unterschiede in der Modulation/Demodulation zu minimieren, muss das Oszillatorsignal möglichst identisch auf dem Sende- und Empfangspfad sein. 
 
-Falls beide Pfade vom gleichen Geräte ausgeführt werden, kann mit einem einzigen Oszillator, gesplittet auf beide Mischer, gearbeitet werden. Daher wird auf einer Platine das Signal \(f_{\text{LO}}\) mit einem Powersplitter aufgeteilt. Dies halbiert jedoch die Ausgangsleistung, sodass nachgeschaltete Verstärker notwendig sind, um die für den Mischer erforderlichen Pegel bereitzustellen. Zudem müssen unerwünschte Oberwellen des Oszillators oder Gleichanteile durch geeignete Filter unterdrückt werden.
+Falls beide Pfade vom gleichen Gerät ausgeführt werden, kann mit einem einzigen Oszillator das identische Signal genutzt werden. Dazu wird auf der Platine das Signal \(f_{\text{LO}}\) mit einem Powersplitter aufgeteilt. Dies halbiert jedoch die Ausgangsleistung, sodass nachgeschaltete Verstärker notwendig sind, um die für den Mischer erforderlichen Pegel bereitzustellen. Zudem müssen unerwünschte Oberwellen des Oszillators oder Gleichanteile durch geeignete Filter unterdrückt werden.
 
 \subsection{Auswahl des Oszillatortyps}
 
@@ -78,7 +78,7 @@ Einen präzisen und stabilen Oszillator mit \qty{1.60}{\giga\hertz} zu realisier
 
 \subsection{Schlussfolgerung}
 
-Entgegen der ursprünglichen Intention, eine vollständig autarke Baugruppe ohne programmierbare Schnittstellen zu realisieren, wurde in Absprache mit dem Betreuer der Einsatz die Phasenregelschleife (PLL) ADF4351 \cite{ADF4351} gewählt. Damit stieg die Komplexität für Schaltungsentwurf und Layouting, sowie der Aufwand bei der Inbetriebnahme -- insbesondere durch die notwendige Programmierung über eine SPI-Schnittstelle -- an. 
+Entgegen der ursprünglichen Vorgabe, eine vollständig autarke Baugruppe ohne programmierbare Schnittstellen zu realisieren, wurde in Absprache mit dem Betreuer die Phasenregelschleife (PLL) ADF4351 \cite{ADF4351} gewählt. Damit stieg die Komplexität für Schaltungsentwurf und Layouting, sowie der Aufwand bei der Inbetriebnahme -- insbesondere durch die notwendige Programmierung über eine SPI-Schnittstelle -- an. 
 
 Die PLL selbst benötigt ein stabiles Referenzsignal, welches durch einen temperaturkompensierten Kristalloszillator (TCXO) im Megahertz-Bereich bereitgestellt wird. Das differentielle Ausgangssignal der PLL wird mittels eines RF-Baluns in ein Single-Ended-Signal geändert.
 
@@ -99,7 +99,7 @@ Um die Schaltung zusätzlich vor Kurzschlüssen, Überlastungen und unzulässige
 
 \section{Externe Verbindungen und Steuerung}
 
-Für die Programmierung und Ansteuerung der PLL ist eine SPI-Schnittstelle erforderlich. Da Master und Slave mit unterschiedlichen Logikpegeln arbeiten können, wird ein Pegelwandler verwendet. Serielle Vorwiderstände mit einem Wert von \qty{100}{\ohm} dienen als grober Schutz vor transienten Überspannungen. Zudem sind alle SPI-Eingangspins mit Pull-Down-Widerständen versehen, um ein definiertes Signalverhalten während des Startvorgangs zu gewährleisten.
+Für die Programmierung und Ansteuerung der PLL ist eine SPI-Schnittstelle erforderlich. Da Master und Slave möglicherweise mit unterschiedlichen Logikpegeln arbeiten, wird ein Pegelwandler verwendet.
 
 Darüber hinaus wird ein Treiberbaustein für digitale Steuerleitungen andere Bauteile verwendet. Über Pinheader und Steckbrücken lässt sich die Konfiguration auch ohne externe Geräte einstellen.
 

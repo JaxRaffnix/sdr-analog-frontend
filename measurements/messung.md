@@ -70,3 +70,8 @@ ausgang der PLL ist 1.85 mit peak to peak 40 mV.
 an jedem rf output/input, am pll output, sogar and GND test points ist ein signal zu erkennen: etwas alle 1.5 µs ein sinus signal pulse, abnehmende amplitude. der puls ist etwas 100 ns lang. peaks bei 10 mV, -10mV. sind nur zu erkenne, wenn strom an der platine angeschlossen ist. sind auch da, wenn PLL und PA ausgeschalten sind. eine sinusschwing hat eine periode von etwa 12 ns.
 
 dieses signal ist vermutlich nicht das gemessene 2.42 GHz signal.
+
+
+## pll:
+
+pll zeigt lock an

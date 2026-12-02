@@ -4,7 +4,7 @@ This projet implements a PDB analog frontend for for a Software Defined Radio.
 
 The Schematic and Layouting can be viewd with KiCad. The PCb has been order from [Aisler](https://aisler.net/p/YPFMCLNO) and has been manually placed. 
 
-A Python simulation of the frontend can be found in the `sim` folder. It goal is to provide a simple frequency behavior analysis and confirm the operating points of the devices. A Noise Analaysis is done as well. 
+A Python simulation of the frontend can be found in the `simulation` folder. It goal is to provide a simple frequency behavior analysis and confirm the operating points of the devices. A Noise Analaysis is done as well. 
 
 ## Features
 
@@ -28,4 +28,4 @@ A Python simulation of the frontend can be found in the `sim` folder. It goal is
 - TODO
 
 > [!Important]
-> the LNA for the receiver path is still in baclorder as of 2026-11-01. Only the transmitter has been measured.
+> the LNA for the receiver path is still in baclorder as of 2026-11-01.
