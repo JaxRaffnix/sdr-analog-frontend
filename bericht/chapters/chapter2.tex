@@ -1,0 +1,106 @@
+\chapter{Systemarchitektur}
+\label{chap:systemarchitektur}
+
+Im Folgenden wird das Grundkonzept des analogen Frontends beschrieben. Dabei wird auf die einzelnen Komponenten eingegangen und die Systemarchitektur erläutert. 
+
+Während der Entwicklung wurde die Funktionalität des Konzepts simuliert. An dieser Stelle wird jedoch auf die Wiedergabe der Ergebnisse verzichtet, da in Kapitel \ref{chap:simulation} eine detaillierte Simulation mit Informationen aus den Datenblättern der Bauteile durchgeführt wurde.
+
+\section{Konvertieren der Signalfrequenz}
+
+Um die Signalfrequenz zu konvertieren, wird das Verhalten eines Frequenzmischers genutzt. Mit der Eingangsfrequenz $f_{\text{RF}}$ und dem Oszillatorsignal $f_{\text{LO}}$ ergibt sich das Ausgangssignal $f_{\text{IF}}$:
+\begin{align}
+    f_{\text{IF}} = f_{\text{LO}} \pm f_{\text{RF}}.
+\end{align}
+Der gleiche Mischer kann auch den Empfangspfad realisieren, wobei $f_{\text{IF}}$ das hochfrequente Eingangssignal ist:
+\begin{align}
+    f_{\text{RF}} = f_{\text{LO}} \mp f_{\text{IF}}.
+\end{align}
+Durch ein passend dimensioniertes Filter werden unerwünschte Mischprodukte unterdrückt. Zur Hochkonvertierung wird zweckmäßigerweise das Summensignal genutzt, während das Differenzsignal herausgefiltert wird. Mit diesen Zusammenhängen und den Anforderungen aus Kapitel~\ref{chap:motivation} ergibt sich die notwendige Oszillatorfrequenz $f_{\text{LO}}$:
+\begin{align}
+    f_{\text{LO}} = f_{\text{RF}} - f_{\text{IF}} = \qty{2.45}{\giga\hertz} - \qty{0.85}{\giga\hertz} = \qty{1.60}{\giga\hertz}.
+\end{align}
+Zusätzlich zu den idealen Mischprodukten müssen weitere Frequenzanteile beachtet und unterdrückt werden. So erzeugt der Mischer Harmonische des Oszillatorsignals. Es gilt der Zusammenhang:
+\begin{align}
+    f_{\text{out}} = k \cdot f_{\text{LO}} \pm m \cdot f_{\text{in}}, \quad k, m \in \mathbb{N}_0.
+\end{align}
+
+\section{Verstärker, Filter und Leistungsbegrenzung}
+
+Um im Empfangspfad eine hohe Signalqualität mit einem hohen Signal-Rausch-Verhältnis (SNR) und im Sendepfad eine ausreichende Ausgangsleistung zu erzielen, werden verschiedene Verstärker eingesetzt.
+Da der Empfänger eingangsseitig üblicherweise mit geringen Signalpegeln arbeitet, bietet es sich an, das Signal bereits vor der Mischerstufe zu verstärken.
+
+Um die Verstärkung des LNA am Empfänger zu optimieren, filteret ein Bandpassfilter bereits vor der Verstärkung unerwünschte Frequenzanteile heraus. Dies reduziert die Wahrscheinlichkeit, dass der Mischer durch zu hohe Pegel in Sättigung gerät.
+
+Um sicherzustellen, dass die erlaubte Eingangsleistung am ADC des RFSoC nicht überschritten wird, sorgt ein Leistungsbegrenzer dafür, dass Leistungen über \qty{6}{\dbm} stark gedämpft werden.
+
+\section{Erzeugen der Oszillatorfrequenz}
+
+Um Unterschiede in der Modulation/Demodulation zu minimieren, muss das Oszillatorsignal möglichst identisch auf dem Sende- und Empfangspfad sein. 
+
+Falls beide Pfade vom gleichen Geräte ausgeführt werden, kann mit einem einzigen Oszillator, gesplittet auf beide Mischer, gearbeitet werden. Daher wird auf einer Platine das Signal \(f_{\text{LO}}\) mit einem Powersplitter aufgeteilt. Dies halbiert jedoch die Ausgangsleistung, sodass nachgeschaltete Verstärker notwendig sind, um die für den Mischer erforderlichen Pegel bereitzustellen. Zudem müssen unerwünschte Oberwellen des Oszillators oder Gleichanteile durch geeignete Filter unterdrückt werden.
+
+\subsection{Auswahl des Oszillatortyps}
+
+Einen präzisen und stabilen Oszillator mit \qty{1.60}{\giga\hertz} zu realisieren, ist mit erheblichem Aufwand verbunden. Daher wurden verschieden Methoden untersucht, wie Tabelle \ref{tab:oszillator_optionen} zeigt. 
+
+\begin{table}[htbp]
+    \centering
+    \caption{Übersicht und Bewertung der untersuchten Oszillator-Optionen.}
+    \label{tab:oszillator_optionen}
+    \begin{tabularx}{\textwidth}{p{3.2cm} X X p{2.8cm}}
+        \toprule
+        \textbf{Option} & \textbf{Vorteil} & \textbf{Nachteil / Risiko} & \textbf{Einschätzung} \\
+        \midrule
+        \textbf{Custom Crystal Oscillator} & Sehr gute Frequenzstabilität und einfacher Aufbau. & Liefert meist nur digitale Signale; Zusatzschaltung (Balun, Filter) nötig. & Nur mit RF-Balun und Bandpassfilter sinnvoll. \\
+        \hline
+        \textbf{VCO} & Direkte Erzeugung im GHz-Bereich, analog regelbar. & Empfindlich gegenüber Temperatur und Versorgungsspannung; TX/RX können auseinanderlaufen. & Bedingt geeignet, hoher Aufwand zur Stabilisierung. \\
+        \hline
+        \textbf{TCXO} & Bessere Stabilität als ein einfacher XO. & In diesem Frequenzbereich meist nicht direkt verfügbar. & Eher als Referenzquelle geeignet. \\
+        \hline
+        \textbf{PLL mit externer SPI-Steuerung} & Frei einstellbar und präzise. & Externe Konfiguration über das SDR ist unerwünscht. & Technisch stark, aber für das Konzept zu aufwendig. \\
+        \hline
+        \textbf{PLL mit fester Frequenz} & Kein laufender Steueraufwand. & Kein passendes Bauteil bei \qty{1.6}{\giga\hertz} auffindbar. & Ideale Lösung bei Verfügbarkeit. \\
+        \hline
+        \textbf{PLL mit einmaligem Setup} & Nach der Initialisierung autonom. & Zusätzlicher Mikrocontroller oder EEPROM erforderlich. & Guter Kompromiss zwischen Aufwand und Autarkie. \\
+        \hline
+        \textbf{PLL mit Pin-Strapping} & Keine serielle Konfiguration nötig. & Keine passenden Bausteine mit ausreichendem Frequenzbereich verfügbar. & Nur bei passendem Typ interessant. \\
+        \hline
+        \textbf{DRO} & Gute HF-Eigenschaften, niedriges Phasenrauschen. & Beschaffung und Abstimmung sind sehr aufwendig. & Nur bei passendem Modul eine Alternative. \\
+        \hline
+        \textbf{DDS} & Hohe Flexibilität und präzise Phasensteuerung. & Für \qty{1.6}{\giga\hertz} nur indirekt nutzbar und sehr komplex. & Für dieses Projekt nicht sinnvoll. \\
+        \hline
+        \textbf{SAW-Oszillator} & Kompakt und stabil. & Meist nur bis ca. \qty{1}{\giga\hertz} verfügbar. & Nur mit Frequenzumsetzung nutzbar. \\
+        \hline
+        \textbf{Diskreter eigener PLL} & Vollständig anpassbar. & Extrem hohe Komplexität, hoher Abgleichaufwand und Stabilitätsrisiken. & Zu aufwendig für dieses Projekt. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Schlussfolgerung}
+
+Entgegen der ursprünglichen Intention, eine vollständig autarke Baugruppe ohne programmierbare Schnittstellen zu realisieren, wurde in Absprache mit dem Betreuer der Einsatz die Phasenregelschleife (PLL) ADF4351 \cite{ADF4351} gewählt. Damit stieg die Komplexität für Schaltungsentwurf und Layouting, sowie der Aufwand bei der Inbetriebnahme -- insbesondere durch die notwendige Programmierung über eine SPI-Schnittstelle -- an. 
+
+Die PLL selbst benötigt ein stabiles Referenzsignal, welches durch einen temperaturkompensierten Kristalloszillator (TCXO) im Megahertz-Bereich bereitgestellt wird. Das differentielle Ausgangssignal der PLL wird mittels eines RF-Baluns in ein Single-Ended-Signal geändert.
+
+Somit ergibt sich das vollständige Blockschaltbild mit Oszillatoreinheit, Sender und Empfänger aus \ref{fig:blockschaltbild}.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\imagewidthfactor\columnwidth]{media/Blockschaltbild}
+    \caption{Blockschaltbild des SDR Frontends.}
+    \label{fig:blockschaltbild}
+\end{figure}
+
+\section{Leistungsversorgung}
+
+Das Frontend wird mit einem externen \qty{5}{\volt} DC Netzeil versorgt. Zum ESD-Schutz werden TVS-Dioden verwendet, während ein PMOS als Verpolungsschutz dient. Ferritperlen und Kondesatoren dienen der Rauschunterdrückung. 
+
+Um die Schaltung zusätzlich vor Kurzschlüssen, Überlastungen und unzulässigen Übertemperaturen zu schützen, kommt ein Lastmanagement-IC zum Einsatz. Da einige Komponenten eine niedrigere Versorgungsspannung erfordern, wird diese lokal über einen rauscharmen Linearregler bereitgestellt.
+
+\section{Externe Verbindungen und Steuerung}
+
+Für die Programmierung und Ansteuerung der PLL ist eine SPI-Schnittstelle erforderlich. Da Master und Slave mit unterschiedlichen Logikpegeln arbeiten können, wird ein Pegelwandler verwendet. Serielle Vorwiderstände mit einem Wert von \qty{100}{\ohm} dienen als grober Schutz vor transienten Überspannungen. Zudem sind alle SPI-Eingangspins mit Pull-Down-Widerständen versehen, um ein definiertes Signalverhalten während des Startvorgangs zu gewährleisten.
+
+Darüber hinaus wird ein Treiberbaustein für digitale Steuerleitungen andere Bauteile verwendet. Über Pinheader und Steckbrücken lässt sich die Konfiguration auch ohne externe Geräte einstellen.
+
+% TODO: ggf. analog to pwm erwähnen.

@@ -12,7 +12,7 @@
 
 import marimo
 
-__generated_with = "0.25.1"
+__generated_with = "0.26.0"
 app = marimo.App(width="medium")
 
 
@@ -38,7 +38,6 @@ def _(mo):
 
     Additionally, the total DC power draw is estimated.
     """)
-    return
 
 
 @app.cell
@@ -55,7 +54,6 @@ def _(mo):
 
     The resulting signal of this chain is fed to the mixer and used for the Transmitter and receiver modelling.
     """)
-    return
 
 
 @app.cell
@@ -67,7 +65,7 @@ def _(mo):
     return ox_freq_hz, ox_power
 
 
-@app.cell
+@app.cell(hide_code=True)
 def _(md, mixer, mo, ox_freq_hz, ox_power):
     lfcn_model = md.TableModel([
         [100e6, 0.07],
@@ -160,7 +158,6 @@ def _(all_diags_ox, md, mo, results_ox, ui_stage_ox):
         md.plot_spectrum(results_ox, ui_stage_ox.value),
 
     ])
-    return
 
 
 @app.cell(hide_code=True)
@@ -168,7 +165,6 @@ def _(mo):
     mo.md(r"""
     ## Transmitter Calculation
     """)
-    return
 
 
 @app.cell
@@ -207,7 +203,6 @@ def _(diags_tx, md, mo, results_tx, ui_stage_tx):
         ui_stage_tx,
         md.plot_spectrum(results_tx, ui_stage_tx.value),
     ])
-    return
 
 
 @app.cell(hide_code=True)
@@ -221,7 +216,6 @@ def _(mo):
     - 100m distance: -55 dBm
     - 1km distance: -75 dBm
     """)
-    return
 
 
 @app.cell
@@ -415,7 +409,6 @@ def _(diags_rx, md, mo, results_rx, ui_stage_rx):
         ui_stage_rx,
         md.plot_spectrum(results_rx, ui_stage_rx.value),
     ])
-    return
 
 
 @app.cell(hide_code=True)
@@ -425,7 +418,6 @@ def _(mo):
 
     For now, we manually specify the frequency of the desired signal in the Antenna initialization. The Mixer will update the frequency by calculating ox_freq_hz.value and rx_f1_hz.value.
     """)
-    return
 
 
 @app.cell
@@ -436,7 +428,6 @@ def _(md, mo, noise_powers_rx, rx_f1_hz):
         noise_budget_rx,
         md.plot_noise_budget(noise_budget_rx.data),
     ])
-    return
 
 
 @app.cell(hide_code=True)
@@ -447,7 +438,6 @@ def _(mo):
 
     You can add both Power values to get the total DC power draw for the system.
     """)
-    return
 
 
 @app.cell
@@ -458,7 +448,6 @@ def _(md, mo, path_ox, path_rx, path_tx):
     mo.vstack([
         md.calculate_dc_power(path_ox + path_tx + path_rx + path_additional),
     ])
-    return
 
 
 if __name__ == "__main__":

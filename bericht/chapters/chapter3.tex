@@ -1,0 +1,131 @@
+\chapter{PCB-Design und Layout}
+\label{chap:pcb}
+
+Nachdem in Kapitel \ref{chap:systemarchitektur} die grundlegende Architektur festgelegt wurde, konnte im nächsten Schritt der Entwurf der Leiterplatte (PCB) beginnen. 
+Dabei ist anzumerken, dass Simulation und Komponentenauswahl fließend ineinander übergingen. Sobald Bauteile mit den nötigen Anforderungen ausgewählt wurden, wurden die Informationen aus dem Datenblatt in die Simulation hinzugefügt. Auf diese Weise konnte ideales Verhalten nach und nach durch reale Bauteile ersetzt werden.
+
+Um die Auswahl der Komponenten bei einschlägigen Distributoren einzuschränken, wurden relevante Parameter und Verfügbarkeit verschiedener Kandidaten miteinander verglichen. Aufgrund der Abhängigkeiten der Komponenten untereinander konnten schließlich finale Entscheidungen in Bezug auf Performance und Kosten getroffen werden.
+
+In diesem Prozess zeigte sich beispielsweise die Notwendigkeit eines Verstärkers nach dem Signalteiler der PLL auf.
+
+\section{Grundlegendes Konzept zur PCB}
+
+Wann immer möglich wurde auf die Referenzdesigns oder Evaluierungsboards zurückgegriffen, um passende Komponenten auszuwählen.
+
+\subsection{Power Management}
+
+Es wird ein 5V Barrel Jack für die Eingangsspannung verwendet. Die zulässige Stromaufnahme beträgt 3 A, aus \ref{chap:simulation} zeigt sich ein maximaler Strom von 1 A.
+
+Der LDO kann bis zu 200 mA liefern. Aus der Simulation ergibt sich ein erwarteter Wert von 130 mA und ein Peak von 180 mA.
+
+Ferritperlen, ES-Schutz, Kondensatoren, Verpolungsschutz wurden aus dem Konzept umgesetzt. Um das Load Management zu aktivieren, muss sowhl der manuelle Schalter als auch der GPIO Pin (über z.b. Steckbrücken) aktiv sein.
+
+ilim über widerstand. am ldo
+
+\subsection{Status-LEDs}
+
+Zur Überwachung und zum schnelleren debuggen wurden Leuchtdioden verwendet:
+
+\begin{description}
+    \item[Versorgungsschienen:] Power-Good-LED für Versorgungsspannungen \qty{5}{\volt}, \qty{3.3}{\volt} und  Eingangsspannung.
+    \item[Digitale Eingänge:] Status-LEDs für \textit{Load Management Enable}, \textit{Amplifier Enable}.
+    \item[Digitale Ausgänge:] Status-LEDS für \textit{Load Management Faulty}, \textit{LDO Faulty}, \textit{PLL Lock Detected}.
+\end{description}
+
+\section{Ein- und Ausgänge}
+
+Sämtliche GPIO-Pins verfügen über serielle Vorwiderstände von \qty{100}{\ohm} zur Strombegrenzung und zum Schutz. Für digitale High-Pegel ist an den IO-Pins eine Spannung von \qty{3.3}{\volt} oder höher erforderlich.
+
+Als analoger Ausgang ist die Leistungsdetektion (\textit{Power Detection}) des Leistungsverstärkers im Sendepfad vorgesehen. Mittels eines PWM-Generators wird dieses Signal für die Weiterverarbeitung aufbereitet.
+
+Alle digitalen Ein- und Ausgänge werden zur Pegelanpassung über Treiberbausteine mit \qty{3.3}{\volt} Logikpegel geführt und auf eine Stiftleiste mit einem Rastermaß von \qty{2.54}{\milli\meter} herausgeführt. Die Konfiguration der Eingangspins erfolgt über 3-Pin-Stiftleisten: Mittels Jumpern kann ein Pin wahlweise fest auf Masse (GND) oder \qty{3.3}{\volt} gelegt oder alternativ direkt mit einem GPIO-Pin des RFSoC verbunden werden.
+
+Die Anbindung der PLL erfolgt über eine SPI-Schnittstelle. Ein Pegelwandler (\textit{Level Shifter}) sorgt für die Kompatibilität der Signalpegel mit dem SPI-Master; über einen NMOS-Transistor wird der Pegelwandler automatisch deaktiviert, sofern keine Versorgungsspannung vom SPI-Master anliegt. Für die Hochfrequenzsignale (RF) kommen standardmäßige 50-$\Omega$-SMA-Buchsen zum Einsatz.
+
+\section{Leiterplattenwahl}
+
+Als Fertiger der Leiterplatte wurde der Hersteller Aisler vorgegeben. Aufgrund der zu erwartenden Komplexität im Layout wurde ein 4-lagiger Aufbau gewählt, diese teilen sich folgendermaßen auf:
+
+\begin{enumerate}
+    \item Hochfrequenzsignale, umgeben von einer Massefläche
+    \item Massenfläche
+    \item Flächen für die Versorgungsspannungen \qty{5}{\volt} und \qty{3.3}{\volt}
+    \item niederfrequente Signale
+\end{enumerate}
+
+Der Hersteller gibt für den Lagenaufbau eine Gesamtdicke von \qty{1.6}{\milli\meter}, eine Oberflächenbeschichtung \qty{35}{\micro\meter} Kupfer, chemisch Gold (\textit{ENIG}) und ein Basismaterial von FR4 ($T_g \ge \qty{150}{\degreeCelsius}$) an.
+
+\section{Dimensionierung der PCB}
+
+Bevor das eigentliche Routing begann, wurden die Komponenten nach Funktionsgruppen sortiert und die benötige Boardgröße wurde abgeschätzt. Denn die Damplötmaschine kann maximal  \qty{250}{\milli\meter} $\times$ \qty{250}{\milli\meter} verarbeiten.
+
+Hochfrequenzsignale erfordern eine möglichst kurze Leiterbahn, um Verluste und Fehlanpassungen zu vermeiden. Aus diesem Grund wird die Strecke vom Eingang bis zum Ausgang eines Pfades möglichst kurz und geradlinig gehalten. Andere Gruppen, wie Stromversorgung, Steuerlogik und Oszillator wurden links und rechts der Pfade angeordnet. Die PLL wird an beiden Pfaden benötigt; zweckmäßig wird sie zwischen Transmitter und Receiver gelegt. Die digitalen I/O-Anschlüsse sowie die Versorgungsanschlüsse wurden an den Rand der Platine gelegt.
+
+Außerdem wurde darauf geachtet, dass die SMA-Anschlüsse für das SDR -- also Tx-Eingang und Rx-Ausgang -- auf der gleichen Seite liegen.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\imagewidthfactor\columnwidth]{media/3d render}
+    \caption{3d Render des Boards.}
+    \label{fig:3d_render}
+\end{figure}
+
+Das 3D-Render der finalen Leiterplatte ist in Abbildung~\ref{fig:3d_render} dargestellt. Die endgültigen Abmessungen der Platine betragen \qty{204.7}{\milli\meter} $\times$ \qty{68.5}{\milli\meter}.
+
+\section{Leiterbahnen}
+
+\subsection{Transmission Lines}
+
+Für die hochfrequenten Signale wurde eine Transmission Line with Microstrip verwendet. Auf Layer 2 ist eine durchgehende Groundplane. Das Groundlayer auf Layer 1 hat einen mindestabstand von 
+
+% TODO: richtige formel verwenden!
+
+\begin{align}
+    d = \frac{1}{10} f_{\text{signal}} = \frac{1}{10} \qty{2.5}{\giga\hertz} = \qty{10}{\centi\metre}
+\end{align}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\imagewidthfactor\columnwidth]{media/Transmission_Line}
+    \caption{Transmission Line Calculations.}
+    \label{fig:transmission_line}
+\end{figure}
+
+High Frequency tracks are designed as microstrip lines. They are single ended with an impedance of 50 Ohm. frequencies of 0.9 Ghz, 1 GHz, 1.5 GHz, 2.4-2.5 GHz are used.
+
+The manufacturer recommends 
+**W = 295 um.**
+
+With the KiCad calculator, this was the result:
+- er = 4,3
+- H = 0.14 mm
+- T = 0,035 mm
+- R = 50 OHm
+- f =  0,9 Ghz, 1,5 Ghz, 2,5 Ghz
+=> W  = 235,843 um
+
+\subsection{tracks}
+Track Width und Clearance
+
+Power, GND
+wire width 0,381 mm
+clearance 0,2032 mm
+
+default
+rack width 0,2032 mm
+clearance 0,1524 mm
+
+\subsection{vias}
+
+Vias
+
+via size 0.6096 mm
+via hole 0.3048 mm
+
+Each via can carry roughly 0.5 A. To reduce disturbances and resistance, multiple vias are placed in parallel.
+
+Die Massenfläche auf der obersten Lage wurde mithilfe von via stitching auf das Massenpotential gezogen. Damit werden Potentialunterschiede der Vss-Anaschlüsse vermieden. Nach der Grundregel sollte der Abstand der Vias mit Signalfrequenzen von \(f = \qty{2.5}{\giga\hertz} \) mindestens
+\begin{align}
+    d = \frac{\lambda}{20} = \frac{c}{20 f} = \qty{5.99}{mm}
+\end{align}
+betragen.
