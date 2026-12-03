@@ -1,0 +1,39 @@
+
+\printbibliography[heading=bibintoc]
+
+\chapter{Verfügbarkeit des Codes}
+    Die Code zur Simulation, die PCB Designdateien sowie die Dokumentation ist unter \href{https://git.ieem-ka.de/Jax/sdr-analog-frontend}{git.ieem-ka.de/Jax/sdr-analog-frontend} zu finden.
+    Ebenso befindet sich der Quellcode zum Erstellen dieser Ausarbeitung und der Präsentation in diesem Repository.
+
+    Für den Zugriff ist ein Account auf der Gitlabinstanz notwendig.
+
+\shadowchapter{Schaltplan}
+    \label{app:schematic}
+    \includepdf[pages=-, landscape]{media/schematic.pdf}
+
+\shadowchapter{Layout}
+    \label{app:layout}
+    \includepdf[pages=-, landscape]{media/layout.pdf}
+
+\chapter{Stückliste}
+    \label{app:stückliste}
+
+% % \csvautotabular[separator=semicolon, respect all]{media/bom.csv}
+
+{
+\begin{landscape}
+    \footnotesize
+    \setlength{\tabcolsep}{3.5pt}
+    % \renewcommand{\arraystretch}{1.15}
+    \begin{longtable}{p{1.5cm}*{11}{l}}
+        \toprule
+        Reference & Qty & Value & Package & Tolerance & Material & Voltage & Power & Self Resonance & R & Current\\\midrule
+        \endhead 
+        \csvreader[separator=semicolon, 
+            respect all,
+            late after line=\\\midrule
+        ]{media/bom.csv}{}%
+        {\csvcoli & \csvcolii & \csvcoliii & \csvcoliv & \csvcolv & \csvcolvi & \csvcolvii & \csvcolviii & \csvcolix & \csvcolx & \csvcolxi}
+    \end{longtable}
+\end{landscape}
+}
