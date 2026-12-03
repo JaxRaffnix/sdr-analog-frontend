@@ -1,7 +1,7 @@
 \chapter{PCB-Design und Layout}
 \label{chap:pcb}
 
-Nachdem in Kapitel \ref{chap:systemarchitektur} die grundlegende Architektur festgelegt wurde, konnte im nächsten Schritt der Entwurf der Leiterplatte (PCB) beginnen. 
+Nachdem in Kapitel \ref{chap:systemarchitektur} die grundlegende Architektur festgelegt wurde, konnte im nächsten Schritt der Entwurf der Platine beginnen. 
 Dabei ist anzumerken, dass Simulation und Komponentenauswahl fließend ineinander übergingen. Sobald Bauteile mit den nötigen Anforderungen ausgewählt wurden, wurden die Informationen aus dem Datenblatt in die Simulation hinzugefügt. Auf diese Weise konnte ideales Verhalten nach und nach durch reale Bauteile ersetzt werden.
 
 Zu Beginn wurden verschiedene Komponenten bezüglich relevanter Parameter, Preis und Verfügbarkeit miteinander verglichen. Die gegenseitigen Abhängigkeiten haben dann die Auswahl eingeschränkt und eine finale Entscheidung in Bezug auf Performance und Kosten ermöglicht. Dabei zeigte sich beispielsweise die Notwendigkeit eines Verstärkers nach dem Signalteiler der PLL auf.
@@ -10,18 +10,13 @@ Der vollständige Schaltplan findet sich im Anhang \ref{app:schematic} und das L
 
 
 \section{Power Management}
-
-    Es wird ein 5V Barrel Jack für die Eingangsspannung verwendet. Die zulässige Stromaufnahme beträgt 3 A, aus \ref{chap:simulation} zeigt sich ein maximaler Strom von 1 A.
-
-    Der LDO kann bis zu 200 mA liefern. Aus der Simulation ergibt sich ein erwarteter Wert von 130 mA und ein Peak von 180 mA.
-
-    Ferritperlen, ES-Schutz, Kondensatoren, Verpolungsschutz wurden aus dem Konzept umgesetzt. Um das Load Management zu aktivieren, muss sowhl der manuelle Schalter als auch der GPIO Pin (über z.b. Steckbrücken) aktiv sein.
-
-    ilim über widerstand. am ldo gemäß LT3042 \cite{LT3042} mit zu erwartendem Strom von 200 mA. Der Widerstandswert wird mit folgender Formel berechnet:
+    Die Eingangsspannung wird über ein 5V Barrel Jack Male Pin mit den Durchmessern am Innenkontakt 2 mm und am Außenkontakt 6.5 mm bereitgestellt. Bis zu \qty{8}{\ampere} sind über diese Verbindung möglich. Für die \qty{3.3}{\volt} Versorgungsspannung wird ein Linearregler LT3042 \cite{LT3042} verwendet mit einem zulässigen Maximalstrom von \qty{200}{\milli\ampere}. Der Spannungsteile zum Einstellen der Ausgangsspannung wird aus dem Datenblatt übernommen. Zusätzlich kann der Maxmimalstrom durch einen externen Widerstand eingestellt werden. Der Wert wird mit folgender Formel berechnet:
     \begin{align}
         R_{\text{ILIM}} = \frac{125}{I_{\text{max}}} = \frac{125}{\qty{200}{\milli\ampere}} = \qty{625}{\ohm}
     \end{align}
-    \missing
+
+    Ferritperlen, ES-Schutz, Kondensatoren, Verpolungsschutz wurden aus dem Konzept umgesetzt. Um das Load Management zu aktivieren, muss sowhl der manuelle Schalter als auch der GPIO Pin (über z.b. Steckbrücken) aktiv sein.
+    % \missing
     % TODO: minimalwert oder maximla
 
     \section{Status-LEDs}
@@ -40,7 +35,7 @@ Der vollständige Schaltplan findet sich im Anhang \ref{app:schematic} und das L
 
     Serielle Vorwiderstände mit einem Wert von \qty{100}{\ohm} dienen als grober Schutz vor transienten Überspannungen. Zudem sind alle SPI-Eingangspins mit Pull-Down-Widerständen versehen, um ein definiertes Signalverhalten während des Startvorgangs zu gewährleisten.
 
-    Um unterschiedliche Logikpegeln zwischen verschiedenen Boards zu kompensieren, werden Pegelwandler mit mit \qty{3.3}{\volt} auf der Platine an den GPIO sowie SPI Schnittstellen eingesetzt. Über einen NMOS-Transistor wird der Pegelwandler automatisch deaktiviert, sofern keine Versorgungsspannung vom SPI-Master anliegt
+    Um unterschiedliche Logikpegeln zwischen verschiedenen Boards zu kompensieren, werden Pegelwandler mit mit \qty{3.3}{\volt} auf der Platine an den GPIO- sowie SPI-Schnittstellen eingesetzt. Über einen NMOS-Transistor wird der Pegelwandler automatisch deaktiviert, sofern keine Versorgungsspannung vom SPI-Master anliegt
 
     Der Leistungsverstärker des Sendepfades bietet einen analogen (\textit{Power Detection}) Ausgang. Mithilfe eines PWM-Generators wird das Signal für die Weiterverarbeitung mit digitalen Geräten aufbereitet.
 
@@ -78,57 +73,60 @@ Der vollständige Schaltplan findet sich im Anhang \ref{app:schematic} und das L
 
 \section{Leiterbahnen}
 
-    Die Leiterbahnen und Vias wurden gemäß den erwartenden Frequenzen und Strömen dimensioniert. Für die RF-Pfade werden single-ended Microstrips auf Layer 1 mit einer Zielimpedanz von \qty{50}{\ohm} verwendet. Abbildung \ref{fig:microstrip} zeigt eine Skizze eines Microstrips.
+    Die Leiterbahnen und Vias wurden gemäß den erwartenden Frequenzen und Strömen dimensioniert. Dabei wurde darauf geachtet, dass die Fertigungsmaße des Herstellers eingehalten werden.
+    
+    \subsection{Transmission Lines}
+        Für die RF-Pfade werden single-ended Microstrips auf Layer 1 mit einer Zielimpedanz von \qty{50}{\ohm} verwendet. Abbildung \ref{fig:microstrip} zeigt eine Skizze eines Microstrips.
 
-    \begin{figure}
-        \centering
-        \includegraphics[width=\imagewidthfactor\columnwidth]{media/microstrip}
-        \caption{Skizze eines Microstrips}
-        \label{fig:microstrip}
-        \imagesource{\cite{Microstrip}}
-    \end{figure}
+        \begin{figure}
+            \centering
+            \includegraphics[width=\imagewidthfactor\columnwidth]{media/microstrip}
+            \caption{Skizze eines Microstrips}
+            \label{fig:microstrip}
+            \imagesource{\cite{Microstrip}}
+        \end{figure}
 
-    Auf der darunter liegenden Lage 2 befindet sich eine durchgehende Massefläche. Der Platinenhersteller empfiehlt für diese Umstände eine Dicke von \(w = \qty{295}{\micro\meter}\) für die Leiterbahnen. \cite{stackup}
+        Auf der darunter liegenden Lage 2 befindet sich eine durchgehende Massefläche. Der Platinenhersteller empfiehlt für diese Umstände eine Dicke von \(w = \qty{295}{\micro\meter}\) \cite{stackup}. Das KiCad-Tool berechnet allerdings für die Parameter \(f = \qty{2.5}{\giga\hertz}\), \(H = \qty{140}{\micro\meter}\), Kupferdicke \(t = \qty{35}{\micro\meter}\) und \(\epsilon_r = 4.3\) eine Leiterbahnbreite von \(w = \qty{235.843}{\micro\meter}\). Es wurden die Herstellerangaben übernommen.
 
-    Um das Verhalten der Microstrips nicht zu beeinträchtigen, müssen andere Kupferfläche auf der obersten Lage einen Abstand von mindestens
-    \begin{align}
-        d = 3 w = \qty{885}{\micro\meter}
-    \end{align}
-    haben.
+        Um das Verhalten der Microstrips nicht zu beeinträchtigen, müssen andere Kupferfläche auf der obersten Lage einen Abstand von mindestens
+        \begin{align}
+            d = 3 w = \qty{885}{\micro\meter}
+        \end{align}
+        haben.
 
-    % \begin{figure}
-    %     \centering
-    %     \includegraphics[width=\imagewidthfactor\columnwidth]{media/Transmission_Line}
-    %     \caption{Transmission Line Calculations.}
-    %     \label{fig:transmission_line}
-    % \end{figure}
-    % With the KiCad calculator, this was the result:
-    % - er = 4,3
-    % - H = 0.14 mm
-    % - T = 0,035 mm
-    % - R = 50 OHm
-    % - f =  0,9 Ghz, 1,5 Ghz, 2,5 Ghz
-    % => W  = 235,843 um
+    \subsection{Leiterbahnbreite}
 
-    Aufgrund der zu erwartenden Ströme von \(I = \qty{1}{\ampere}\) wird die erforderliche Leiterbahnbreite nach dem Standard IPC-2221 berechnet. Bei einer Kupferdicke von \(t = \qty{35}{\micro\meter}\) und einer maximal zulässigen Temperaturerhöhung von \(\Delta T = \qty{10}{\kelvin}\) ergibt sich die benötigte Querschnittsfläche \(A\) zu:
-    \begin{align}
-        A = \left( \frac{I}{k \cdot \Delta T^{0.44}} \right)^{\frac{1}{0.725}} = \qty{0.0107}{\square\milli\meter}
-    \end{align}
-    wobei für Außenlagen der Faktor \(k = 0.048\) gilt. Daraus resultiert eine minimale Leiterbahnbreite \(w\) von:
-    \begin{align}
-        w = \frac{A}{t} = \frac{\qty{0.0107}{\square\milli\meter}}{\qty{0.035}{\milli\meter}} \approx \qty{0.306}{\milli\meter}
-    \end{align}
-    Um eine ausreichende Sicherheitsmarge zu gewährleisten und den Spannungsabfall gering zu halten, wurde für die Versorgungsleitungen eine Leiterbahnbreite von \qty{0.381}{\milli\meter} und ein Mindestabstand von \qty{0.2032}{\milli\meter} gewählt.
+        Aufgrund der zu erwartenden Ströme von \(I = \qty{1}{\ampere}\) wird die erforderliche Leiterbahnbreite nach dem Standard IPC-2221 berechnet. Bei einer maximal zulässigen Temperaturerhöhung von \(\Delta T = \qty{10}{\kelvin}\) ergibt sich die benötigte Querschnittsfläche \(A\) zu:
+        \begin{align}
+            \label{eq:area_temp}
+            A = \left( \frac{I}{k \cdot \Delta T^{0.44}} \right)^{\frac{1}{0.725}} = \qty{0.0107}{\square\milli\meter}
+        \end{align}
+        wobei für Außenlagen der Faktor \(k = 0.048\) gilt. Daraus resultiert eine minimale Leiterbahnbreite \(w\) von:
+        \begin{align}
+            w = \frac{A}{t} = \frac{\qty{0.0107}{\square\milli\meter}}{\qty{0.035}{\milli\meter}} \approx \qty{0.306}{\milli\meter}
+        \end{align}
+        Um eine ausreichende Sicherheitsmarge zu gewährleisten und den Spannungsabfall gering zu halten, wurde für die Versorgungsleitungen eine Leiterbahnbreite von \qty{0.381}{\milli\meter} und ein Mindestabstand von \qty{0.2032}{\milli\meter} gewählt.
 
-    Für Standardleitungen ohne besondere Anforderungen an Impedanz oder Strombelastung wurde eine Leiterbahnbreite von \qty{0.254}{\milli\meter} und ein Mindestabstand von \qty{0.1524}{\milli\meter} gewählt.
+        Für Standardleitungen ohne besondere Anforderungen an Impedanz oder Strombelastung wurde eine Leiterbahnbreite von \qty{0.254}{\milli\meter} und ein Mindestabstand von \qty{0.1524}{\milli\meter} gewählt.
 
-    Vias wurden mit einem Durchmesser von \qty{0.6096}{\milli\meter} und einem Bohrloch von \qty{0.3048}{\milli\meter} gewählt. Jede Via kann ungefähr \qty{0.5}{\ampere} Strom führen. Um Störungen und Widerstand zu reduzieren, werden mehrere Vias parallel gesetzt.
+    \subsection{Vias}
 
-    \missing
-    % todo: via größen berechnen
+        Um die Vias zu dimensionieren, wurde die Strombelastbarkeit mit \qty{1.9}{\ampere} angenommen. Nach Gleichung \ref{eq:area_temp} ergibt sich eine Querschnittsfläche von:
+        \improve
+        \begin{align}
+            A = \missing
+        \end{align}
+        Für einen zylindrischen Kupferquerschnitt wird die Fläche nach dem benötigtem Bohrlochdurchmesser \(d\) umgestellt. Dabei ist die Kupferdicke \(t\) identisch zum oberen Abschnitt.
+        \begin{align}
+            A = \pi \cdot (d + t) \cdot t \rightarrow d = \frac{A}{\pi \cdot t} - t = \frac{\qty{0.0107}{\square\milli\meter}}{\pi \cdot \qty{0.035}{\milli\meter}} - \qty{0.035}{\milli\meter} \approx \qty{0.264}{\milli\meter}
+        \end{align}
 
-    Die Massenfläche auf der obersten Lage wurde mithilfe von via stitching auf das Massenpotential gezogen. Damit werden Potentialunterschiede vermieden. Nach der Grundregel sollte der Abstand der Vias mit Signalfrequenzen von \(f = \qty{2.5}{\giga\hertz} \) maximal
-    \begin{align}
-        d = \frac{\lambda}{20} = \frac{c}{20 f} = \qty{5.99}{mm}
-    \end{align}
-    betragen. Damit werden unerwünschte Antenneneffekte  vermieden.
+
+        Vias wurden mit einem äußeren Durchmesser von \qty{0.6096}{\milli\meter} und einem Bohrlochdurchmesser von \(d = \qty{0.3048}{\milli\meter}\) gewählt. Um Störungen und den elektrischen Widerstand zu reduzieren, werden mehrere Vias parallel geschaltet.
+
+
+        Die Massenfläche auf der obersten Lage wurde mithilfe von via stitching auf das Massenpotential gezogen. Damit werden Potentialunterschiede vermieden. Nach der Grundregel sollte der Abstand der Vias mit Signalfrequenzen von \(f = \qty{2.5}{\giga\hertz} \) maximal
+        \begin{align}
+            d = \frac{\lambda}{20} = \frac{c}{20 f} = \qty{5.99}{mm}
+        \end{align}
+        betragen. Damit werden unerwünschte Antenneneffekte  vermieden.

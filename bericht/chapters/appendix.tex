@@ -15,16 +15,17 @@
     \label{app:layout}
     \includepdf[pages=-, landscape]{media/layout.pdf}
 
-\chapter{Stückliste}
-    \label{app:stückliste}
+
 
 % % \csvautotabular[separator=semicolon, respect all]{media/bom.csv}
 
-{
 \begin{landscape}
+    \chapter{Stückliste}
+    \label{app:stückliste}
+    {
     \footnotesize
     \setlength{\tabcolsep}{3.5pt}
-    % \renewcommand{\arraystretch}{1.15}
+    \captionof{table}{Stückliste der verwendeten Bauteile.}
     \begin{longtable}{p{1.6cm}*{11}{l}}
         \toprule
         Reference & Qty & Value & Package & Tolerance & Material & Voltage & Power & Self Resonance & R & Current\\\midrule
@@ -35,5 +36,5 @@
         ]{media/bom.csv}{}%
         {\csvcoli & \csvcolii & \csvcoliii & \csvcoliv & \csvcolv & \csvcolvi & \csvcolvii & \csvcolviii & \csvcolix & \csvcolx & \csvcolxi}
     \end{longtable}
+    }
 \end{landscape}
-}

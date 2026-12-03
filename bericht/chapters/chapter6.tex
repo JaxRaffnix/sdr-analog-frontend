@@ -1,28 +1,63 @@
 \chapter{Fazit}
 
+verstrichende Deadline erwähnen.
+
+\section{Vergleich zu den Anforderungen}
+
 einstellung der ausgangsleistung nicht einfach verstellbar. über PLL ausgangsleistung möglich.
 
+sender 2.5 ghz ist messbar
+PLL 1-6ghz kann programmiert werden, liefert richtige frequenz.
 
-verstrichende Deadline erwähnen.
+receiver ausgang nicht messbar.
 
 \section{Kosten}
 
-% TODO: tabelle mit kosten einfügen
+    Die unten stehende Tabelle \ref{tab:kosten} listet alle angefallenen Kosten des Projekts auf. Bei Aisler wurden drei Leiterplatten sowie ein Stencil zum Aufbringen der Lötpaste bezogen. Da zwischen der Bauteilauswahl und der Bestellung einige Komponenten nicht mehr lieferbar waren, mussten diese nachbestellt werden. Ebenso traten beim Zusammensetzen der Platine Fehler auf, die durch neue Bauteile behoben werden mussten (nähere Details hierzu in Kapitel \ref{sec:inbetriebname}). Eine direkt beim Hersteller Mini-Circuits getätigte Bestellung ist in der Tabelle nicht aufgeführt, da das Bauteil \texttt{TCCH-80} weder bei Distributoren noch regulär verfügbar war und stattdessen als kostenloses Muster angefragt wurde.
 
-
+    \begin{table}[htbp]
+        \centering
+        \caption{Kostenübersicht des Projekts.}
+        \label{tab:kosten}
+        \begin{tabular}{ll l S[table-format=3.2] S[table-format=3.2]}
+            \toprule
+            Bezeichnung & Anbieter & Beschreibung & {Netto [\si{\euro}]} & {Brutto [\si{\euro}]} \\
+            \midrule
+            PCB     & Aisler  & Leiterplatten & 110.69 & 131.72 \\
+            Order 1 & Mouser  & Komponenten              & 297.48 & 354.00 \\
+            Order 2 & Digikey & Komponenten              &  47.77 &  56.85 \\
+            Order 3 & Mouser  & Nachbestellung & 28.99 &  34.50 \\
+            \midrule
+            \multicolumn{3}{l}{\textbf{Summe}} & \textbf{484.93} & \textbf{577.07} \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
 
 \section{Ausblick}
 
-verbesserungen: zweite power supply inputs über banenenstecker o.ä. für redundanz und bessere messung der aufgenommenen Leistung.
+    Beim Aufbau und der Inbetriebnahme sind einige Punkte aufgefallen, die überarbeitet oder weitergeführt werden können. Im Folgenden sind diese Nach Verbesserungen und Ideen aufgeteilt.
 
-Amplifier wählen, deren ausgangsverstärkung einstellbar ist.
+    \subsection{Ausstehende Arbeiten}
+        Der Bandpass SYBP-92+ befindet sich zum Stand dieses Berichts weiterhin im Backorder. Auch andere Distributoren haben das Bauteil nicht auf Lager. Sobald das Bauteil verfügbar ist, kann der Empfangsweg fertiggestellt und getestet werden.
 
-PLL als evaluation board, um die integration, design zeit und inbetriebnahme dramatisch zu verkürzen
+    \subsection{Fehlerbeseitigung für eine zweite Version}
+        Falls eine Revision der Platine angestrebt wird, sollten folgende Punkte überarbeitet werden:
+        \begin{enumerate}
+            \item Zirkelbezug aus \textit{Load Management Enable}, IO Treiber und LDO beseitigen. High-Anschluss des Enable Pins direkt an die Eingangsspannung anschließen.
+            \item Widerstände \missing, Spulen \missing hatten den falschen footprint
+            \item Für den Widerstand R208 wurde der falsche Widerstandswert gekauft.
+            \item IC401 hat den falschen Footprint
+            \item Störsignal des Verstärkers auf dem Sendepfad beseitigen.
+        \end{enumerate}
 
-mehr status leds, inllusive power raw, digital pins
-
-PTC schutz power in
-
-smt, sma: esd schutz, 
-
-transmission line test mit 50 ohm, short open auf der platine. um subtrat messen zu können.
+    \subsection{Verbesserungen}
+        \begin{enumerate}
+            \item ESD und Short Protection für die RF Anschlüsse.
+            \item FL402 ist sehr fehleranfällig, bei Kurzschlüssen während der Inbetriebnahme steigt schnell Rauch auf. Es musste mehrmals ersetzt werden.
+            \item Bananenbuchsen als redundante Stromversorgung. Mit einem Labornetzgerät kann die aufgenommene Leistung gemessen werden.
+            \item Verstärker mit programmierbarer Ausgangsleistung und weitere GPIO Pins hinzufügen. 
+            \item Den ADF4351 als externes Evaluation Board anschließen. Damit wird die Integration, Designzeit und Inbetriebnahme dramatisch verkürzt.
+            \item Mehr Status LEDs inklusive Eingangsspannung und Digital Pins.
+            \item Um das Platinensubstrat zu messen, können verschiedene Teststrukturen wie z.~B. 50-$\Omega$-Transmission-Lines sowie Open und Short Terminierungen auf der Platine angebracht werden. 
+        \end{enumerate}
+        
