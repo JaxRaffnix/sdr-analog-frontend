@@ -39,3 +39,20 @@ Lieferung expected überlicherweise in 3 Tagen. Aufgegeben am 19.08.26.
 fl401 und fl402 ausgetuascht. beim kurzschluss mit mulimeter messung kam aus beiden rauch raus.
 
 tcch80+ aufgelötet. fehelender receiver bandpass kurzgeschlossen.
+
+## am ihp
+
+499 Ohm widerstand für ILIM am LDO hatte den falschen Wert, 499k Ohm. Wurde durch 360 Ohm ersetzt.
+
+Zirkelbezug am Load Management:
+
+Enable signal benöigt schalterstellung UND digital pin. Pin header wird mit ausgang des LDO 3.3V high signal eingestellt. Ohne LDO kann kein Jumper gesetzt werden. Außerdem liegt ein line drive buffer zwischen dem pin header für power enable und dem IC pin. dieser benötigt ebenfalls 3.3 V. Der LDO liegt hinter dem Load management. wurde überbrückt mit 5v raw power.
+
+am ende wurden wie erwartet 5v und 3.3 V an den rails gemessen.
+
+load management hat einen fehler, wird überbrückt.
+
+receiver pfad: fehlendes bauteil muss kurzgeschlossen werden.
+
+
+tcch80 konnte endlich angebracht werden. kam durch gratis lieferung, da auf distributoren nicht verfügbar.

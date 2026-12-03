@@ -5,7 +5,7 @@
     DIV=10,
     fleqn, 
     headsepline=true,
-    headinclude=true, % 
+    headinclude=true,
 ]{scrreport}
 
 
@@ -13,12 +13,6 @@
 % Custom Packages
 
 \input{preamble}
-
-\newcommand{\figW}{0.9\textwidth}   % single figure default width
-\newcommand{\subfigW}{0.48\textwidth} % two-column subfigures
-\newcommand{\figGap}{0.02\textwidth}
-
-\newcommand{\bigfigw}{0.48\textwidth}
 
 
 %___________________________________________________________________
@@ -33,8 +27,7 @@
 
 \title{Entwurf und Umsetzung eines PCB-Frontends zum Senden und Empfangen von Breitbandsignalen bei \qty{2.5}{\giga\hertz}}
 
-\author{Jan Hoegen%
-    \thanks{\href{mailto:hoja1028@h-ka.de}{hoja1028@h-ka.de}, Matrikelnummer: 82358.}
+\author{Jan Hoegen\thanks{\href{mailto:hoja1028@h-ka.de}{hoja1028@h-ka.de}, Matrikelnummer: 82358.}
 }
 
 \date{\today}
@@ -61,13 +54,14 @@
 
 \maketitle
 
+% \input{chapters/abstract.tex}
+
 \tableofcontents
 
 
 %___________________________________________________________________
 % Main Matter
 
-% \input{chapters/abstract.tex}
 \input{chapters/chapter1.tex}
 \input{chapters/chapter2.tex}
 \input{chapters/chapter3.tex}
@@ -81,18 +75,7 @@
 
 \appendix   % switches to heading letter numbering
 
-\printbibliography[heading=bibintoc]
+\input{chapters/appendix.tex}
 
-\chapter{Verfügbarkeit des Codes}
-    Die Code zur Simulation, die PCB Designdateien sowie die Dokumentation ist unter \href{https://git.ieem-ka.de/Jax/sdr-analog-frontend}{git.ieem-ka.de/Jax/sdr-analog-frontend} zu finden.
-    Ebenso befindet sich der Quellcode zum Erstellen dieser Ausarbeitung und der Präsentation in diesem Repository.
-
-    Für den Zugriff ist ein Account auf der Gitlabinstanz notwendig.
-
-\shadowchapter{Schaltplan}
-\includepdf[pages=-, landscape]{media/schematic.pdf}
-
-\shadowchapter{Layout}
-\includepdf[pages=-, landscape]{media/layout.pdf}
 
 \end{document}

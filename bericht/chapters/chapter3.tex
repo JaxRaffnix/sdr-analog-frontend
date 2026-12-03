@@ -4,11 +4,10 @@
 Nachdem in Kapitel \ref{chap:systemarchitektur} die grundlegende Architektur festgelegt wurde, konnte im nächsten Schritt der Entwurf der Leiterplatte (PCB) beginnen. 
 Dabei ist anzumerken, dass Simulation und Komponentenauswahl fließend ineinander übergingen. Sobald Bauteile mit den nötigen Anforderungen ausgewählt wurden, wurden die Informationen aus dem Datenblatt in die Simulation hinzugefügt. Auf diese Weise konnte ideales Verhalten nach und nach durch reale Bauteile ersetzt werden.
 
-Zu Beginn wurden verschiedene Komponenten bezüglich relevanter Parameter, Preis und Verfügbarkeit miteinander verglichen. Die gegenseitigen Abhängigkeiten haben dann die Auswahl eingeschränkt und eine finale Entscheidung in Bezug auf Performance und Kosten ermöglicht.
+Zu Beginn wurden verschiedene Komponenten bezüglich relevanter Parameter, Preis und Verfügbarkeit miteinander verglichen. Die gegenseitigen Abhängigkeiten haben dann die Auswahl eingeschränkt und eine finale Entscheidung in Bezug auf Performance und Kosten ermöglicht. Dabei zeigte sich beispielsweise die Notwendigkeit eines Verstärkers nach dem Signalteiler der PLL auf.
 
-Dabei zeigte sich beispielsweise die Notwendigkeit eines Verstärkers nach dem Signalteiler der PLL auf.
+Der vollständige Schaltplan findet sich im Anhang \ref{app:schematic} und das Layout im Anhang \ref{app:layout}. Wann immer möglich wurde auf die Referenzdesigns oder Evaluierungsboards zurückgegriffen, um passende Komponenten auszuwählen. Kondensatoren und Widerstände wurden nach Herstellerinformationen und common practice dimensioniert. Eine vollständige Stückliste befindet sich im Anhang \ref{app:stückliste}.
 
-Wann immer möglich wurde auf die Referenzdesigns oder Evaluierungsboards zurückgegriffen, um passende Komponenten auszuwählen.
 
 \section{Power Management}
 
@@ -124,6 +123,9 @@ Wann immer möglich wurde auf die Referenzdesigns oder Evaluierungsboards zurüc
     Für Standardleitungen ohne besondere Anforderungen an Impedanz oder Strombelastung wurde eine Leiterbahnbreite von \qty{0.254}{\milli\meter} und ein Mindestabstand von \qty{0.1524}{\milli\meter} gewählt.
 
     Vias wurden mit einem Durchmesser von \qty{0.6096}{\milli\meter} und einem Bohrloch von \qty{0.3048}{\milli\meter} gewählt. Jede Via kann ungefähr \qty{0.5}{\ampere} Strom führen. Um Störungen und Widerstand zu reduzieren, werden mehrere Vias parallel gesetzt.
+
+    \missing
+    % todo: via größen berechnen
 
     Die Massenfläche auf der obersten Lage wurde mithilfe von via stitching auf das Massenpotential gezogen. Damit werden Potentialunterschiede vermieden. Nach der Grundregel sollte der Abstand der Vias mit Signalfrequenzen von \(f = \qty{2.5}{\giga\hertz} \) maximal
     \begin{align}

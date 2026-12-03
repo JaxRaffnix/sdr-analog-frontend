@@ -528,6 +528,7 @@
       "pin_to_pin": "error",
       "power_pin_not_driven": "error",
       "same_local_global_label": "warning",
+      "same_local_global_power": "warning",
       "similar_label_and_power": "warning",
       "similar_labels": "warning",
       "similar_power": "warning",
@@ -612,12 +613,6 @@
     },
     "net_colors": null,
     "netclass_assignments": {
-      "+3.3V": [
-        "Power"
-      ],
-      "+5V": [
-        "Power"
-      ],
       "/Oscillator Splitter/Oscillator In +": [
         "HF 50R"
       ],
@@ -651,143 +646,20 @@
       "/Phase locked loop/TCXO": [
         "HF 50R"
       ],
-      "/oscillator/Oscillator Rx": [
-        "High Speed 50Ohm"
-      ],
-      "/oscillator/Oscillator Tx": [
-        "High Speed 50Ohm"
-      ],
-      "/oscillator/TCX N": [
-        "High Speed 50Ohm"
-      ],
-      "/oscillator/TCX P": [
-        "High Speed 50Ohm"
-      ],
-      "/oscillator/TXC 0DC N": [
-        "High Speed 50Ohm"
-      ],
-      "/oscillator/TXC 0DC P": [
-        "High Speed 50Ohm"
-      ],
-      "/oscillator/amplified XO 1": [
-        "High Speed 50Ohm"
-      ],
-      "/oscillator/amplified XO 2": [
-        "High Speed 50Ohm"
-      ],
-      "/oscillator/filtered XO": [
-        "High Speed 50Ohm"
-      ],
-      "/oscillator/filtered XO 1": [
-        "High Speed 50Ohm"
-      ],
-      "/oscillator/filtered XO 2": [
-        "High Speed 50Ohm"
-      ],
-      "/oscillator/filtered XO 3": [
-        "High Speed 50Ohm"
-      ],
-      "/oscillator/filtered XO 4": [
-        "High Speed 50Ohm"
-      ],
-      "/oscillator/unbalanced OX": [
-        "High Speed 50Ohm"
-      ],
-      "/oscillator/unbalanced OX 1": [
-        "High Speed 50Ohm"
-      ],
-      "/oscillator/unbalanced OX DC0": [
-        "High Speed 50Ohm"
-      ],
-      "/oscillator2/OX Out +": [
-        "High Speed 50Ohm"
-      ],
-      "/oscillator2/OX Out -": [
-        "High Speed 50Ohm"
-      ],
-      "/oscillator2/Oscillator Rx": [
-        "High Speed 50Ohm"
-      ],
-      "/oscillator2/Oscillator Tx": [
-        "High Speed 50Ohm"
-      ],
-      "/oscillator2/RF In": [
-        "High Speed 50Ohm"
-      ],
-      "/power/Power Enable": [
-        "Default"
-      ],
-      "/power/Power Faulty": [
-        "Default"
-      ],
       "/power/Power Raw": [
-        "Power"
-      ],
-      "/power/Shield": [
-        "GND"
-      ],
-      "/power/USB Power": [
         "Power"
       ],
       "/receiver/Rx In": [
         "HF 50R"
       ],
-      "/receiver/Rx In 1": [
-        "High Speed 50Ohm"
-      ],
       "/receiver/Rx Out": [
         "HF 50R"
-      ],
-      "/receiver/amplified Rx": [
-        "HF 50R"
-      ],
-      "/receiver/amplified Rx 1": [
-        "High Speed 50Ohm"
-      ],
-      "/receiver/downconverted Rx": [
-        "High Speed 50Ohm"
-      ],
-      "/receiver/downconverted Rx 1": [
-        "High Speed 50Ohm"
       ],
       "/receiver/downmixed Rx": [
         "HF 50R"
       ],
-      "/receiver/f = 2.4 GHz": [
-        "High Speed 50Ohm"
-      ],
-      "/receiver/f_sdr = 0.9 GHz": [
-        "High Speed 50Ohm"
-      ],
-      "/receiver/filtered Rx": [
-        "High Speed 50Ohm"
-      ],
-      "/receiver/filtered Rx 1": [
-        "High Speed 50Ohm"
-      ],
-      "/receiver/lo in": [
-        "High Speed 50Ohm"
-      ],
-      "/receiver/low filtered Rx": [
-        "High Speed 50Ohm"
-      ],
-      "/receiver/low filtered Rx 1": [
-        "High Speed 50Ohm"
-      ],
       "/transmitter/Filtered Tx": [
         "HF 50R"
-      ],
-      "/transmitter/LO in": [
-        "High Speed 50Ohm"
-      ],
-      "/transmitter/PA DET Output": [
-        "Default"
-      ],
-      "/transmitter/PA Enable": [
-        "Default"
-      ],
-      "/transmitter/Power 1": [
-        "Power"
       ],
       "/transmitter/RF Out": [
         "HF 50R"
@@ -795,37 +667,7 @@
       "/transmitter/Tx In": [
         "HF 50R"
       ],
-      "/transmitter/Tx In 1": [
-        "High Speed 50Ohm"
-      ],
       "/transmitter/Tx Out": [
-        "HF 50R"
-      ],
-      "/transmitter/Upconverted": [
-        "High Speed 50Ohm"
-      ],
-      "/transmitter/Upconverted 1": [
-        "High Speed 50Ohm"
-      ],
-      "/transmitter/amplified Tx": [
-        "High Speed 50Ohm"
-      ],
-      "/transmitter/amplified Tx 1": [
-        "High Speed 50Ohm"
-      ],
-      "/transmitter/amplified Tx 2": [
-        "High Speed 50Ohm"
-      ],
-      "Carrier Frequency: Rx": [
-        "High Speed 50Ohm"
-      ],
-      "Carrier Frequency: Tx": [
-        "High Speed 50Ohm"
-      ],
-      "GND": [
-        "GND"
-      ],
-      "Net-(C306-Pad2)": [
         "HF 50R"
       ],
       "Net-(C309-Pad2)": [
@@ -834,31 +676,7 @@
       "Net-(C503-Pad1)": [
         "Power"
       ],
-      "Net-(C511-Pad1)": [
-        "HF 50R"
-      ],
-      "Net-(C512-Pad1)": [
-        "HF 50R"
-      ],
       "Net-(C513-Pad1)": [
-        "HF 50R"
-      ],
-      "Net-(C514-Pad1)": [
-        "HF 50R"
-      ],
-      "Net-(C515-Pad1)": [
-        "HF 50R"
-      ],
-      "Net-(C516-Pad1)": [
-        "HF 50R"
-      ],
-      "Net-(C613-Pad1)": [
-        "HF 50R"
-      ],
-      "Net-(C624-Pad1)": [
-        "HF 50R"
-      ],
-      "Net-(C625-Pad1)": [
         "HF 50R"
       ],
       "Net-(D201-K)": [
@@ -867,16 +685,10 @@
       "Net-(D401-RF_IN)": [
         "HF 50R"
       ],
-      "Net-(FL301-IN{slash}OUT)": [
-        "HF 50R"
-      ],
       "Net-(FL401-IN{slash}OUT)": [
         "HF 50R"
       ],
       "Net-(FL401-_IN{slash}OUT)": [
-        "HF 50R"
-      ],
-      "Net-(FL402-RF_IN)": [
         "HF 50R"
       ],
       "Net-(FL402-RF_OUT)": [
@@ -891,53 +703,23 @@
       "Net-(IC301-RF)": [
         "HF 50R"
       ],
-      "Net-(IC301-RFOUT)": [
-        "HF 50R"
-      ],
-      "Net-(IC301-VCC1)": [
-        "Power"
-      ],
-      "Net-(IC302-IF)": [
-        "HF 50R"
-      ],
-      "Net-(IC302-LO)": [
-        "HF 50R"
-      ],
-      "Net-(IC302-RF)": [
-        "HF 50R"
-      ],
       "Net-(IC302-RFOUT)": [
         "HF 50R"
       ],
       "Net-(IC302-VCC1)": [
         "Power"
       ],
-      "Net-(IC401-IF)": [
-        "HF 50R"
-      ],
       "Net-(IC401-IN)": [
-        "HF 50R"
-      ],
-      "Net-(IC401-LO)": [
         "HF 50R"
       ],
       "Net-(IC401-OUT)": [
         "HF 50R"
       ],
-      "Net-(IC401-RF)": [
-        "HF 50R"
-      ],
       "Net-(IC402-IF)": [
-        "HF 50R"
-      ],
-      "Net-(IC402-IN)": [
         "HF 50R"
       ],
       "Net-(IC402-LO)": [
         "HF 50R"
-      ],
-      "Net-(IC402-OUT)": [
-        "High Speed 50Ohm"
       ],
       "Net-(IC402-RF)": [
         "HF 50R"
@@ -969,34 +751,10 @@
       "Net-(U501-REFIN)": [
         "HF 50R"
       ],
-      "Net-(U501-RF_OUT_A+)": [
-        "HF 50R"
-      ],
-      "Net-(U501-RF_OUT_A-)": [
-        "HF 50R"
-      ],
-      "Net-(U601-REFIN)": [
-        "HF 50R"
-      ],
-      "Net-(U601-RF_OUT_A+)": [
-        "HF 50R"
-      ],
-      "Net-(U601-RF_OUT_A-)": [
-        "HF 50R"
-      ],
-      "Net-(U603-INPUT)": [
-        "High Speed 50Ohm"
-      ],
       "Net-(Y501-OUTPUT)": [
         "HF 50R"
       ],
       "Net-(Y501-VDD)": [
-        "Power"
-      ],
-      "Net-(Y601-OUTPUT)": [
-        "HF 50R"
-      ],
-      "USB Power": [
         "Power"
       ]
     },
@@ -1368,7 +1126,7 @@
         "uuid": "0599865e-4bed-44f1-b46e-4b55335b49b2"
       }
     ],
-    "used_designators": "#SYM301,#SYM501,TP207-208,R401,IC402-403,L403-404,#PWR407,#PWR410,#PWR416-421,C406-408,C410-413,U401",
+    "used_designators": "#PWR407,#PWR410,#PWR416-421,#SYM301,#SYM501,C406-408,C410-413,IC402-403,L403-404,R401,TP207-208,U401",
     "variants": []
   },
   "sheets": [

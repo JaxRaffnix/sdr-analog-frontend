@@ -58,7 +58,7 @@ def _(mo):
 
 @app.cell
 def _(mo):
-    ox_freq_hz = mo.ui.slider(start=35e6, stop=4400e6, step=10e6, value=1500e6, label="PLL Freq (Hz)", show_value=True)
+    ox_freq_hz = mo.ui.slider(start=35e6, stop=4400e6, step=10e6, value=1600e6, label="PLL Freq (Hz)", show_value=True)
     ox_power = mo.ui.slider(start=-4.0, stop=5.0, step=0.1, value=1.0, label="PLL Power (dBm)", show_value=True)
 
     mo.vstack([ox_freq_hz, ox_power])
@@ -169,7 +169,7 @@ def _(mo):
 
 @app.cell
 def _(mo):
-    tx_freq_hz = mo.ui.slider(start=800e6, stop=1100e6, step=1e6, value=950e6, label="Tx DAC Freq (Hz)", show_value=True)
+    tx_freq_hz = mo.ui.slider(start=800e6, stop=1100e6, step=1e6, value=850e6, label="Tx DAC Freq (Hz)", show_value=True)
     tx_power = mo.ui.slider(start=-18.5, stop=6.5, step=0.5, value=6.5, label="Tx DAC Power (dBm)", show_value=True)
     tx_sample_freq_hz = mo.ui.slider(start=500e6, stop=7000e6, step=500e6, value=6000e6, label="Tx DAC Sample Freq (Hz)", show_value=True)
 
@@ -423,6 +423,10 @@ def _(mo):
 @app.cell
 def _(md, mo, noise_powers_rx, rx_f1_hz):
     noise_budget_rx = md.build_noise_budget(noise_powers_rx, analysis_freq=rx_f1_hz.value)
+
+    df_raw = noise_budget_rx.data
+
+    df_raw.to_csv("noise_budget_raw.csv")
 
     mo.vstack([
         noise_budget_rx,

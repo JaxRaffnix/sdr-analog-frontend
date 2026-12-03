@@ -75,6 +75,7 @@
 \usepackage{booktabs}                               % better table vlines
 \usepackage{tabularx}                               % tables with pagewidth
 \usepackage{longtable}
+\usepackage{xltabular}
 \usepackage{array}
 \usepackage{multirow}
 
@@ -100,6 +101,18 @@
 \DeclareSIUnit\dbw{dBW}
 \DeclareSIUnit\dbm{dBm}
 \DeclareSIUnit\db{dB}
+
+%___________________________________________________________________
+% External Files
+
+\usepackage{csvsimple-l3}
+\csvset{
+    respect all,
+}
+
+\usepackage{pdfpages}
+
+\usepackage{pdflscape}
 
 
 %___________________________________________________________________
@@ -157,8 +170,6 @@
 \floatplacement{table}{htbp}
 
 % \usepackage[section]{placeins}          % prevent floats from moving to other sections
-
-\usepackage{pdfpages}
 
 
 %___________________________________________________________________
@@ -243,8 +254,8 @@
     \end{center}
 }
 
-\newcommand{\imagesource}[1]{\par\footnotesize\textbf{Quelle:}~#1}   	%   Quellen für Bilder
-\newcommand{\imagelegend}[1]{\par\footnotesize\textbf{Legende:}~#1}
+\newcommand{\imagesource}[1]{\par\footnotesize Quelle:~#1}   	%   Quellen für Bilder
+\newcommand{\imagelegend}[1]{\par\footnotesize Legende:~#1}
 
 \newcommand{\missing}{%
     \textcolor{coloryellow}{MISSING}%
@@ -258,8 +269,12 @@
 \newcommand{\shadowsection}[1]{%
 	\refstepcounter{section}
 	\addcontentsline{toc}{section}{\protect\numberline{\thesection}{#1}}
+    % \chaptermark{#1}%
+    \sectionmark{#1}%
 }
 \newcommand{\shadowchapter}[1]{%
 	\refstepcounter{chapter}
 	\addcontentsline{toc}{chapter}{\protect\numberline{\thechapter}{#1}}
+    \chaptermark{#1}%
+    \sectionmark{}%
 }

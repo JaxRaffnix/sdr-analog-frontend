@@ -1,16 +1,17 @@
 \chapter{Motivation und Aufgabenstellung}
 \label{chap:motivation}
 
-Software-defined Radios (SDR) haben vielfältige Anwendungsbereiche wie Amateurfunk, Satellitenkommunikation, Funküberwachung und Geolokalisierung. Um den effektiv nutzbaren Frequenbereich und die Bandbreite eines bestehenden Systems zu erweitern, wurde im Rahmen dieser Projektarbeit ein analoges Frontend als PCB entwickelt. Das SDR wird mit dem RFSoC \cite{RFSoC} realisiert und ist nicht Bestandteil dieser Arbeit. Es arbeitet mit einer Signalfrequenz von \qty{850}{\mega\hertz} und soll auf \qty{2.45}{\giga\hertz} konvertiert werden; sowohl der Sende- als auch der Empfangspfad müssen berücksichtigt werden. Die nutzbare Bandbreite beträgt \qty{100}{\mega\hertz}.
+Software-defined Radios (SDR) haben vielfältige Anwendungsbereiche wie Amateurfunk, Satellitenkommunikation, Funküberwachung und Geolokalisierung. Um den effektiv nutzbaren Frequenbereich und die Bandbreite eines bestehenden Systems zu erweitern, wurde im Rahmen dieser Projektarbeit ein analoges Frontend als Leiterplatte (PCB) entwickelt. Das SDR wird mit dem RFSoC \cite{RFSoC} realisiert und ist nicht Bestandteil dieser Arbeit. Es arbeitet mit einer Signalfrequenz von \qty{850}{\mega\hertz} und soll auf \qty{2.45}{\giga\hertz} konvertiert werden; sowohl der Sende- als auch der Empfangspfad müssen berücksichtigt werden. Die nutzbare Bandbreite soll \qty{100}{\mega\hertz} betragen.
 
 Es wurden folgende Anforderungen gestellt:
 \begin{itemize}
     \item Für den Sende- und für den Empfangsweg wird eine einstellbare Verstärkung gewünscht.
+    \item Die Platine sollte unabhängig ohne externe Mikroprozessoren funktionieren.
     \item Ein mögliches Netzbrummen darf den Signalpfad nicht stören.
     \item Im relevanten Frequenzband soll der SNR 80 dB betragen. %Die Eingangsleistung wurde nicht spezifiziert.
     \item Unerwünschte Frequenzanteile und Leistungsverluste durch das Konvertieren des Signals müssen mit Filtern und Verstärkern unterdrückt werden.
-    \item Mögliche IO Eingänge sollen auch ohne externe Geräte mit Steckbrücken eingestellt werden können.
-    \item Alle IO Ein- und Ausgänge müssen als Digitalsignal arbeiten, nicht als Analogsignal.
+    \item Mögliche Steuereingänge sollen auch ohne externe Geräte mit Steckbrücken eingestellt werden können.
+    \item Alle Ein- und Ausgänge müssen als Digitalsignal arbeiten, nicht als Analogsignal.
     % \item Die Ausgangsleistung des Senders soll mindestens \qty{0}{\dbm} betragen.
 \end{itemize}
 
