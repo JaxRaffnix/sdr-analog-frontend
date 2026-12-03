@@ -808,13 +808,13 @@
     "bom_export_filename": "..\\documents\\bom.csv",
     "bom_fmt_presets": [],
     "bom_fmt_settings": {
-      "field_delimiter": ";",
+      "field_delimiter": ",",
       "keep_line_breaks": false,
       "keep_tabs": false,
-      "name": "---",
-      "ref_delimiter": ", ",
+      "name": "CSV",
+      "ref_delimiter": ",",
       "ref_range_delimiter": "",
-      "string_delimiter": ""
+      "string_delimiter": "\""
     },
     "bom_presets": [],
     "bom_settings": {
@@ -839,34 +839,34 @@
           "show": true
         },
         {
-          "group_by": false,
+          "group_by": true,
           "label": "DNP",
           "name": "${DNP}",
-          "show": false
+          "show": true
         },
         {
-          "group_by": false,
+          "group_by": true,
           "label": "Exclude from BOM",
           "name": "${EXCLUDE_FROM_BOM}",
-          "show": false
+          "show": true
         },
         {
-          "group_by": false,
+          "group_by": true,
           "label": "Exclude from Board",
           "name": "${EXCLUDE_FROM_BOARD}",
-          "show": false
+          "show": true
         },
         {
           "group_by": true,
           "label": "Footprint",
           "name": "Footprint",
-          "show": false
+          "show": true
         },
         {
           "group_by": false,
           "label": "Datasheet",
           "name": "Datasheet",
-          "show": false
+          "show": true
         },
         {
           "group_by": false,
@@ -884,7 +884,7 @@
           "group_by": false,
           "label": "Manufacturer_Part_Number",
           "name": "Manufacturer_Part_Number",
-          "show": false
+          "show": true
         },
         {
           "group_by": false,
@@ -896,7 +896,7 @@
           "group_by": false,
           "label": "Mouser Price/Stock",
           "name": "Mouser Price/Stock",
-          "show": false
+          "show": true
         },
         {
           "group_by": false,
@@ -941,7 +941,7 @@
           "show": false
         },
         {
-          "group_by": true,
+          "group_by": false,
           "label": "Package",
           "name": "Package",
           "show": true
@@ -956,7 +956,7 @@
           "group_by": false,
           "label": "Price",
           "name": "Price",
-          "show": false
+          "show": true
         },
         {
           "group_by": false,
@@ -968,7 +968,7 @@
           "group_by": false,
           "label": "Size",
           "name": "Size",
-          "show": false
+          "show": true
         },
         {
           "group_by": false,
@@ -989,7 +989,7 @@
           "show": false
         },
         {
-          "group_by": false,
+          "group_by": true,
           "label": "Tolerance",
           "name": "Tolerance",
           "show": true
@@ -998,13 +998,13 @@
           "group_by": false,
           "label": "Availability",
           "name": "Availability",
-          "show": false
+          "show": true
         },
         {
           "group_by": false,
           "label": "Check_prices",
           "name": "Check_prices",
-          "show": false
+          "show": true
         },
         {
           "group_by": true,
@@ -1019,13 +1019,13 @@
           "show": true
         },
         {
-          "group_by": false,
+          "group_by": true,
           "label": "Color",
           "name": "Color",
-          "show": false
+          "show": true
         },
         {
-          "group_by": false,
+          "group_by": true,
           "label": "Power",
           "name": "Power",
           "show": true
@@ -1043,16 +1043,16 @@
           "show": false
         },
         {
-          "group_by": false,
+          "group_by": true,
           "label": "Impedance",
           "name": "Impedance",
-          "show": false
+          "show": true
         },
         {
           "group_by": false,
           "label": "MaxCurrent",
           "name": "MaxCurrent",
-          "show": false
+          "show": true
         },
         {
           "group_by": false,
@@ -1064,6 +1064,12 @@
           "group_by": true,
           "label": "Current",
           "name": "Current",
+          "show": true
+        },
+        {
+          "group_by": true,
+          "label": "Inductanve",
+          "name": "Inductanve",
           "show": true
         }
       ],
@@ -1123,7 +1129,7 @@
         "uuid": "0599865e-4bed-44f1-b46e-4b55335b49b2"
       }
     ],
-    "used_designators": "#PWR407,#PWR410,#PWR416-421,#SYM301,#SYM501,C406-408,C410-413,D207,IC402-403,L403-404,R401,TP207-208,U401",
+    "used_designators": "#PWR407,#PWR410,#PWR416-421,#SYM301,#SYM501,C406-408,C410-413,IC402-403,L403-404,R401,TP207-208,U401",
     "variants": []
   },
   "sheets": [
