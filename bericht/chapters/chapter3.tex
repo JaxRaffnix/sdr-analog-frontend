@@ -16,8 +16,8 @@ Der vollständige Schaltplan findet sich im Anhang \ref{app:schematic} und das L
     \end{align}
 
     Ferritperlen, ES-Schutz, Kondensatoren, Verpolungsschutz wurden aus dem Konzept umgesetzt. Um das Load Management zu aktivieren, muss sowhl der manuelle Schalter als auch der GPIO Pin (über z.b. Steckbrücken) aktiv sein.
-    % \missing
-    % TODO: minimalwert oder maximla
+    
+    Testpunkte auf der Platine ermöglichen es, die DC-Spannungen an verschiedenen Stellen auf der Platine zu vermessen.
 
     \section{Status-LEDs}
 
@@ -39,7 +39,7 @@ Der vollständige Schaltplan findet sich im Anhang \ref{app:schematic} und das L
 
     Der Leistungsverstärker des Sendepfades bietet einen analogen (\textit{Power Detection}) Ausgang. Mithilfe eines PWM-Generators wird das Signal für die Weiterverarbeitung mit digitalen Geräten aufbereitet.
 
-    Für die Hochfrequenzsignale (RF) kommen standardmäßige 50-$\Omega$-SMA-Buchsen zum Einsatz.
+    Für die Hochfrequenzsignale (RF) kommen standardmäßige 50-$\Omega$-SMA-Buchsen zum Einsatz. Zusätzlich werden zum debuggen kleinere SMT-Buchsen an sinvollen Stellen auf der Platine platziert.
 
 \section{Leiterplattenwahl}
 

@@ -611,7 +611,7 @@
     "meta": {
       "version": 5
     },
-    "net_colors": null,
+    "net_colors": {},
     "netclass_assignments": {
       "/Oscillator Splitter/Oscillator In +": [
         "HF 50R"

@@ -36,6 +36,10 @@ Im Folgenden wird das Grundkonzept des analogen Frontends beschrieben. Um die Fu
 
     Um sicherzustellen, dass die erlaubte Eingangsleistung am ADC des RFSoC nicht überschritten wird, wird ein Leistungsbegrenzer eingesetzt.
 
+    \missing
+    % todo: gleichungen für verstärker und filter hier beschreiben, nicht in abschnitt simulation.
+    % todo: wie soll zwischen DB und linearwerten eines Formelzeichens unterschieden werden? P_in,db oder groß-kleinschreibung?
+
 \section{Erzeugen der Oszillatorfrequenz}
 
     Um Unterschiede in der Modulation/Demodulation zu minimieren, muss das Oszillatorsignal möglichst identisch auf dem Sende- und Empfangspfad sein. Falls beide Pfade vom gleichen Gerät ausgeführt werden, kann mit einem einzigen Oszillator das identische Signal genutzt werden. Dazu wird auf der Platine das Signal \(f_{\text{LO}}\) mit einem Powersplitter aufgeteilt. Dies halbiert jedoch die Ausgangsleistung, sodass nachgeschaltete Verstärker notwendig sind, um die für den Mischer erforderlichen Pegel bereitzustellen. Zudem müssen unerwünschte Oberwellen des Oszillators oder Gleichanteile durch geeignete Filter unterdrückt werden.
