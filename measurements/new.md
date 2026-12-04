@@ -49,7 +49,7 @@ der signalgenerator wird mit 850 mhz und 7.8 dbm eingetsellt.
 
 mit messmethode 3 zeigt sich am tx in sma pin ein signal von 850 mhz und -17.5 dbm.
 
-der smt debug pin, messmethode 2, zeigt -10 dbm bei .2511 ghz.
+der smt debug pin, messmethode 2, zeigt -10 dbm bei 2.511 ghz.
 
 der sma tx out pin zeigt bei mit messmethode 1 -18 dbm bei 2.43 ghz.
 

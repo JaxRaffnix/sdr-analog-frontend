@@ -1,7 +1,7 @@
 \chapter{Motivation und Aufgabenstellung}
 \label{chap:motivation}
 
-Software-defined Radios (SDR) haben vielfältige Anwendungsbereiche wie Amateurfunk, Satellitenkommunikation, Funküberwachung und Geolokalisierung. Um den effektiv nutzbaren Frequenbereich und die Bandbreite eines bestehenden Systems zu erweitern, wurde im Rahmen dieser Projektarbeit ein analoges Frontend als Leiterplatte (PCB) entwickelt. Das SDR wird mit dem RFSoC \cite{RFSoC} realisiert und ist nicht Bestandteil dieser Arbeit. Es arbeitet mit einer Signalfrequenz von \qty{850}{\mega\hertz} und soll auf \qty{2.45}{\giga\hertz} konvertiert werden; sowohl der Sende- als auch der Empfangspfad müssen berücksichtigt werden. Die nutzbare Bandbreite soll \qty{100}{\mega\hertz} betragen.
+Software-defined Radios (SDR) haben vielfältige Anwendungsbereiche wie Amateurfunk, Satellitenkommunikation, Funküberwachung und Geolokalisierung. Um den effektiv nutzbaren Frequenbereich und die Bandbreite eines bestehenden Systems zu erweitern, wurde im Rahmen dieser Projektarbeit ein analoges Frontend als Leiterplatte (PCB) entwickelt. Das SDR wird mit dem RFSoC \cite{RFSoC} realisiert und ist nicht Bestandteil dieser Arbeit. Es arbeitet mit einer Signalfrequenz von \(f_{\text{IF}} = \qty{850}{\mega\hertz}\) und soll auf \(f_{\text{RF}} = \qty{2.45}{\giga\hertz}\) konvertiert werden; sowohl der Sende- als auch der Empfangspfad müssen berücksichtigt werden. Die nutzbare Bandbreite \(B\) soll \qty{100}{\mega\hertz} betragen.
 
 Es wurden folgende Anforderungen gestellt:
 \begin{itemize}
@@ -14,7 +14,7 @@ Es wurden folgende Anforderungen gestellt:
     \item Alle Ein- und Ausgänge müssen als Digitalsignal arbeiten, nicht als Analogsignal.
     \item Keine DC-Anteile an den niederfrequenten Ausgängen.
     \item Die Kosten sollten 500€ nicht überschteigen.
-    \item Das Projekt soll abschließend auf dem Github des RobotVision Labors gehostet werden. 
+    \item Das Projekt soll als Git-Repository auf einer HKA-Instanz versioniert werden.
     % \item Die Ausgangsleistung des Senders soll mindestens \qty{0}{\dbm} betragen.
 \end{itemize}
 

@@ -3,7 +3,7 @@
 
 Im Folgenden wird das Grundkonzept des analogen Frontends beschrieben. Um die Funktionsweise zu validieren, wurde eine einfache Simulation durchgeführt. An dieser Stelle wird jedoch auf die Wiedergabe der Ergebnisse verzichtet, da in Kapitel \ref{chap:simulation} eine detaillierte Simulation mit realen Bauteilen und vollständigem Design durchgeführt wurde.
 
-\section{Konvertieren der Signalfrequenz}
+\section{Mischen Signalfrequenz}
     \label{sec:konvertieren}
 
     Um die Signalfrequenz auf einen höheren Wert zu konvertieren, wird das Verhalten eines Frequenzmischers genutzt. Mit der Eingangsfrequenz $f_{\text{IF}}$ und dem Oszillatorsignal $f_{\text{LO}}$ ergibt sich das Ausgangssignal $f_{\text{RF}}$:
@@ -27,7 +27,45 @@ Im Folgenden wird das Grundkonzept des analogen Frontends beschrieben. Um die Fu
         f_{\text{out}} = k \cdot f_{\text{LO}} \pm m \cdot f_{\text{in}}, \quad k, m \in \mathbb{N}_0.
     \end{align}
 
-    \section{Verstärker, Filter und Leistungsbegrenzung}
+\section{Leistungsverstärker}
+        Um die Signale auf die erforderlichen Pegel zu bringen, werden Leistungsverstärker eingesetzt. Diese müssen für den Sende- und Empfangspfad geeignet sein.  Sind mindestens zwei ausreichend starke Töne vorhanden, erzeugt das Modell zusätzlich Intermodulationsprodukte dritter Ordnung. Für zwei Töne bei \(f_1\) und \(f_2\) liegen diese bei
+        \begin{align}
+            f_{\mathrm{IM3},1} &= \left|2f_1-f_2\right|, &
+            P_{\mathrm{IM3},1} &= 2P_1+P_2-2\,OIP3, \\
+            f_{\mathrm{IM3},2} &= \left|2f_2-f_1\right|, &
+            P_{\mathrm{IM3},2} &= 2P_2+P_1-2\,OIP3.
+        \end{align}
+        Auch diese müssen durch geeignete Filter unterdrückt werden.
+
+        Das Eingangssignal \(P_{\text{in}}\) wird verstärkt mit dem Verstärkungsfaktor \(G\) zu einem Ausgangssignal \(P_{\text{out}}\):
+        \begin{align}
+            P_{\text{out}} = P_{\text{in}} + G.
+        \end{align}
+
+\section{ADC- und DAC-Verhalten}
+    Am Sender des SDR erzeugt ein DAC die gewünscht Ausgangsfrequenz \(f_{\text{IF}}\). Zuästzlich 
+
+
+    Das DAC-Modell berücksichtigt zunächst die frequenzabhängige Absenkung des Nutztons durch die sinc-Hüllkurve. Für einen Ton der Frequenz \(f_0\) und die Abtastfrequenz \(f_s\) wird der Amplitudenfaktor
+    \begin{align}
+        H_{\mathrm{sinc}}(f_0) &= \frac{\sin\!\left(\pi f_0/f_s\right)}{\pi f_0/f_s}
+    \end{align}
+    angesetzt. Daraus ergibt sich für den modellierten Ausgangspegel
+    \begin{align}
+        P_{\mathrm{DAC}}(f_0) &= P_{\mathrm{DAC},0} + 20\log_{10}\!\left(\left|H_{\mathrm{sinc}}(f_0)\right|\right),
+    \end{align}
+    wobei \(P_{\mathrm{DAC},0}\) der vorgegebene DAC-Pegel ist. Damit nimmt der Pegel mit steigender Frequenz relativ zur Abtastfrequenz ab.
+
+    Zusätzlich bildet das Modell die ersten Abtastbilder bei
+    \begin{align}
+        f_{\mathrm{img},-} &= f_s-f_0, & f_{\mathrm{img},+} &= f_s+f_0
+    \end{align}
+    ab. Beide werden mit einem festen Abstand von \qty{50}{\deci\bel} unter dem sinc-korrigierten Nutzton angesetzt. 
+    % Diese Abtastbilder werden anschließend wie weitere Spektrallinien durch den Mischer verarbeitet; dadurch entstehen auch für sie Summen- und Differenzfrequenzen. Die Abbildung ist eine vereinfachte Modellierung: Die Bildpegel werden nicht aus einer detaillierten DAC-Schaltung oder einem Rekonstruktionsfilter berechnet, sondern über die feste Unterdrückung angesetzt.
+
+    Der ADC des SDR ar
+
+\section{Filter und Leistungsbegrenzung}
 
     Um im Empfangspfad eine hohe Signalqualität mit einem hohen Signal-Rausch-Verhältnis (SNR) und im Sendepfad eine ausreichende Ausgangsleistung zu erzielen, werden verschiedene Verstärker eingesetzt. Da Verstärker mit programmierbarer Ausgangsleistung es nicht mehr möglich gemacht hätten, die Platine autark zu betreiben, wurde auf diese Anforderung verzichtet.
     Da der Empfänger eingangsseitig üblicherweise mit geringen Signalpegeln arbeitet, bietet es sich an, das Signal bereits vor der Mischerstufe zu verstärken.
@@ -37,13 +75,27 @@ Im Folgenden wird das Grundkonzept des analogen Frontends beschrieben. Um die Fu
     Um sicherzustellen, dass die erlaubte Eingangsleistung am ADC des RFSoC nicht überschritten wird, wird ein Leistungsbegrenzer eingesetzt.
 
     \missing
-    % todo: gleichungen für verstärker und filter hier beschreiben, nicht in abschnitt simulation.
+    % todo: gleichungen filter hier beschreiben, nicht in abschnitt simulation.
     % todo: wie soll zwischen DB und linearwerten eines Formelzeichens unterschieden werden? P_in,db oder groß-kleinschreibung?
 
 \section{Erzeugen der Oszillatorfrequenz}
 
-    Um Unterschiede in der Modulation/Demodulation zu minimieren, muss das Oszillatorsignal möglichst identisch auf dem Sende- und Empfangspfad sein. Falls beide Pfade vom gleichen Gerät ausgeführt werden, kann mit einem einzigen Oszillator das identische Signal genutzt werden. Dazu wird auf der Platine das Signal \(f_{\text{LO}}\) mit einem Powersplitter aufgeteilt. Dies halbiert jedoch die Ausgangsleistung, sodass nachgeschaltete Verstärker notwendig sind, um die für den Mischer erforderlichen Pegel bereitzustellen. Zudem müssen unerwünschte Oberwellen des Oszillators oder Gleichanteile durch geeignete Filter unterdrückt werden.
+    Um Unterschiede in der Modulation/Demodulation zu minimieren, muss das Oszillatorsignal möglichst identisch auf dem Sende- und Empfangspfad sein. Falls beide Pfade vom gleichen Gerät ausgeführt werden, kann mit einem einzigen Oszillator das identische Signal genutzt werden. Dazu wird auf der Platine das Signal \(f_{\text{LO}}\) mit einem Powersplitter aufgeteilt. Dies halbiert jedoch die Ausgangsleistung, sodass nachgeschaltete Verstärker notwendig sind, um die für den Mischer erforderlichen Pegel bereitzustellen. 
+    
+    Der Oszillator wird darüber hinaus Oberwellen mit
+    \begin{align}
+        f_h &= h f_0, & P_h &= P_0 - L_h,
+    \end{align}
+    erzeugen.  \(L_h\) ist die Unterdrückung der jeweiligen Oberwelle.
 
+    Harmonische werden mit  \qty{20}{\deci\bel} beziehungsweise \qty{10}{\deci\bel} unter dem Grundton erzeugt. Referenzspuren entstehen bei 
+    \begin{align}
+        f_{\mathrm{spur}} &= f_0 \pm n f_{\mathrm{PFD}}, &
+        P_{\mathrm{spur}} &= P_0 - L_{\mathrm{spur}}, \qquad n=1,\ldots,5,
+    \end{align}
+
+    Auch diese müssen durch geeignete Filter unterdrückt werden.
+   
     \subsection{Auswahl des Oszillatortyps}
 
         Einen präzisen und stabilen Oszillator mit \qty{1.60}{\giga\hertz} zu realisieren, ist mit erheblichem Aufwand verbunden. Daher wurden verschieden Methoden untersucht, wie Tabelle \ref{tab:oszillator_optionen} zeigt. 

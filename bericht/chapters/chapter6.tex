@@ -11,13 +11,15 @@ PLL 1-6ghz kann programmiert werden, liefert richtige frequenz.
 
 receiver ausgang nicht messbar.
 
+Coder verfügbar, siehe Anhang \ref{app:code}.
+
 \section{Kosten}
 
-    Die unten stehende Tabelle \ref{tab:kosten} listet alle angefallenen Kosten des Projekts auf. Bei Aisler wurden drei Leiterplatten sowie ein Stencil zum Aufbringen der Lötpaste bezogen. Da zwischen der Bauteilauswahl und der Bestellung einige Komponenten nicht mehr lieferbar waren, mussten diese nachbestellt werden. Ebenso traten beim Zusammensetzen der Platine Fehler auf, die durch neue Bauteile behoben werden mussten (nähere Details hierzu in Kapitel \ref{sec:inbetriebname}). Eine direkt beim Hersteller Mini-Circuits getätigte Bestellung ist in der Tabelle nicht aufgeführt, da das Bauteil \texttt{TCCH-80} weder bei Distributoren noch regulär verfügbar war und stattdessen als kostenloses Muster angefragt wurde.
+    Die unten stehende Tabelle \ref{tab:kosten} listet alle angefallenen Kosten des Projekts auf. Bei Aisler wurden drei Leiterplatten sowie ein Stencil zum Aufbringen der Lötpaste bezogen. Da zwischen der Bauteilauswahl und der Bestellung einige Komponenten nicht mehr lieferbar waren, mussten diese nachbestellt werden. Ebenso traten beim Zusammensetzen der Platine Fehler auf, die durch neue Bauteile behoben werden mussten (nähere Details hierzu in Kapitel \ref{sec:inbetriebname}). Für das Bauteil TCCH-80+ ist keine Rechnung aufgeführt, da dieses als kostenloses Muster direkt beim Hersteller Mini-Circuits angefragt wurde. Einschlägige Distributoren hatten das Gerät nicht auf Lager, daher war dies die einzige Möglichkeit, das Bauteil zu erhalten.
 
     \begin{table}[htbp]
         \centering
-        \caption{Kostenübersicht des Projekts.}
+        \caption{Kostenübersicht des Projekts. Es wurde eine Mehrwertsteuer von \qty{19}{\percent} angenommen.}
         \label{tab:kosten}
         \begin{tabular}{ll l S[table-format=3.2] S[table-format=3.2]}
             \toprule
@@ -28,10 +30,12 @@ receiver ausgang nicht messbar.
             Order 2 & Digikey & Komponenten              &  47.77 &  56.85 \\
             Order 3 & Mouser  & Nachbestellung & 28.99 &  34.50 \\
             \midrule
-            \multicolumn{3}{l}{\textbf{Summe}} & \textbf{484.93} & \textbf{577.07} \\
+            \multicolumn{3}{l}{Summe} & 484.93 & 577.07 \\
             \bottomrule
         \end{tabular}
     \end{table}
+
+    Die Nettokosten sind damit unterhalb der Anforderung von \qty{500}{\euro} geblieben, die Bruttokosten liegen leicht darüber.
 
 \section{Ausblick}
 

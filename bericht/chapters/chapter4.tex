@@ -76,26 +76,8 @@ Dazu wurden die Informationen aus den Datenblättern übernommen. Für das Ampli
 
     Mit einer PLL-Leistung von \qty{2}{\dbm} entsteht eine Signalleistung von \qty{7.9}{\dbm} am Mischer. Damit sind die Anforderungen erfüllt. 
 
-    Zusätzlich zum gwünschten PLL-Signal werden ebenfalls Oberwellen mit
-    \begin{align}
-        f_h &= h f_0, & P_h &= P_0 - L_h,
-    \end{align}
-    erzeugt. \(L_h\) ist die Unterdrückung der jeweiligen Oberwelle.
-
-    ie zweite und dritte Harmonische mit \qty{20}{\deci\bel} beziehungsweise \qty{10}{\deci\bel} unter dem Grundton angesetzt. Außerdem werden Referenzspuren zu beiden Seiten der Trägerfrequenz modelliert:
-    \begin{align}
-        f_{\mathrm{spur}} &= f_0 \pm n f_{\mathrm{PFD}}, &
-        P_{\mathrm{spur}} &= P_0 - L_{\mathrm{spur}}, \qquad n=1,\ldots,5,
-    \end{align}
     mit \(f_{\mathrm{PFD}}=\qty{32}{\mega\hertz}\) und einer angesetzten Unterdrückung von \qty{80}{\deci\bel}. Die Spuren sind im Modell somit einzelne Spektrallinien; ein kontinuierliches Phasenrauschspektrum wird nicht berechnet.
 
-    Sind mindestens zwei ausreichend starke Töne vorhanden, erzeugt das Modell zusätzlich Intermodulationsprodukte dritter Ordnung. Für zwei Töne bei \(f_1\) und \(f_2\) liegen diese bei
-    \begin{align}
-        f_{\mathrm{IM3},1} &= \left|2f_1-f_2\right|, &
-        P_{\mathrm{IM3},1} &= 2P_1+P_2-2\,OIP3, \\
-        f_{\mathrm{IM3},2} &= \left|2f_2-f_1\right|, &
-        P_{\mathrm{IM3},2} &= 2P_2+P_1-2\,OIP3.
-    \end{align}
 
 \section{Frequenzspektrum des Transmitters}
 
@@ -110,21 +92,7 @@ Dazu wurden die Informationen aus den Datenblättern übernommen. Für das Ampli
 
     Die Signalleistung am Leistungsverstärker muss kleiner als der \(P_{\text{1dB}} = \qty{32.5}{\dbm}\) und \(P_{\text{OIP3}} = \qty{40}{\dbm}\) sein. Die Simulation zeigt, dass die Signalleistung am Leistungsverstärker \qty{25.51}{\dbm} beträgt und damit die Anforderungen erfüllt werden.
 
-    Das DAC-Modell berücksichtigt zunächst die frequenzabhängige Absenkung des Nutztons durch die sinc-Hüllkurve. Für einen Ton der Frequenz \(f_0\) und die Abtastfrequenz \(f_s\) wird der Amplitudenfaktor
-    \begin{align}
-        H_{\mathrm{sinc}}(f_0) &= \frac{\sin\!\left(\pi f_0/f_s\right)}{\pi f_0/f_s}
-    \end{align}
-    angesetzt. Daraus ergibt sich für den modellierten Ausgangspegel
-    \begin{align}
-        P_{\mathrm{DAC}}(f_0) &= P_{\mathrm{DAC},0} + 20\log_{10}\!\left(\left|H_{\mathrm{sinc}}(f_0)\right|\right),
-    \end{align}
-    wobei \(P_{\mathrm{DAC},0}\) der vorgegebene DAC-Pegel ist. Damit nimmt der Pegel mit steigender Frequenz relativ zur Abtastfrequenz ab.
-
-    Zusätzlich bildet das Modell die ersten Abtastbilder bei
-    \begin{align}
-        f_{\mathrm{img},-} &= f_s-f_0, & f_{\mathrm{img},+} &= f_s+f_0
-    \end{align}
-    ab. Beide werden mit einem festen Abstand von \qty{50}{\deci\bel} unter dem sinc-korrigierten Nutzton angesetzt. Diese Abtastbilder werden anschließend wie weitere Spektrallinien durch den Mischer verarbeitet; dadurch entstehen auch für sie Summen- und Differenzfrequenzen. Die Abbildung ist eine vereinfachte Modellierung: Die Bildpegel werden nicht aus einer detaillierten DAC-Schaltung oder einem Rekonstruktionsfilter berechnet, sondern über die feste Unterdrückung angesetzt.
+    Es wurden die Gleichungen aus dem Kapiel Konzept übernommen, um das Modell zu erzeugen. 
 
 \section{Frequenzspektrum des Receivers}
     \label{sec:receiver}
@@ -165,18 +133,22 @@ Dazu wurden die Informationen aus den Datenblättern übernommen. Für das Ampli
 
 \section{Rauschunterdrückung des Receivers}
 
-    Das simulierte Rauschverhalten des Empfängers ist in Tabelle \ref{tab:noise} dargestellt. Dabei wurde eine Bandbreite von \(B = \qty{100}{\mega\hertz}\) angenommen. Mit einem Referenzrauschen von \(P_{\text{ref}} = \qty{-174}{\dbm\per\hertz}\) ergibt sich eine Rauschleistung \(P_n\) von:
+    Das simulierte Rauschverhalten des Empfängers ist in Tabelle \ref{tab:noise} dargestellt. Dabei wurde eine Bandbreite von \(B = \qty{100}{\mega\hertz}\) angenommen. Mit einem Referenzrauschen von \(P_{\text{ref}} = \qty{-174}{\dbm\per\hertz}\) ergibt sich eine Rauschleistung \(P_n\) von
     \begin{align}
         P_n = P_{\text{ref}} + 10 \cdot \log_{10}(B) = \qty{-174}{\dbm\per\hertz} + \qty{80}{\db} = \qty{-94}{\dbm}.
     \end{align}
+    an der Antenne.
 
     Wird die Eingangsleistung \(P_{\text{in}}\) aus Abschnitt \ref{sec:receiver} von \qty{-20}{\dbm} angenommen wird, ergibt sich ein initiales Rausch-Signal-Verhältnis von
     \begin{align}
         \label{eq:snr}
-        \text{SNR} = P_{\text{in}} - P_n = \qty{-20}{\dbm} - \qty{-94}{\dbm} = \qty{74}{\db}.
+        \text{SNR} = P_{\text{in}} - P_n = \qty{-20}{\dbm} - (\qty{-94}{\dbm}) = \qty{74}{\db}.
     \end{align}
 
-    Somit liegt am Ende der Signalkette am Analog-Digital-Umsetzer (ADC) ein SNR von \qty{68.45}{\db} vor.
+    Die Simulation zeigt ein SNR von \qty{68.45}{\db} am Ende der Signalkette.
+
+    \missing
+    % TODO: referenzrauschen zur tabelle hinzufügen
 
     \begin{table}[htbp]
     \centering
