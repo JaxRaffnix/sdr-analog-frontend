@@ -1,8 +1,5 @@
 # Notes on Assembly
 
-## lessons learned
-
-- zweite Power supply option über banaanenstecker o.ä. ermöglichen. einfacher aufbau im labor
 
 ## Power supply
 

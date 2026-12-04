@@ -46,12 +46,22 @@ Dazu wurden die Informationen aus den Datenblättern übernommen. Für das Ampli
         \label{tab:dc}
     \end{table}
 
+\section{Modellbildung}
+
+    Das Modell nutzt eine Liste an Tönen und zugehörigen Leistungspegeln \texttt{(\textit{f\_k}, \textit{P\_k})} . 
+    Ein Verstärker in der Stufe \(i\) erhöht die vorkommenden Leistungen um \(G_{\text{db},i}\). Falls weitere Spektralanteile hinzukommen, deren Frequenz bereits vorhanden ist, wird ihre lineare Leistung addiert. Ein Mischer wurde gemäß den Gleichungen \eqref{eq:mix_down} und \eqref{eq:mix_up} für jeden vorkommenden Ton implementiert.
+
+    Es findet keine Phasenbetrachtung statt. Auch \(P_{1\text{dB}}\) und \(P_{\text{OIP3}}\) werden nur gemäß Datenblatt interpoliert, eine mathematische Beschreibung der Dämpfung findet nicht statt.
+    
+    intermodulationspunkte dritter ordnung werden erzeugt.\missing
+
+
 \section{Oszillatorstufe}
 
     In diesem Abschnitt wurden die notwendigen Einstellungen für die PLL bestimmt. Die Ausgangsfrequenz wurde bereits in Kapitel \ref{sec:konvertieren} berechnet. Die Ausgangsleistung des ADF4351 muss diese Anforderungen erfüllen:
     \begin{enumerate}
         \item Die Ausgangsleistung der PLL liegt zwischen \qtyrange{-4}{5}{\dbm}
-        \item Die Eingangsleistung am Verstärker muss kleiner als der \(P_{\text{1dB}} = \qty{20.4}{\dbm}\) und größer als der \(P_{\text{OIP3}} = \qty{33}{\dbm}\) sein
+        \item Die Ausgangsleistung des Verstärkers muss unterhalb von \(P_{\text{1dB}} = \qty{20.4}{\dbm}\) und \(P_{\text{OIP3}} = \qty{33}{\dbm}\) liegen.
         \item Das Eingangsleistung am Mischer muss zwischen \(P_{min} = \qty{7}{\dbm}\) und \(P_{max} = \qty{10}{\dbm}\) liegen.
     \end{enumerate}
 
@@ -66,6 +76,26 @@ Dazu wurden die Informationen aus den Datenblättern übernommen. Für das Ampli
 
     Mit einer PLL-Leistung von \qty{2}{\dbm} entsteht eine Signalleistung von \qty{7.9}{\dbm} am Mischer. Damit sind die Anforderungen erfüllt. 
 
+    Zusätzlich zum gwünschten PLL-Signal werden ebenfalls Oberwellen mit
+    \begin{align}
+        f_h &= h f_0, & P_h &= P_0 - L_h,
+    \end{align}
+    erzeugt. \(L_h\) ist die Unterdrückung der jeweiligen Oberwelle.
+
+    ie zweite und dritte Harmonische mit \qty{20}{\deci\bel} beziehungsweise \qty{10}{\deci\bel} unter dem Grundton angesetzt. Außerdem werden Referenzspuren zu beiden Seiten der Trägerfrequenz modelliert:
+    \begin{align}
+        f_{\mathrm{spur}} &= f_0 \pm n f_{\mathrm{PFD}}, &
+        P_{\mathrm{spur}} &= P_0 - L_{\mathrm{spur}}, \qquad n=1,\ldots,5,
+    \end{align}
+    mit \(f_{\mathrm{PFD}}=\qty{32}{\mega\hertz}\) und einer angesetzten Unterdrückung von \qty{80}{\deci\bel}. Die Spuren sind im Modell somit einzelne Spektrallinien; ein kontinuierliches Phasenrauschspektrum wird nicht berechnet.
+
+    Sind mindestens zwei ausreichend starke Töne vorhanden, erzeugt das Modell zusätzlich Intermodulationsprodukte dritter Ordnung. Für zwei Töne bei \(f_1\) und \(f_2\) liegen diese bei
+    \begin{align}
+        f_{\mathrm{IM3},1} &= \left|2f_1-f_2\right|, &
+        P_{\mathrm{IM3},1} &= 2P_1+P_2-2\,OIP3, \\
+        f_{\mathrm{IM3},2} &= \left|2f_2-f_1\right|, &
+        P_{\mathrm{IM3},2} &= 2P_2+P_1-2\,OIP3.
+    \end{align}
 
 \section{Frequenzspektrum des Transmitters}
 
@@ -73,15 +103,31 @@ Dazu wurden die Informationen aus den Datenblättern übernommen. Für das Ampli
 
     \begin{figure}
         \centering
-        \includegraphics[width=0.8\columnwidth]{media/Transmitter}
+        \includegraphics[width=0.7\columnwidth]{media/Transmitter}
         \caption{Frequenzsimulation des Transmitters.}
         \label{fig:sim_transmitter}
     \end{figure}
 
     Die Signalleistung am Leistungsverstärker muss kleiner als der \(P_{\text{1dB}} = \qty{32.5}{\dbm}\) und \(P_{\text{OIP3}} = \qty{40}{\dbm}\) sein. Die Simulation zeigt, dass die Signalleistung am Leistungsverstärker \qty{25.51}{\dbm} beträgt und damit die Anforderungen erfüllt werden.
 
+    Das DAC-Modell berücksichtigt zunächst die frequenzabhängige Absenkung des Nutztons durch die sinc-Hüllkurve. Für einen Ton der Frequenz \(f_0\) und die Abtastfrequenz \(f_s\) wird der Amplitudenfaktor
+    \begin{align}
+        H_{\mathrm{sinc}}(f_0) &= \frac{\sin\!\left(\pi f_0/f_s\right)}{\pi f_0/f_s}
+    \end{align}
+    angesetzt. Daraus ergibt sich für den modellierten Ausgangspegel
+    \begin{align}
+        P_{\mathrm{DAC}}(f_0) &= P_{\mathrm{DAC},0} + 20\log_{10}\!\left(\left|H_{\mathrm{sinc}}(f_0)\right|\right),
+    \end{align}
+    wobei \(P_{\mathrm{DAC},0}\) der vorgegebene DAC-Pegel ist. Damit nimmt der Pegel mit steigender Frequenz relativ zur Abtastfrequenz ab.
 
-    \section{Frequenzspektrum des Receivers}
+    Zusätzlich bildet das Modell die ersten Abtastbilder bei
+    \begin{align}
+        f_{\mathrm{img},-} &= f_s-f_0, & f_{\mathrm{img},+} &= f_s+f_0
+    \end{align}
+    ab. Beide werden mit einem festen Abstand von \qty{50}{\deci\bel} unter dem sinc-korrigierten Nutzton angesetzt. Diese Abtastbilder werden anschließend wie weitere Spektrallinien durch den Mischer verarbeitet; dadurch entstehen auch für sie Summen- und Differenzfrequenzen. Die Abbildung ist eine vereinfachte Modellierung: Die Bildpegel werden nicht aus einer detaillierten DAC-Schaltung oder einem Rekonstruktionsfilter berechnet, sondern über die feste Unterdrückung angesetzt.
+
+\section{Frequenzspektrum des Receivers}
+    \label{sec:receiver}
 
     Für den Receiver müssen einige Anforderungen erfüllt werden, um das korrekte Verhalten aller Komponenten sicherzustellen. 
     \begin{enumerate}
@@ -103,41 +149,68 @@ Dazu wurden die Informationen aus den Datenblättern übernommen. Für das Ampli
     Protection: The integrated power limiter clamps the output to a maximum of 6 dBm, protecting the ADC (max 14.6 dBm) against input signals. This has been tested with signals up to 50 dBm.
 
 
+
     \begin{figure}
         \centering
-        \includegraphics[width=\imagewidthfactor\columnwidth]{media/Receiver}
-        \caption{Blockschaltbild des SDR Frontends.}
-        % \label{fig:blockschaltbild}
+        \includegraphics[width=0.8\columnwidth]{media/receiver}
+        \caption{Frequenzsimulation des Receivers.}
+        \label{fig:sim_receiver}
     \end{figure}
 
     Auch mit 50 dB eingangssignalen unterdückt der Leistungsbegrenzer die Signale auf \qty{6}{\dbm}. Damit ist der ADC vor Überlastung geschützt.
 
+    die eingangssignale haben die leistuengen \missing und störisgnal ist \missing.
+
+    Sensitivity: At -100 dBm input, the receiver provides a gain of 15.95 dB (-84.05 dBm output)
+
 \section{Rauschunterdrückung des Receivers}
 
+    Das simulierte Rauschverhalten des Empfängers ist in Tabelle \ref{tab:noise} dargestellt. Dabei wurde eine Bandbreite von \(B = \qty{100}{\mega\hertz}\) angenommen. Mit einem Referenzrauschen von \(P_{\text{ref}} = \qty{-174}{\dbm\per\hertz}\) ergibt sich eine Rauschleistung \(P_n\) von:
+    \begin{align}
+        P_n = P_{\text{ref}} + 10 \cdot \log_{10}(B) = \qty{-174}{\dbm\per\hertz} + \qty{80}{\db} = \qty{-94}{\dbm}.
+    \end{align}
+
+    Wird die Eingangsleistung \(P_{\text{in}}\) aus Abschnitt \ref{sec:receiver} von \qty{-20}{\dbm} angenommen wird, ergibt sich ein initiales Rausch-Signal-Verhältnis von
+    \begin{align}
+        \label{eq:snr}
+        \text{SNR} = P_{\text{in}} - P_n = \qty{-20}{\dbm} - \qty{-94}{\dbm} = \qty{74}{\db}.
+    \end{align}
+
+    Somit liegt am Ende der Signalkette am Analog-Digital-Umsetzer (ADC) ein SNR von \qty{68.45}{\db} vor.
+
     \begin{table}[htbp]
-        \centering
-        \caption{Rauschbudget des Empfangspfads.}
-        \label{tab:noise_budget_short}
-        \begin{tabular}{l r r r r}
-            \toprule
-            Stufe & \(f\) [\si{\giga\hertz}] & SNR [\si{\deci\bel}] & \multicolumn{2}{c}{Noise Figure [\si{\deci\bel}]}  \\\cmidrule{4-5}
-             & & & Stufe & Gesamt \\\midrule
-            Eingang      & 2.45 & 39.00 & --   & 0.00 \\
-            Bandpass     & 2.45 & 37.80 & 1.20 & 1.20 \\
-            LNA          & 2.45 & 35.60 & 2.20 & 3.40 \\
-            Mixer        & 0.85 & 34.44 & 1.16 & 4.56 \\
-            Bandpass Low & 0.85 & 33.86 & 0.58 & 5.14 \\
-            Amplifier IF & 0.85 & 33.65 & 0.21 & 5.35 \\
-            Limiter      & 0.85 & 33.65 & 0.00 & 5.35 \\
-            ADC          & 0.85 & 33.45 & 0.20 & 5.55 \\
-            \bottomrule
-        \end{tabular}
-    \end{table}
+    \centering
+    \caption{Rauschbudget und Signalpegel des Empfangspfads.}
+    \label{tab:noise}
+    \begin{tabular}{l S[table-format=1.2] S[table-format=-2.2] S[table-format=2.2] S[table-format=1.2] S[table-format=1.2]}
+        \toprule
+        Stufe & {\(f\) [\si{\giga\hertz}]} & {\(P_{\text{in}}\) [\si{\dbm}]} & {SNR [\si{\deci\bel}]} & \multicolumn{2}{c}{NF [\si{\deci\bel}]} \\\cmidrule{5-6}
+        & & & & {Stufe} & {Gesamt} \\\midrule
+        Antenne      & 2.45 & -20.00 & 74.00 & {--} & 0.00 \\
+        Bandpass     & 2.45 & -21.20 & 72.80 & 1.20 & 1.20 \\
+        LNA          & 2.45 & -11.00 & 70.60 & 2.20 & 3.40 \\
+        Mixer        & 0.85 & -18.50 & 69.44 & 1.16 & 4.56 \\
+        Bandpass Low & 0.85 & -20.49 & 68.86 & 0.58 & 5.14 \\
+        Amplifier IF & 0.85 &  -2.81 & 68.65 & 0.21 & 5.35 \\
+        Limiter      & 0.85 &  -3.11 & 68.65 & 0.00 & 5.35 \\
+        ADC          & 0.85 &  -3.11 & 68.45 & 0.20 & 5.55 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
 
+    Für die Simulation wurde in jeder Stufe das SNR aus der jeweiligen Signalleistung \(P_{\text{in}}\) und der aktuellen Rauschleistung ermittelt gemäß Gleichung \eqref{eq:snr}. Die Rauschzahl \(\text{NF}\) beschreibt dabei die Änderung des SNR durch eine Stufe. Die Signalausgangsleistung einer Stufe wird durch den Gain \(G_{\text{db}}\) der Stufe verstärkt.
 
-    The thermal starting point is modeled as -174 dBm/Hz and the receiver bandwidth is 100 MHz, giving an initial noise floor of -94.00 dBm.
+    Aus den Datenblättern wurden die Rauschzahl und Gain jeder Stufe bestimmt. Diese werden in lineare Form gebracht und die Ausgangsrauschleistung \(P_{n, out}\) kann berechnet werden:
+    \begin{align}
+        G = 10^{\frac{G_{\text{db}}}{10}}\\
+        F = 10^{\frac{\text{NF}}{10}}\\
+        P_{n, out} = G \cdot P_{n, in} + G(F-1) \cdot P_{ref}
+    \end{align}
 
-    The final modeled receiver SNR is 33.42 dB at the ADC analysis point, with 5.58 dB cumulative noise figure.
-
+    Die Signalleistung \(P_{\text{out}}\)  wird ggf. durch den Gain \(G\) der Stufe verstärkt. Die Rauschleistung zur nächsten Stufe \(P_{n, out}\) wird durch die Rauschzahl \(F\) der Stufe bestimmt. Die Werte für Gain \(G\) und Rauschzahl \(F\) wurden aus den Datenblättern der Bauteile entnommen. Die Berechnung erfolgt nach den folgenden Gleichungen:
     
-    Sensitivity: At -100 dBm input, the receiver provides a gain of 15.95 dB (-84.05 dBm output), resulting in an SNR of -30.23 dB.
+    Für den ADC wurde ein Quantisierungsrauschen mit der Formel
+    \begin{align}
+        \text{SNR} = 6.02 \cdot N + \qty{1.76}{\db} 
+    \end{align}
+    angenommen.

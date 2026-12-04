@@ -221,7 +221,7 @@ def _(mo):
 @app.cell
 def _(mo):
     rx_f1_hz = mo.ui.slider(start=2400e6, stop=2500e6, step=1e6, value=2450e6, label="Rx Nutzsignal Freq (Hz)", show_value=True)
-    rx_p1 = mo.ui.slider(start=-100.0, stop=50.0, step=1.0, value=-55.0, label="Rx Nutzsignal Power (dBm)", show_value=True)
+    rx_p1 = mo.ui.slider(start=-100.0, stop=50.0, step=1.0, value=-20.0, label="Rx Nutzsignal Power (dBm)", show_value=True)
 
     rx_f2_hz = mo.ui.slider(start=2400e6, stop=2500e6, step=1e6, value=2470e6, label="Rx Störsignal Freq (Hz)", show_value=True)
     rx_p2 = mo.ui.slider(start=-100.0, stop=20.0, step=1.0, value=-30.0, label="Rx Störsignal Power (dBm)", show_value=True)
@@ -231,7 +231,7 @@ def _(mo):
     return rx_bw, rx_f1_hz, rx_f2_hz, rx_p1, rx_p2
 
 
-@app.cell
+@app.cell(hide_code=True)
 def _(bandpass, md, mixer, mo, rx_bw, rx_f1_hz, rx_f2_hz, rx_p1, rx_p2):
     rx_input = md.AntennaSource("Antenna", "ANT-001", bandwidth_hz=rx_bw.value, analysis_freq=rx_f1_hz.value)
     rx_input.add_signal(rx_f1_hz.value, rx_p1.value)    # Wanted signal at -90 dBm

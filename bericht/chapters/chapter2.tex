@@ -8,6 +8,7 @@ Im Folgenden wird das Grundkonzept des analogen Frontends beschrieben. Um die Fu
 
     Um die Signalfrequenz auf einen höheren Wert zu konvertieren, wird das Verhalten eines Frequenzmischers genutzt. Mit der Eingangsfrequenz $f_{\text{IF}}$ und dem Oszillatorsignal $f_{\text{LO}}$ ergibt sich das Ausgangssignal $f_{\text{RF}}$:
     \begin{align}
+        \label{eq:mix_up}
         f_{\text{RF}} = f_{\text{LO}} \pm f_{\text{IF}}.
     \end{align}
     Dabei wird zweckmäßigerweise das Summensignal genutzt, während das Differenzsignal herausgefiltert wird. Mit diesen Zusammenhängen und den Anforderungen aus Kapitel~\ref{chap:motivation} ergibt sich die notwendige Oszillatorfrequenz $f_{\text{LO}}$:
@@ -17,6 +18,7 @@ Im Folgenden wird das Grundkonzept des analogen Frontends beschrieben. Um die Fu
     
     Der gleiche Mischer kann auch den Empfangspfad realisieren, wobei das hochfrequente Eingangssignal $f_{\text{RF}}$ runter konvertiert wird
     \begin{align}
+        \label{eq:mix_down}
         f_{\text{IF}} = \left| f_{\text{RF}} - f_{\text{LO}} \right|.
     \end{align}
 
@@ -27,7 +29,7 @@ Im Folgenden wird das Grundkonzept des analogen Frontends beschrieben. Um die Fu
 
     \section{Verstärker, Filter und Leistungsbegrenzung}
 
-    Um im Empfangspfad eine hohe Signalqualität mit einem hohen Signal-Rausch-Verhältnis (SNR) und im Sendepfad eine ausreichende Ausgangsleistung zu erzielen, werden verschiedene Verstärker eingesetzt.
+    Um im Empfangspfad eine hohe Signalqualität mit einem hohen Signal-Rausch-Verhältnis (SNR) und im Sendepfad eine ausreichende Ausgangsleistung zu erzielen, werden verschiedene Verstärker eingesetzt. Da Verstärker mit programmierbarer Ausgangsleistung es nicht mehr möglich gemacht hätten, die Platine autark zu betreiben, wurde auf diese Anforderung verzichtet.
     Da der Empfänger eingangsseitig üblicherweise mit geringen Signalpegeln arbeitet, bietet es sich an, das Signal bereits vor der Mischerstufe zu verstärken.
 
     Um die Verstärkung des LNA am Empfänger zu optimieren, filteret ein Bandpassfilter bereits vor der Verstärkung unerwünschte Frequenzanteile heraus. Dies reduziert die Wahrscheinlichkeit, dass der Mischer durch zu hohe Pegel in Sättigung gerät.
@@ -77,13 +79,13 @@ Im Folgenden wird das Grundkonzept des analogen Frontends beschrieben. Um die Fu
 
     \subsection{Schlussfolgerung}
 
-        Entgegen der ursprünglichen Vorgabe, eine vollständig autarke Baugruppe zu realisieren, wurde in Absprache mit dem Betreuer die Phasenregelschleife (PLL) ADF4351 \cite{ADF4351} gewählt. Damit stieg die Komplexität für Schaltungsentwurf und Layouting, sowie der Aufwand bei der Inbetriebnahme -- insbesondere durch die notwendige Programmierung über eine SPI-Schnittstelle -- an. 
+        Entgegen der ursprünglichen Vorgabe, eine vollständig autarke Baugruppe zu realisieren, wurde in Absprache mit dem Betreuer die Phasenregelschleife (PLL) ADF4351 \cite{ADF4351} gewählt. Damit stieg die Komplexität für Schaltungsentwurf und Layouting, sowie der Aufwand bei der Inbetriebnahme über eine SPI-Schnittstelle an. 
 
         Die PLL selbst benötigt ein stabiles Referenzsignal, welches durch einen temperaturkompensierten Kristalloszillator (TCXO) im Megahertz-Bereich bereitgestellt wird. Das differentielle Ausgangssignal der PLL wird mittels eines RF-Baluns in ein Single-Ended-Signal geändert.
 
         Somit ergibt sich das vollständige Blockschaltbild mit Oszillatoreinheit, Sender und Empfänger aus \ref{fig:blockschaltbild}.
 
-        \begin{figure}
+        \begin{figure}[htbp]
             \centering
             \includegraphics[width=\imagewidthfactor\columnwidth]{media/Blockschaltbild}
             \caption{Blockschaltbild des SDR Frontends.}
