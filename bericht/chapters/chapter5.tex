@@ -3,13 +3,121 @@
 \section{Inbetriebnahme}
     \label{sec:inbetriebname}
 
-probleme beim assembly
+    probleme beim assembly
 
-falsche bauteile, lieferückstand
+    falsche bauteile, lieferückstand
 
-backorder bandpass fehlt weiterhin
+    backorder bandpass fehlt weiterhin
 
-vermessung ist gerade in progress.
+    vermessung ist gerade in progress.
 
-Substrat FR4 ist nach messergebnissen von Herman NG ungeignet für Hochfrequenzsignale. Das kann zu Problemen beim Matching und damit den Leistungspegeln führen. 
-% Explain the theoretically expected frequency response, compare it with measurements, and investigate and explain deviations. Measurements at different gain settings may be used to make the IP3 point visible. A fault is acceptable if its cause is understood and clearly documented.
+    
+    50 ohm kabel für alles verwendet.
+
+    \subsection{Digitale Ein- und Ausgänge}
+        \textit{PA enable}, \textit{PLL enable} und \textit{PLL Down} funktionieren wie erwartet. Die Ausgang \textit{PLL Lock Detected} zeigt ebenfalls an, dass kein Regelfehler bei der PLL vorliegt.
+
+        Die Ausgänge \textit{Load Management Faulty} und \textit{LDO Faulty} waren nicht aktiv, daher funktionieren die ICs korrekt.
+    \subsection{SPI-Interface}
+        SPI programmierung ist unter \missing verfügbar.
+
+
+
+\section{Messergebnisse}
+
+    leistungspegel weichen stark ab von simulation. spectrum analyzer nicht kalibiert. wurde eingestellt auf ausreichend hohe vide, audio bandwidth, resolution bandwith.
+
+    vbm 3 mhz, resoolution bw 3 mhz
+
+    Substrat FR4 ist nach messergebnissen von Herman NG ungeignet für Hochfrequenzsignale. Das kann zu Problemen beim Matching und damit den Leistungspegeln führen. 
+
+    keine SNR messung, mit y-methoode. keine rauschqelle vorhanden.
+
+    PLL wurde auf \qty{1.6}{\giga\hertz} mit \qty{2}{\dBm} eingestellt. 
+
+
+    \subsection{Oscillator}
+
+        Der TXCo zeigt ein clipped sinusschwingung mit einer amplitude von 200 mV und dc=0. Im Spektrum ist ein Peak bei 26.4 MHz zu erkennen miz -17-17 dBm. 
+
+        \begin{figure}
+            \centering
+            \begin{subfigure}[t]{0.5\textwidth}
+                \centering
+                \includegraphics[width=\columnwidth]{media/txco spectrum}
+                \caption{Spektrum des TXCO.}
+                \label{fig:txco_freq}
+            \end{subfigure}%
+            \hfill%
+            \begin{subfigure}[t]{0.5\textwidth}
+                \centering
+                \includegraphics[width=\columnwidth]{media/txco time}
+                \caption{Zeitverlauf des TXCO.}
+                \label{fig:txco_time}
+            \end{subfigure}
+            \caption{Messergebnisse des temperaturkontrolliern Oscillators}
+        \end{figure}
+
+        PLL debug pin zeigt 250mv amplitude, 125mv dc anteil. im Spektrum ist ein einzelner peak bei 1.5998 ghz mit -64.27 dBm zu erkennen. PLL lock signal ist high.
+
+        \begin{figure}
+            \centering
+            \begin{subfigure}[t]{0.5\textwidth}
+                \centering
+                \includegraphics[width=\columnwidth]{media/pll spectrum}
+                \caption{Spektrum der PLL.}
+                \label{fig:pll_freq}
+            \end{subfigure}%
+            \hfill%
+            \begin{subfigure}[t]{0.5\textwidth}
+                \centering
+                \includegraphics[width=\columnwidth]{media/pll time}
+                \caption{Zeitverlauf der PLL.}
+                \label{fig:pll_time}
+            \end{subfigure}
+            \caption{Messergebnisse der Phasenregelschleife}
+        \end{figure}
+
+    \subsection{Transmitter}
+
+        Signalgenerator mit 850 mhz, 6.5 dBm zeigt -18 dbm bei 2.43 ghz. 
+
+        \begin{figure}[htbp]
+            \centering
+            \includegraphics[width=\imagewidthfactor\columnwidth]{media/transmitter out}
+            \caption{Spektrum des TX.}
+            \label{fig:tx}
+        \end{figure}
+
+        \subsubsection{Schwingen am Verstärker}
+
+            Auch ohne Eingangssignal und mit Ausgeschaltener PLL lässt sich am Debug-Pin des Sendepfades ein Ton bei \qty{2.42}{\giga\hertz} mit \qty{-9.545}{\dBm} messen. Da ein Ausschalten des \textit{PA Enable} Pins das Signal verschwinden lässt, ist von einem Schwingen des Verstärkers auszugehen. 
+
+            \begin{figure}[htbp]
+                \centering
+                \includegraphics[width=\imagewidthfactor\columnwidth]{media/amplifier}
+                \caption{Schwingung des Leistungsverstärker.}
+                \label{fig:pa}
+            \end{figure}
+
+    \subsection{Receiver}
+
+        für den receiver wird der signalgenerator auf 2.45 ghz mit -12 dbm eingestellt. Da kein ADC angeschlossen wird, kann auf die Einschränkung in \ref{subsec:receiver_freq} verzichtet werden. 
+
+        der debug pin zeigt ein eingangssignal nach der LNA, vor dem Mischer bei -48 dBm mit 2.45 GHz.
+
+        \begin{figure}[htbp]
+            \centering
+            \includegraphics[width=\imagewidthfactor\columnwidth]{media/receiver debug}
+            \caption{Spectrum nach dem Eingangspin des Receivers.}
+            \label{fig:rx_debug}
+        \end{figure}
+
+        Am Receiverausgang ist kein relevantes Signal zu erkennen. Lediglich -45 dBm bei 2.43 GHz.
+
+        \begin{figure}[htbp]
+            \centering
+            \includegraphics[width=\imagewidthfactor\columnwidth]{media/receiver out}
+            \caption{Spectrum des Receivers.}
+            \label{fig:rx}
+        \end{figure}

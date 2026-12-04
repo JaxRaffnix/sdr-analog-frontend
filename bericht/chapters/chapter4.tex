@@ -1,17 +1,13 @@
 \chapter{Simulation}
 \label{chap:simulation}
 
-Die hier gezeigte Simulation hatte Auswirkungen sowohl auf die Wahl der Bauteile als auch auf das Design der Leiterplatte. Zum geringen Maße haben Simulationsergebnisse dazu geführt, kleinere Änderungen am Konzept vorzunehmen. Die grundsätzliche Idee des analogen Frontends konnte damit validiert werden. Die Simulation wurde mit Python-Skripten und selbst erstellen marimo Noteboks erstellt. Zur Modellierung der Bauteile und ihres physikalischen Verhaltens wurde KI verwendet. 
+Die Simulation dient dazu, das in Kapitel~\ref{chap:systemarchitektur} beschriebene Konzept anhand der ausgewählten Bauteile zu bewerten. Dazu wurden Bauteilparameter aus den Datenblättern übernommen und Tabellenwerte interpoliert. Das Modell wurde mit Python-Skripten und marimo-Notebooks erstellt. Dabei wurde KI unterstützend eingesetzt.
 
-Dazu wurden die Informationen aus den Datenblättern übernommen. Für das Amplitudenverhalten wurden die Tabellenwerte interpoliert.
+Da für die meisten verwendeten Bauteile keine frei verfügbaren SPICE-Modelle vorlagen, handelt es sich nicht um eine vollständige Schaltungssimulation. 
 
 \section{Leistungsabschätzung}
 
-    Die unten stehende Tabelle \ref{tab:dc} zeigt die Leistungsaufnahme je Versorgungsspannung. Dabei wurden Verluste des Linearreglers ignoriert. Es zeigt sich eine gesamte Leistungsaufnahme von \qty{4.144}{\watt} und in Spitze \qty{5.229}{\watt}. Der LDO kann maximal \qty{200}{\milli\ampere} liefern, die Simulation zeigt einen Maximalstrom von 
-    \begin{align}
-        I = \frac{P}{V} = \frac{\qty{0.599}{\watt}}{\qty{3.3}{\volt}} = \qty{0.181}{\milli\ampere}
-    \end{align}
-    und lieg damit unter dem Grenzwert.
+    Die unten stehende Tabelle \ref{tab:dc} zeigt die Leistungsaufnahme je Versorgungsspannung. Dabei wurden Verluste des Linearreglers ignoriert. Es zeigt sich eine gesamte Leistungsaufnahme von \qty{4.144}{\watt} und in Spitze \qty{5.229}{\watt}. 
 
     \begin{table}[htbp]
         \centering
@@ -46,143 +42,123 @@ Dazu wurden die Informationen aus den Datenblättern übernommen. Für das Ampli
         \label{tab:dc}
     \end{table}
 
+    Der LDO kann maximal \qty{200}{\milli\ampere} liefern; der Anschluss für das Netzteil erlaubt bis zu \qty{8}{\ampere}. Aus den Tabellenwerten ergibt sich:
+    \begin{align}
+        I_{3.3} &= \frac{P_{3.3,\max}}{V_{3.3}} = \frac{\qty{0.599}{\watt}}{\qty{3.3}{\volt}} = \qty{181}{\milli\ampere} \\
+        I_5 &= \frac{P_{3.3,\max} + P_{5,\max}}{V_5} = \frac{\qty{0.599}{\watt} + \qty{4.63}{\watt}}{\qty{5}{\volt}} = \qty{1.046}{\ampere}
+    \end{align}
+
+    Damit sind die Grenzwerte eingehalten.
+
 \section{Modellbildung}
 
-    Das Modell nutzt eine Liste an Tönen und zugehörigen Leistungspegeln \texttt{(\textit{f\_k}, \textit{P\_k})} . 
-    Ein Verstärker in der Stufe \(i\) erhöht die vorkommenden Leistungen um \(G_{\text{db},i}\). Falls weitere Spektralanteile hinzukommen, deren Frequenz bereits vorhanden ist, wird ihre lineare Leistung addiert. Ein Mischer wurde gemäß den Gleichungen \eqref{eq:mix_down} und \eqref{eq:mix_up} für jeden vorkommenden Ton implementiert.
-
-    Es findet keine Phasenbetrachtung statt. Auch \(P_{1\text{dB}}\) und \(P_{\text{OIP3}}\) werden nur gemäß Datenblatt interpoliert, eine mathematische Beschreibung der Dämpfung findet nicht statt.
+    Das Modell nutzt eine Liste an Tönen und zugehörigen Leistungspegeln \texttt{(\textit{f\_k}, \textit{P\_k})}. Komponeten des Signalspfads fügen neue Töne hinzu oder ändern die Leistungspegel bestehender Töne. Wenn ein bereits vorhandener Ton hinzugefügt wird, addieren sich die Leistungen.
     
-    intermodulationspunkte dritter ordnung werden erzeugt.\missing
+    Verstärker und Filter wurden gemäß Leistungsberechnung nach \eqref{eq:amplifier} und \eqref{eq:filter} implementiert.
 
+    Mischer erzeugen die Summen- und Differenzfrequenz nach \eqref{eq:mix_up} und \eqref{eq:mix_down} mit gleicher Dämpfung. Durchschläge der Eingangssignale werden anhand der Isolationswerte berücksichtigt. Die Intermodulation nach Gleichung~\eqref{eq:im3} wurde ebenfalls berücksichtigt. 
 
-\section{Oszillatorstufe}
+    Mögliches Aliasing am DAC wurde berücksichtigt, Frequenzen oberhalb der Nyquist-Frequenz nach \eqref{eq:nyquist} werden auf niedrigere Frequenzen zurückgefaltet.
 
-    In diesem Abschnitt wurden die notwendigen Einstellungen für die PLL bestimmt. Die Ausgangsfrequenz wurde bereits in Kapitel \ref{sec:konvertieren} berechnet. Die Ausgangsleistung des ADF4351 muss diese Anforderungen erfüllen:
+    Phasenlage, Zeitverhalten, Rückwärtspfade und Anpassungen zwischen den Stufen wurden nicht simuliert. \(P_{1\mathrm{dB}}\) und OIP3 werden als Grenzwerte überprüft, aber nicht mathematisch modelliert. 
+
+\section{Oszillator}
+
+    In diesem Abschnitt wurden die notwendigen Einstellungen für die PLL bestimmt. Die Ausgangsfrequenz wurde bereits in Kapitel \ref{sec:konvertieren} berechnet. Für die Ausgangsleistung des ADF4351 muss gelten:
     \begin{enumerate}
-        \item Die Ausgangsleistung der PLL liegt zwischen \qtyrange{-4}{5}{\dbm}
-        \item Die Ausgangsleistung des Verstärkers muss unterhalb von \(P_{\text{1dB}} = \qty{20.4}{\dbm}\) und \(P_{\text{OIP3}} = \qty{33}{\dbm}\) liegen.
-        \item Das Eingangsleistung am Mischer muss zwischen \(P_{min} = \qty{7}{\dbm}\) und \(P_{max} = \qty{10}{\dbm}\) liegen.
-    \end{enumerate}
+        \item Die Ausgangsleistung der PLL liegt zwischen \qtyrange{-4}{5}{\dBm}.
+        \item Die Ausgangsleistung des Verstärkers muss unterhalb von \(P_{\text{1dB}} = \qty{20.4}{\dBm}\) und \(P_{\text{OIP3}} = \qty{33}{\dBm}\) liegen.
+        \item Die LO-Leistung am Mischereingang muss zwischen \(P_{\min} = \qty{7}{\dBm}\) und \(P_{\max} = \qty{10}{\dBm}\) liegen.
+    \end{enumerate} 
 
-    Die Simulation zeigt, dass alle Anforderungen erfüllt werden konnten. Die Grafik \ref{fig:sim_oscillator} zeigt ebenfalls das Frequenzspektrum nach jeder Stufe. Dabei wurde angenommen, dass die PLL zusätzlich zur gewünschten Ausgangsfrequenz auch Oberwellen erzeugt. Ein Tiefpassfilter unterdrückt diese.
-
+    In der Grafik~\ref{fig:sim_oscillator} sind die Ergebnisse mit Leistungsteiler, Verstärker und Filter zu sehen. Mit einer PLL-Leistung von \qty{2}{\dBm} entsteht eine Signalleistung von \qty{7.9}{\dBm} am Mischer. Oberhalb von \qty{4}{\dBm} wird die Eingangsleistung am LO-Pin des Mischers zu groß. Genauso führen PLL-Leistungen mit weniger als \qty{1}{\dBm} zu einer zu geringen LO-Leistung am Mischer. 
+    
     \begin{figure}[htbp]
         \centering
-        \includegraphics[width=0.8\columnwidth]{media/Oszillator}
-        \caption{Simulationsergebnisse der Oszillatorstufe. Das Signal durchläfut die Stufen von links nach rechts.}
+        \includegraphics[width=0.8\columnwidth]{media/oszillator simulation}
+        \caption{Modelliertes Spektrum der Oszillatorstufe von links nach rechts durch die Signalkette.}
         \label{fig:sim_oscillator}
     \end{figure}
 
-    Mit einer PLL-Leistung von \qty{2}{\dbm} entsteht eine Signalleistung von \qty{7.9}{\dbm} am Mischer. Damit sind die Anforderungen erfüllt. 
+    Es wurden Oberwellen und diskrete Referenzspuren im Abstand von \(f_{\mathrm{PFD}}=\qty{32}{\mega\hertz}\) mit einer Unterdrückung von \qty{80}{\deci\bel} für die PLL angenommenen.
 
-    mit \(f_{\mathrm{PFD}}=\qty{32}{\mega\hertz}\) und einer angesetzten Unterdrückung von \qty{80}{\deci\bel}. Die Spuren sind im Modell somit einzelne Spektrallinien; ein kontinuierliches Phasenrauschspektrum wird nicht berechnet.
+\section{Transmitter}
 
+    Für die Sendeleistung des DAC bei \qty{850}{\mega\hertz} muss darauf geachtet werden, dass die maximale Ausgangsleistung des DAC bei \qty{6.6}{\dBm} liegt und der Verstärker nicht oberhalb von \(P_{1\mathrm{dB}} = \qty{32}{\dBm}\) betrieben wird. Zusätzlich wurde eine Abtastfrequenz von \(f_s=\qty{6}{\giga\hertz}\) angenommen.
 
-\section{Frequenzspektrum des Transmitters}
+    Abbildung~\ref{fig:sim_transmitter} zeigt, dass das Ausgangssignal auf \qty{2.45}{\giga\hertz} mit \qty{25.51}{\dBm} konvertiert wird. Das Differenzsignal bei \qty{750}{\mega\hertz} wird hinreichend unterdrückt. Bei der maxmimalen Ausgangsleistung des DAC von \qty{6.6}{\dBm} wird das Signal aufgrund der sinc-Hülle nach Gleicung~\eqref{eq:sinc} leicht abgesenkt.
 
-    Um den Transmitter zu simulieren, wurde ein Eingangssingal von \qty{850}{\mega\hertz} angenommen. Mit der maximalen Ausgangsleistung des RFSoC von \qty{6.5}{\dbm} und einer DAC Testfrequenz von \qty{7}{\giga\hertz} ergibt sich das Frequenzspektrum in Abbildung \ref{fig:sim_transmitter}. Die Simulation zeigt, dass die gewünschte Ausgangsfrequenz von \qty{2.45}{\giga\hertz} eine Leistung von \qty{25.51}{\db} hat und der Leistungsverstärker nicht abgeschnürt wird. Harmonische und Mischprodukte werden hinreichend unterdrückt.
-
-    \begin{figure}
+    \begin{figure}[htbp]
         \centering
-        \includegraphics[width=0.7\columnwidth]{media/Transmitter}
+        \includegraphics[width=0.7\columnwidth]{media/transmitter simulation}
         \caption{Frequenzsimulation des Transmitters.}
         \label{fig:sim_transmitter}
     \end{figure}
 
-    Die Signalleistung am Leistungsverstärker muss kleiner als der \(P_{\text{1dB}} = \qty{32.5}{\dbm}\) und \(P_{\text{OIP3}} = \qty{40}{\dbm}\) sein. Die Simulation zeigt, dass die Signalleistung am Leistungsverstärker \qty{25.51}{\dbm} beträgt und damit die Anforderungen erfüllt werden.
+    Am unteren Ende des DAC-Pegelbereichs von \qty{-18.5}{\dBm} liegt der erwartete Senderausgang ungefähr bei \qty{0.51}{\dBm}.
 
-    Es wurden die Gleichungen aus dem Kapiel Konzept übernommen, um das Modell zu erzeugen. 
+\section{Receiver}
+    Es wird ein Eingangssignal von \qty{2.45}{\giga\hertz} angenommen. Zusätzlich wird ein Störsignal mit \qty{-30}{\dBm} bei \qty{2.47}{\giga\hertz} hinzugefügt.
 
-\section{Frequenzspektrum des Receivers}
-    \label{sec:receiver}
+    \subsection{Frequenzspektrum des Receivers}
+        \label{subsec:receiver_freq}
 
-    Für den Receiver müssen einige Anforderungen erfüllt werden, um das korrekte Verhalten aller Komponenten sicherzustellen. 
-    \begin{enumerate}
-        \item Die Ausgangsleistung des rauscharmen Verstärkers (LNA) muss kleiner sein als die maximal mögliche Ausgangsleistung \(P_{\text{max}} = \qty{13}{\dbm}\), \(P_{\text{1db}} = \qty{22}{\dbm}\) und \(P_{\text{OIP3}} = \qty{37}{\dbm}\).
-        \item Der zweite Verstärker muss unterhalb von \(P_{\text{1db}} = \qty{22.3}{\dbm}\) und \(P_{\text{OIP3}} = \qty{41.8}{\dbm}\) betrieben werden.
-        \item Der Leistungsbegrenzer muss mit weniger als \(P_{\text{in}}=\qty{6}{\dbm}\) angetrieben werden. Die Ausgangsleistung daf nicht mehr als \(P_{\text{out}} = \qty{40}{\dbm}\) betragen.
-        \item Die Eingangsleistung am ADC darf nicht größer als die Vollauflösung bei \qty{1}{\dbm} liegen. Ein Abstand von \qty{3}{\dbm} zu diesem Wert wäre besser. Alle Frequenzen sollten innerhalb der Bandbreite von \qty{6}{\giga\hertz} liegen. Die maximale Eingangsleistung am ADC beträgt \qty{14.6}{\dbm}. Falls frequnzen oberhalb dernyquist frequenz von \qty{2.5}{\giga\hertz} liegen, werden sie durch den ADC nicht mehr korrekt abgetastet.
-    \end{enumerate}
+        Für den Receiver müssen einige Anforderungen erfüllt werden, um das korrekte Verhalten aller Komponenten sicherzustellen. 
+        \begin{enumerate}
+            \item Die Eingangsleistung des rauscharmen Verstärkers (LNA) muss kleiner sein als  \(P_{\text{1db}} = \qty{22}{\dBm}\) und \(P_{\text{OIP3}} = \qty{37}{\dBm}\).
+            \item Der zweite Verstärker muss unterhalb von \(P_{1\mathrm{dB}}=\qty{22.3}{\dBm}\) und \(P_{\mathrm{OIP3}}=\qty{40.3}{\dBm}\) betrieben werden.
+            \item Am ADC darf die maximale Eingangsleistung von \qty{14.6}{\dBm} nicht überschritten werden. Das Signal sollte unterhalb der Vollaussteuerung von \qty{1}{\dBm} liegen.
+            \item Die Eingangsleistung am ADC sollte \qty{3}{\deci\bel} unterhalb der Vollaussteuerung liegen, also \qty{-2}{\dBm}.
+        \end{enumerate}
 
-    Um das Verhalten des Empfängers zu simulieren, werden zwei Eingangssignale verwendet. Ein Nutzsignal bei \qty{2.45}{\giga\hertz} und ein Störsignal bei \qty{2.5}{\giga\hertz}. Durch die Demodulation ergeben sich die Frequnezen
-    \begin{align}
-        f_{\text{IF, Nutz}} = f_{\text{LO}} - f_{\text{IF, Nutz}} = \qty{1.6}{\giga\hertz} - \qty{2.45}{\giga\hertz} = \qty{-0.85}{\giga\hertz} \\
-        f_{\text{IF, Stör}} = f_{\text{LO}} - f_{\text{IF, Stör}} = \qty{1.6}{\giga\hertz} - \qty{2.5}{\giga\hertz} = \qty{-0.9}{\giga\hertz}
-    \end{align}
+        Aus der Simulation in Abbildung ~\ref{fig:sim_receiver} zeigt sich, dass die Nutzsignalleistung nicht mehr als \qty{-20}{\dBm} betragen darf, um den ADC nicht zu übersteuern. Dabei ergibt sich ein Leistungspegel von \qty{-3.11}{\dBm} am ADC. Ab einer Eingangsleistung von \qty{-12}{\dBm} fängt der Limmiter and, die Ausgangsleistung zu begrenzen.
 
+        \begin{figure}[htbp]
+            \centering
+            \includegraphics[width=0.8\columnwidth]{media/receiver simulation}
+            \caption{Frequenzsimulation des Receivers.}
+            \label{fig:sim_receiver}
+        \end{figure}
 
-    ADC Constraints: To keep the ADC below the full-scale limit (1 dBm), input power must remain below -15 dBm (resulting in an SNR of 54.77 dB).
+        Der Limiter wurde so implementiert, dass die Ausgangsleistung bei hohen Eingangspegeln auf etwa \qty{6}{\dBm} begrenzt wird.
 
-    Protection: The integrated power limiter clamps the output to a maximum of 6 dBm, protecting the ADC (max 14.6 dBm) against input signals. This has been tested with signals up to 50 dBm.
+    \subsection{Rauschunterdrückung des Receivers}
 
+        Das simulierte Rauschverhalten des Empfängers ist in Tabelle \ref{tab:noise} dargestellt. Dabei wurde eine Bandbreite von \(B = \qty{100}{\mega\hertz}\) angenommen. Mit einem Referenzrauschen von \(P_{\text{ref}} = \qty{-174}{\dBm\per\hertz}\) ergibt sich eine Rauschleistung \(P_n\) von
+        \begin{align}
+            P_n = P_{\text{ref}} + 10 \cdot \log_{10}(B) = \qty{-174}{\dBm\per\hertz} + \qty{80}{\dB} = \qty{-94}{\dBm}.
+        \end{align}
+        am Eingang des Receivers.
+        Für das Nutzsignal mit der in Abschnitt~\ref{sec:receiver} verwendeten Eingangsleistung von \qty{-20}{\dBm} ergibt sich ein initiales Rausch-Signal-Verhältnis von
+        \begin{align}
+            \label{eq:snr}
+            \text{SNR} = P_{\text{in}} - P_n = \qty{-20}{\dBm} - (\qty{-94}{\dBm}) = \qty{74}{\dB}.
+        \end{align}
 
+        Die Eingangsleistung an jeder Stufe in der Signalkette wird durch den Gain \(G_{\text{db}}\) beeinflusst. Die Rauschzahl NF einer Stufe ergibt sich aus ihre SNR-Änderung. Auch die Rauschleistung ändert sich gemäß der Formel 
+        \begin{align}
+            P_{n, out} = G \cdot P_{n, in} + G(F-1) \cdot P_{ref}
+        \end{align}
+        Dabei sind \(F\) und \(G\) die linearen Größen der Rauschzahl und des Gains.
 
-    \begin{figure}
-        \centering
-        \includegraphics[width=0.8\columnwidth]{media/receiver}
-        \caption{Frequenzsimulation des Receivers.}
-        \label{fig:sim_receiver}
-    \end{figure}
+        \begin{table}[htbp]
+            \centering
+            \caption{Rauschbudget und Signalpegel des Empfangspfads.}
+            \label{tab:noise}
+            \begin{tabular}{l S[table-format=1.2] S[table-format=-2.2] S[table-format=-2.2] S[table-format=2.2] S[table-format=1.2] S[table-format=1.2]}
+                \toprule
+                Stufe & {\(f\) [\si{\giga\hertz}]} & {\(P_{\text{in}}\) [\si{\dBm}]} & {\(P_n\) [\si{\dBm}]} & {SNR [\si{\deci\bel}]} & \multicolumn{2}{c}{NF [\si{\deci\bel}]} \\\cmidrule{6-7}
+                & & & & & {Stufe} & {Gesamt} \\\midrule
+                Antenne      & 2.45 & -20.00 & -94.00 & 74.00 & {--} & 0.00 \\
+                Bandpass     & 2.45 & -21.20 & -94.00 & 72.80 & 1.20 & 1.20 \\
+                LNA          & 2.45 & -11.00 & -81.6 & 70.60 & 2.20 & 3.40 \\
+                Mixer        & 0.85 & -18.50 & -87.94 & 69.44 & 1.16 & 4.56 \\
+                Bandpass Low & 0.85 & -20.49 & -89.35 & 68.86 & 0.58 & 5.14 \\
+                Amplifier IF & 0.85 &  -2.81 & -71.47 & 68.65 & 0.21 & 5.35 \\
+                Limiter      & 0.85 &  -3.11 & -71.77 & 68.65 & 0.00 & 5.35 \\
+                ADC          & 0.85 &  -3.11 & -71.57 & 68.45 & 0.20 & 5.55 \\
+                \bottomrule
+            \end{tabular}
+        \end{table}
 
-    Auch mit 50 dB eingangssignalen unterdückt der Leistungsbegrenzer die Signale auf \qty{6}{\dbm}. Damit ist der ADC vor Überlastung geschützt.
-
-    die eingangssignale haben die leistuengen \missing und störisgnal ist \missing.
-
-    Sensitivity: At -100 dBm input, the receiver provides a gain of 15.95 dB (-84.05 dBm output)
-
-\section{Rauschunterdrückung des Receivers}
-
-    Das simulierte Rauschverhalten des Empfängers ist in Tabelle \ref{tab:noise} dargestellt. Dabei wurde eine Bandbreite von \(B = \qty{100}{\mega\hertz}\) angenommen. Mit einem Referenzrauschen von \(P_{\text{ref}} = \qty{-174}{\dbm\per\hertz}\) ergibt sich eine Rauschleistung \(P_n\) von
-    \begin{align}
-        P_n = P_{\text{ref}} + 10 \cdot \log_{10}(B) = \qty{-174}{\dbm\per\hertz} + \qty{80}{\db} = \qty{-94}{\dbm}.
-    \end{align}
-    an der Antenne.
-
-    Wird die Eingangsleistung \(P_{\text{in}}\) aus Abschnitt \ref{sec:receiver} von \qty{-20}{\dbm} angenommen wird, ergibt sich ein initiales Rausch-Signal-Verhältnis von
-    \begin{align}
-        \label{eq:snr}
-        \text{SNR} = P_{\text{in}} - P_n = \qty{-20}{\dbm} - (\qty{-94}{\dbm}) = \qty{74}{\db}.
-    \end{align}
-
-    Die Simulation zeigt ein SNR von \qty{68.45}{\db} am Ende der Signalkette.
-
-    \missing
-    % TODO: referenzrauschen zur tabelle hinzufügen
-
-    \begin{table}[htbp]
-    \centering
-    \caption{Rauschbudget und Signalpegel des Empfangspfads.}
-    \label{tab:noise}
-    \begin{tabular}{l S[table-format=1.2] S[table-format=-2.2] S[table-format=2.2] S[table-format=1.2] S[table-format=1.2]}
-        \toprule
-        Stufe & {\(f\) [\si{\giga\hertz}]} & {\(P_{\text{in}}\) [\si{\dbm}]} & {SNR [\si{\deci\bel}]} & \multicolumn{2}{c}{NF [\si{\deci\bel}]} \\\cmidrule{5-6}
-        & & & & {Stufe} & {Gesamt} \\\midrule
-        Antenne      & 2.45 & -20.00 & 74.00 & {--} & 0.00 \\
-        Bandpass     & 2.45 & -21.20 & 72.80 & 1.20 & 1.20 \\
-        LNA          & 2.45 & -11.00 & 70.60 & 2.20 & 3.40 \\
-        Mixer        & 0.85 & -18.50 & 69.44 & 1.16 & 4.56 \\
-        Bandpass Low & 0.85 & -20.49 & 68.86 & 0.58 & 5.14 \\
-        Amplifier IF & 0.85 &  -2.81 & 68.65 & 0.21 & 5.35 \\
-        Limiter      & 0.85 &  -3.11 & 68.65 & 0.00 & 5.35 \\
-        ADC          & 0.85 &  -3.11 & 68.45 & 0.20 & 5.55 \\
-        \bottomrule
-    \end{tabular}
-\end{table}
-
-    Für die Simulation wurde in jeder Stufe das SNR aus der jeweiligen Signalleistung \(P_{\text{in}}\) und der aktuellen Rauschleistung ermittelt gemäß Gleichung \eqref{eq:snr}. Die Rauschzahl \(\text{NF}\) beschreibt dabei die Änderung des SNR durch eine Stufe. Die Signalausgangsleistung einer Stufe wird durch den Gain \(G_{\text{db}}\) der Stufe verstärkt.
-
-    Aus den Datenblättern wurden die Rauschzahl und Gain jeder Stufe bestimmt. Diese werden in lineare Form gebracht und die Ausgangsrauschleistung \(P_{n, out}\) kann berechnet werden:
-    \begin{align}
-        G = 10^{\frac{G_{\text{db}}}{10}}\\
-        F = 10^{\frac{\text{NF}}{10}}\\
-        P_{n, out} = G \cdot P_{n, in} + G(F-1) \cdot P_{ref}
-    \end{align}
-
-    Die Signalleistung \(P_{\text{out}}\)  wird ggf. durch den Gain \(G\) der Stufe verstärkt. Die Rauschleistung zur nächsten Stufe \(P_{n, out}\) wird durch die Rauschzahl \(F\) der Stufe bestimmt. Die Werte für Gain \(G\) und Rauschzahl \(F\) wurden aus den Datenblättern der Bauteile entnommen. Die Berechnung erfolgt nach den folgenden Gleichungen:
-    
-    Für den ADC wurde ein Quantisierungsrauschen mit der Formel
-    \begin{align}
-        \text{SNR} = 6.02 \cdot N + \qty{1.76}{\db} 
-    \end{align}
-    angenommen.
+        Die Simulation zeigt, dass das SNR des Nutztons am ADC \qty{68.45}{\dB} beträgt, die kumulierte Rauschzahl ist \qty{5.55}{\deci\bel}. Damit wird die in Kapitel~\ref{chap:motivation} genannte Zielgröße von \qty{80}{\dB} für diesen Eingangspegel nicht erreicht. 

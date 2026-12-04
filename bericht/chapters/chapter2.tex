@@ -1,9 +1,9 @@
 \chapter{Systemarchitektur}
 \label{chap:systemarchitektur}
 
-Im Folgenden wird das Grundkonzept des analogen Frontends beschrieben. Um die Funktionsweise zu validieren, wurde eine einfache Simulation durchgeführt. An dieser Stelle wird jedoch auf die Wiedergabe der Ergebnisse verzichtet, da in Kapitel \ref{chap:simulation} eine detaillierte Simulation mit realen Bauteilen und vollständigem Design durchgeführt wurde.
+Im Folgenden wird das Grundkonzept des analogen Frontends beschrieben. Dabei wird auf die grundlegenden physikalischen Eigenschaften der Komponenten eingegangen. Um die Funktionsweise zu validieren, wurde eine einfache Simulation durchgeführt. An dieser Stelle wird jedoch auf die Wiedergabe der Ergebnisse verzichtet, da in Kapitel \ref{chap:simulation} eine detaillierte Simulation mit realen Bauteilen und vollständigem Design durchgeführt wurde.
 
-\section{Mischen Signalfrequenz}
+\section{Frequenzumsetzung}
     \label{sec:konvertieren}
 
     Um die Signalfrequenz auf einen höheren Wert zu konvertieren, wird das Verhalten eines Frequenzmischers genutzt. Mit der Eingangsfrequenz $f_{\text{IF}}$ und dem Oszillatorsignal $f_{\text{LO}}$ ergibt sich das Ausgangssignal $f_{\text{RF}}$:
@@ -22,83 +22,95 @@ Im Folgenden wird das Grundkonzept des analogen Frontends beschrieben. Um die Fu
         f_{\text{IF}} = \left| f_{\text{RF}} - f_{\text{LO}} \right|.
     \end{align}
 
-    Zusätzlich zu den idealen Mischprodukten müssen weitere Frequenzanteile beachtet und durch passend dimensionierte Filter unterdrückt werden. So erzeugt der Mischer Harmonische des Oszillatorsignals. Es gilt der Zusammenhang:
+    Zusätzlich zu den idealen Mischprodukten müssen weitere Frequenzanteile beachtet und durch passend dimensionierte Filter unterdrückt werden. So erzeugt der Mischer Oberwellen des Oszillatorsignals. Es gilt der Zusammenhang:
     \begin{align}
-        f_{\text{out}} = k \cdot f_{\text{LO}} \pm m \cdot f_{\text{in}}, \quad k, m \in \mathbb{N}_0.
+        \label{eq:harmonics}
+        f_{\text{RF}} = \left|k f_{\text{LO}} \pm m f_{\text{IF}}\right|,
+        \quad k,m \in \mathbb{N}_0.
     \end{align}
+    Dabei ist die Leistung dieser Töne abhängig vom Mischer selbst. Außerdem ist die Isolation zwischen den Anschlüssen endlich. Daher können Anteile des LO- oder Eingangssignals am Ausgang auftreten.
 
 \section{Leistungsverstärker}
-        Um die Signale auf die erforderlichen Pegel zu bringen, werden Leistungsverstärker eingesetzt. Diese müssen für den Sende- und Empfangspfad geeignet sein.  Sind mindestens zwei ausreichend starke Töne vorhanden, erzeugt das Modell zusätzlich Intermodulationsprodukte dritter Ordnung. Für zwei Töne bei \(f_1\) und \(f_2\) liegen diese bei
-        \begin{align}
-            f_{\mathrm{IM3},1} &= \left|2f_1-f_2\right|, &
-            P_{\mathrm{IM3},1} &= 2P_1+P_2-2\,OIP3, \\
-            f_{\mathrm{IM3},2} &= \left|2f_2-f_1\right|, &
-            P_{\mathrm{IM3},2} &= 2P_2+P_1-2\,OIP3.
-        \end{align}
-        Auch diese müssen durch geeignete Filter unterdrückt werden.
-
-        Das Eingangssignal \(P_{\text{in}}\) wird verstärkt mit dem Verstärkungsfaktor \(G\) zu einem Ausgangssignal \(P_{\text{out}}\):
-        \begin{align}
-            P_{\text{out}} = P_{\text{in}} + G.
-        \end{align}
-
-\section{ADC- und DAC-Verhalten}
-    Am Sender des SDR erzeugt ein DAC die gewünscht Ausgangsfrequenz \(f_{\text{IF}}\). Zuästzlich 
-
-
-    Das DAC-Modell berücksichtigt zunächst die frequenzabhängige Absenkung des Nutztons durch die sinc-Hüllkurve. Für einen Ton der Frequenz \(f_0\) und die Abtastfrequenz \(f_s\) wird der Amplitudenfaktor
+    Um die Signale auf die erforderlichen Pegel zu bringen, werden Leistungsverstärker eingesetzt. Im linearen Arbeitsbereich gilt
     \begin{align}
-        H_{\mathrm{sinc}}(f_0) &= \frac{\sin\!\left(\pi f_0/f_s\right)}{\pi f_0/f_s}
+        \label{eq:amplifier}
+        P_{\text{out,dBm}}(f) = P_{\text{in,dBm}}(f) + G_{\text{dB}}(f),
     \end{align}
-    angesetzt. Daraus ergibt sich für den modellierten Ausgangspegel
+    dabei ist $G_{\text{dB}}$ die Leistungsverstärkung. Ist die Eingangsleistung hinreichend groß, wird der lineare Bereich verlassen. $P_{1\text{dB}}$ kennzeichnet den Pegel, bei dem die tatsächliche Verstärkung um \qty{1}{\deci\bel} unter dem Kleinsignalwert liegt.
+
+    Bei mehreren gleichzeitig anliegenden Tönen kann das nichtlineare Verhalten zusätzlich Intermodulationsprodukte erzeugen. Besonders relevant sind die Produkte dritter Ordnung, da sie in das Nutzband fallen können. Für zwei nah beieinander liegende Töne $f_1$ und $f_2$ liegen die Produkte dritter Ordnung bei
     \begin{align}
-        P_{\mathrm{DAC}}(f_0) &= P_{\mathrm{DAC},0} + 20\log_{10}\!\left(\left|H_{\mathrm{sinc}}(f_0)\right|\right),
+        \label{eq:im3}
+        f_{\mathrm{IM3},1} &= \left|2f_1-f_2\right|, &
+        P_{\mathrm{IM3},1} &= 2P_1+P_2-2\,\text{OIP3}, \\
+        f_{\mathrm{IM3},2} &= \left|2f_2-f_1\right|, &
+        P_{\mathrm{IM3},2} &= 2P_2+P_1-2\,\text{OIP3}.
     \end{align}
-    wobei \(P_{\mathrm{DAC},0}\) der vorgegebene DAC-Pegel ist. Damit nimmt der Pegel mit steigender Frequenz relativ zur Abtastfrequenz ab.
+    Hierbei sind $P_1$ und $P_2$ die Pegel der Grundwellen am Verstärkerausgang in \si{\dBm}. $\text{OIP3}$ ist der auf den Ausgang bezogene Schnittpunkt dritter Ordnung.
 
-    Zusätzlich bildet das Modell die ersten Abtastbilder bei
+\section{DAC-Verhalten}
+    Am Sender des SDR erzeugt ein DAC das gewünschte Ausgangssignal. Das Halteglied mit Abtastfrequenz \(f_s\) führt dabei zu einer Hüllkurve der Amplitude. Für einen einzelnen Ton \(f\) ergibt sich die Übertragungsfunktion zu
     \begin{align}
-        f_{\mathrm{img},-} &= f_s-f_0, & f_{\mathrm{img},+} &= f_s+f_0
+        \label{eq:sinc}
+        H_{\mathrm{sinc}}(f) &= \frac{\sin\!\left(\pi\frac{f}{f_s}\right)}{\pi\frac{f}{f_s}}.
     \end{align}
-    ab. Beide werden mit einem festen Abstand von \qty{50}{\deci\bel} unter dem sinc-korrigierten Nutzton angesetzt. 
-    % Diese Abtastbilder werden anschließend wie weitere Spektrallinien durch den Mischer verarbeitet; dadurch entstehen auch für sie Summen- und Differenzfrequenzen. Die Abbildung ist eine vereinfachte Modellierung: Die Bildpegel werden nicht aus einer detaillierten DAC-Schaltung oder einem Rekonstruktionsfilter berechnet, sondern über die feste Unterdrückung angesetzt.
+    Für $f=0$ ist der Grenzwert $H_{\mathrm{sinc}}(0)=1$. Der Pegel des Nutztons wird dadurch gegenüber dem niederfrequenten Referenzpegel um
+    \begin{align}
+        \Delta P_{\mathrm{DAC}}(f) &= 20\log_{10}\!\left(\left|H_{\mathrm{sinc}}(f)\right|\right)
+    \end{align}
+    abgesenkt. Durch die Abtastung entstehen außerdem Spektralbilder um ganzzahlige Vielfache der Abtastfrequenz. Für die ersten Bilder eines einzelnen Tons liegen zwei Frequenzen bei
+    \begin{align}
+        f_{\mathrm{img}} = f_s \pm f
+    \end{align}
 
-    Der ADC des SDR ar
+    Ein Rekonstruktionsfilter muss verwendet werden, um diese Bilder abzuschwächen, bevor das Signal den Mischer erreicht.
 
-\section{Filter und Leistungsbegrenzung}
+\section{ADC-Verhalten}
+    Im Empfangspfad wandelt ein Analog-Digital-Umsetzer (ADC) das analoge Signal in zeitdiskrete Abtastwerte um. Frequenzanteile oberhalb der Nyqusit-Frequenz
+    \begin{align}
+        \label{eq:nyquist}
+        f_N = \frac{f_s}{2}
+    \end{align}
+    werden bei der Abtastung auf niedrigere Frequenzen zurückgefaltet. 
 
-    Um im Empfangspfad eine hohe Signalqualität mit einem hohen Signal-Rausch-Verhältnis (SNR) und im Sendepfad eine ausreichende Ausgangsleistung zu erzielen, werden verschiedene Verstärker eingesetzt. Da Verstärker mit programmierbarer Ausgangsleistung es nicht mehr möglich gemacht hätten, die Platine autark zu betreiben, wurde auf diese Anforderung verzichtet.
+    Zusätzlich ist der ADC-Eingangspegel durch den Aussteuerungsbereich begrenzt. Eine Überschreitung führt zu Clipping und damit zu Verzerrungen. Die endliche Auflösung verursacht Quantisierungsrauschen. Für einen idealen, voll ausgesteuerten  ADC mit $N$ Bit beträgt der Signal-Rausch-Abstand näherungsweise
+    \begin{align}
+        \mathrm{SNR}_{\mathrm{quant}} \approx 6{,}02N + 1{,}76\ \si{\deci\bel}.
+    \end{align}
+
+\section{Filterverhalten}
+
+    Mithilfe passiver Filter werden Frequenzbereiche unterschiedlich gedämpft. Mit der Übertragungsfunktion \(G_{\text{db}}\) gilt:
+    \begin{align}
+        \label{eq:filter}
+        P_{\mathrm{out,dBm}}(f) &= P_{\mathrm{in,dBm}}(f) - G_{\text{db}}(f).
+    \end{align}
+    Um den LNA am Empfänger nicht so schnell in Sättigung zu treiben, wird ein Bandpassfilter vor der Verstärkung eingesetzt.
+
+    Da Verstärker mit programmierbarer Ausgangsleistung es nicht mehr möglich gemacht hätten, die Platine autark zu betreiben, wurde auf diese Anforderung verzichtet.
     Da der Empfänger eingangsseitig üblicherweise mit geringen Signalpegeln arbeitet, bietet es sich an, das Signal bereits vor der Mischerstufe zu verstärken.
 
-    Um die Verstärkung des LNA am Empfänger zu optimieren, filteret ein Bandpassfilter bereits vor der Verstärkung unerwünschte Frequenzanteile heraus. Dies reduziert die Wahrscheinlichkeit, dass der Mischer durch zu hohe Pegel in Sättigung gerät.
-
-    Um sicherzustellen, dass die erlaubte Eingangsleistung am ADC des RFSoC nicht überschritten wird, wird ein Leistungsbegrenzer eingesetzt.
-
-    \missing
-    % todo: gleichungen filter hier beschreiben, nicht in abschnitt simulation.
-    % todo: wie soll zwischen DB und linearwerten eines Formelzeichens unterschieden werden? P_in,db oder groß-kleinschreibung?
+\section{Leistungsbegrenzer}
+    Um sicherzustellen, dass die erlaubte Eingangsleistung am ADC des RFSoC nicht überschritten wird, wird ein Leistungsbegrenzer eingesetzt. Unterhalb des Abschnürbereichs verhält er sich annähernd passiv.
 
 \section{Erzeugen der Oszillatorfrequenz}
 
-    Um Unterschiede in der Modulation/Demodulation zu minimieren, muss das Oszillatorsignal möglichst identisch auf dem Sende- und Empfangspfad sein. Falls beide Pfade vom gleichen Gerät ausgeführt werden, kann mit einem einzigen Oszillator das identische Signal genutzt werden. Dazu wird auf der Platine das Signal \(f_{\text{LO}}\) mit einem Powersplitter aufgeteilt. Dies halbiert jedoch die Ausgangsleistung, sodass nachgeschaltete Verstärker notwendig sind, um die für den Mischer erforderlichen Pegel bereitzustellen. 
+    Um Unterschiede in der Modulation/Demodulation zu minimieren, muss das Oszillatorsignal möglichst identisch auf dem Sende- und Empfangspfad sein. Falls beide Pfade von der gleichen Platine ausgeführt werden, kann mit einem einzigen Oszillator das identische Signal genutzt werden. Dazu wird auf der Platine das Signal \(f_{\text{LO}}\) mit einem Powersplitter aufgeteilt. Dies halbiert jedoch die Ausgangsleistung, sodass nachgeschaltete Verstärker notwendig sind, um die für den Mischer erforderlichen Pegel bereitzustellen. 
     
-    Der Oszillator wird darüber hinaus Oberwellen mit
+    Reale Oszillatoren erzeugen neben dem Grundton \(f_0\) auch Oberwellen. Für die Harmonische der Ordnung $h$ gilt
     \begin{align}
-        f_h &= h f_0, & P_h &= P_0 - L_h,
+        f_h &= h f_0, & P_h &= P_0 - L_h, \qquad h=2,3,\ldots
     \end{align}
-    erzeugen.  \(L_h\) ist die Unterdrückung der jeweiligen Oberwelle.
-
-    Harmonische werden mit  \qty{20}{\deci\bel} beziehungsweise \qty{10}{\deci\bel} unter dem Grundton erzeugt. Referenzspuren entstehen bei 
+    wobei $L_h$ die Unterdrückung der jeweiligen Oberwelle gegenüber dem Grundton bezeichnet. Bei einer PLL können außerdem diskrete Referenzspuren im Abstand der Phasenvergleichsfrequenz $f_{\mathrm{PFD}}$ auftreten:
     \begin{align}
         f_{\mathrm{spur}} &= f_0 \pm n f_{\mathrm{PFD}}, &
-        P_{\mathrm{spur}} &= P_0 - L_{\mathrm{spur}}, \qquad n=1,\ldots,5,
+        P_{\mathrm{spur}} &= P_0 - L_{\mathrm{spur}}, \qquad n \in \mathbb{N}.
     \end{align}
-
-    Auch diese müssen durch geeignete Filter unterdrückt werden.
+    $L_{\mathrm{spur}}$ ist die jeweilige Unterdrückung relativ zum Träger. Auch diese Frequenzen müssen durch geeignete Filter reduziert werden.
    
     \subsection{Auswahl des Oszillatortyps}
 
-        Einen präzisen und stabilen Oszillator mit \qty{1.60}{\giga\hertz} zu realisieren, ist mit erheblichem Aufwand verbunden. Daher wurden verschieden Methoden untersucht, wie Tabelle \ref{tab:oszillator_optionen} zeigt. 
+        Einen präzisen und stabilen Oszillator mit \qty{1.6}{\giga\hertz} zu realisieren, ist mit erheblichem Aufwand verbunden. Daher wurden verschiedene Methoden untersucht, wie Tabelle \ref{tab:oszillator_optionen} zeigt. 
 
         \begin{table}[htbp]
             \centering
@@ -135,22 +147,13 @@ Im Folgenden wird das Grundkonzept des analogen Frontends beschrieben. Um die Fu
 
     \subsection{Schlussfolgerung}
 
-        Entgegen der ursprünglichen Vorgabe, eine vollständig autarke Baugruppe zu realisieren, wurde in Absprache mit dem Betreuer die Phasenregelschleife (PLL) ADF4351 \cite{ADF4351} gewählt. Damit stieg die Komplexität für Schaltungsentwurf und Layouting, sowie der Aufwand bei der Inbetriebnahme über eine SPI-Schnittstelle an. 
+        Entgegen der ursprünglichen Vorgabe, eine vollständig autarke Baugruppe zu realisieren, wurde in Absprache mit dem Betreuer die Phasenregelschleife (PLL) ADF4351 \cite{ADF4351} gewählt. Damit stiegen die Komplexität von Schaltungsentwurf und Layout sowie der Aufwand für die Inbetriebnahme über eine SPI-Schnittstelle.
 
         Die PLL selbst benötigt ein stabiles Referenzsignal, welches durch einen temperaturkompensierten Kristalloszillator (TCXO) im Megahertz-Bereich bereitgestellt wird. Das differentielle Ausgangssignal der PLL wird mittels eines RF-Baluns in ein Single-Ended-Signal geändert.
 
-        Somit ergibt sich das vollständige Blockschaltbild mit Oszillatoreinheit, Sender und Empfänger aus \ref{fig:blockschaltbild}.
+\section{Stromversorgung}
 
-        \begin{figure}[htbp]
-            \centering
-            \includegraphics[width=\imagewidthfactor\columnwidth]{media/Blockschaltbild}
-            \caption{Blockschaltbild des SDR Frontends.}
-            \label{fig:blockschaltbild}
-        \end{figure}
-
-\section{Leistungsversorgung}
-
-    Das Frontend wird mit einem externen DC Netzeil versorgt. Zum ESD-Schutz werden TVS-Dioden verwendet, während ein PMOS als Verpolungsschutz dient. Ferritperlen und Kondesatoren dienen der Rauschunterdrückung. 
+    Das Frontend wird mit einem externen DC Netzteil versorgt. Zum ESD-Schutz werden TVS-Dioden verwendet, während ein PMOS als Verpolungsschutz dient. Ferritperlen und Kondensatoren reduzieren Störungen auf den Versorgungsspannungen. 
 
     Um die Schaltung zusätzlich vor Kurzschlüssen, Überlastungen und unzulässigen Übertemperaturen zu schützen, kommt ein Lastmanagement-IC zum Einsatz. Da einige Komponenten eine niedrigere Versorgungsspannung erfordern, wird diese lokal über einen rauscharmen Linearregler (LDO) bereitgestellt.
 
@@ -159,3 +162,12 @@ Im Folgenden wird das Grundkonzept des analogen Frontends beschrieben. Um die Fu
     Für die Programmierung und Ansteuerung der PLL ist eine SPI-Schnittstelle erforderlich. Da Master und Slave möglicherweise mit unterschiedlichen Logikpegeln arbeiten, wird ein Pegelwandler verwendet.
 
     Darüber hinaus wird ein Treiberbaustein für digitale Steuerleitungen andere Bauteile verwendet. Über Pinheader und Steckbrücken lässt sich die Konfiguration auch ohne externe Geräte einstellen.
+
+    Somit ergibt sich das vollständige Blockschaltbild \ref{fig:blockschaltbild} mit Oszillatoreinheit, Sender und Empfänger.
+
+    \begin{figure}[hbp]
+        \centering
+        \includegraphics[width=\imagewidthfactor\columnwidth]{media/blockschaltbild}
+        \caption{Blockschaltbild des SDR Frontends.}
+        \label{fig:blockschaltbild}
+    \end{figure}

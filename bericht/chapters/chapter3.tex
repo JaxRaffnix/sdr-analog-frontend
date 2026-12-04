@@ -1,4 +1,4 @@
-\chapter{PCB-Design und Layout}
+\chapter{Design der Leiterplatte}
 \label{chap:pcb}
 
 Nachdem in Kapitel \ref{chap:systemarchitektur} die grundlegende Architektur festgelegt wurde, konnte im nächsten Schritt der Entwurf der Platine beginnen. 
@@ -6,10 +6,10 @@ Dabei ist anzumerken, dass Simulation und Komponentenauswahl fließend ineinande
 
 Zu Beginn wurden verschiedene Komponenten bezüglich relevanter Parameter, Preis und Verfügbarkeit miteinander verglichen. Die gegenseitigen Abhängigkeiten haben dann die Auswahl eingeschränkt und eine finale Entscheidung in Bezug auf Performance und Kosten ermöglicht. Dabei zeigte sich beispielsweise die Notwendigkeit eines Verstärkers nach dem Signalteiler der PLL auf.
 
-Der vollständige Schaltplan findet sich im Anhang \ref{app:schematic} und das Layout im Anhang \ref{app:layout}. Wann immer möglich wurde auf die Referenzdesigns oder Evaluierungsboards zurückgegriffen, um passende Komponenten auszuwählen. Kondensatoren und Widerstände wurden nach Herstellerinformationen und common practice dimensioniert. Eine vollständige Stückliste befindet sich im Anhang \ref{app:stückliste}. Bei allen Bauteilen wurde darauf geachtet, dass diese sich leicht mit der Hand löten lassen. PGA-Pads wurden, wann immer möglich, vermieden.
+Der vollständige Schaltplan findet sich im Anhang \ref{app:schematic} und das Layout im Anhang \ref{app:layout}. Wann immer möglich wurde auf die Referenzdesigns oder Evaluierungsboards zurückgegriffen, um passende Komponenten auszuwählen. Kondensatoren und Widerstände wurden nach Herstellerinformationen und common practice dimensioniert. Eine vollständige Stückliste befindet sich im Anhang \ref{app:stückliste}. Bei allen Bauteilen wurde darauf geachtet, dass diese sich leicht mit der Hand löten lassen. BGA-Pads wurden, wann immer möglich, vermieden.
 
 
-\section{Power Management}
+\section{Lastmanagement}
     Die Eingangsspannung wird über ein 5V Barrel Jack Male Pin mit den Durchmessern am Innenkontakt 2 mm und am Außenkontakt 6.5 mm bereitgestellt. Bis zu \qty{8}{\ampere} sind über diese Verbindung möglich. Für die \qty{3.3}{\volt} Versorgungsspannung wird ein Linearregler LT3042 \cite{LT3042} verwendet mit einem zulässigen Maximalstrom von \qty{200}{\milli\ampere}. Der Spannungsteile zum Einstellen der Ausgangsspannung wird aus dem Datenblatt übernommen. Zusätzlich kann der Maxmimalstrom durch einen externen Widerstand eingestellt werden. Der Wert wird mit folgender Formel berechnet:
     \begin{align}
         R_{\text{ILIM}} = \frac{125}{I_{\text{max}}} = \frac{125}{\qty{200}{\milli\ampere}} = \qty{625}{\ohm}
@@ -19,27 +19,25 @@ Der vollständige Schaltplan findet sich im Anhang \ref{app:schematic} und das L
     
     Testpunkte auf der Platine ermöglichen es, die DC-Spannungen an verschiedenen Stellen auf der Platine zu vermessen.
 
-    \section{Status-LEDs}
-
-    Zur Statusüberwachung und zum schnelleren debuggen wurden Leuchtdioden eingesetzt:
-
-    \begin{description}
-        \item[Versorgungsschienen:] Power-Good-LED für Versorgungsspannungen \qty{5}{\volt}, \qty{3.3}{\volt} und  Eingangsspannung.
-        \item[Digitale Eingänge:] Status-LEDs für \textit{Load Management Enable}, \textit{Amplifier Enable}.
-        \item[Digitale Ausgänge:] Status-LEDS für \textit{Load Management Faulty}, \textit{LDO Faulty}, \textit{PLL Lock Detected}.
-    \end{description}
-
 \section{Ein- und Ausgänge}
 
-    Die Ein- und Ausgänge der Platine werden mit \qty{2.54}{\milli\meter} 3-Pin Pinheadern realisiert. Mittels Jumpern kann ein Pin wahlweise fest auf Masse oder \qty{3.3}{\volt} gelegt werden. Alternativ kann der Pin direkt mit einem GPIO-Pin des RFSoC verbunden werden.
+    Die Ein- und Ausgänge der Platine werden mit \qty{2.54}{\milli\meter} Pinheadern realisiert. Mittels Jumpern kann ein Pin wahlweise fest auf Masse oder \qty{3.3}{\volt} gelegt werden. Alternativ kann der Pin direkt mit einem GPIO-Pin des RFSoC verbunden werden. Es werden folgende Ein- und Ausgänge bereitgestellt:
+    \begin{description}
+        \item[Eingänge:] \textit{Power Enable}, \textit{Amplifier Enable}, \textit{PLL Down}, \textit{PLL Enable}.
+        \item[Ausgänge:] \textit{Load Management Faulty}, \textit{PA Power Detection}, \textit{PLL Lock Detected}.
+    \end{description}
 
     Serielle Vorwiderstände mit einem Wert von \qty{100}{\ohm} dienen als grober Schutz vor transienten Überspannungen. Zudem sind alle SPI-Eingangspins mit Pull-Down-Widerständen versehen, um ein definiertes Signalverhalten während des Startvorgangs zu gewährleisten.
 
     Um unterschiedliche Logikpegeln zwischen verschiedenen Boards zu kompensieren, werden Pegelwandler mit mit \qty{3.3}{\volt} auf der Platine an den GPIO- sowie SPI-Schnittstellen eingesetzt. Über einen NMOS-Transistor wird der Pegelwandler automatisch deaktiviert, sofern keine Versorgungsspannung vom SPI-Master anliegt
 
-    Der Leistungsverstärker des Sendepfades bietet einen analogen (\textit{Power Detection}) Ausgang. Mithilfe eines PWM-Generators wird das Signal für die Weiterverarbeitung mit digitalen Geräten aufbereitet.
+    Der Leistungsverstärker des Sendepfades bietet einen analogen Ausgang (\textit{PA Power Detection}). Mithilfe eines PWM-Generators wird das Signal für die Weiterverarbeitung mit digitalen Geräten aufbereitet.
 
     Für die Hochfrequenzsignale (RF) kommen standardmäßige 50-$\Omega$-SMA-Buchsen zum Einsatz. Zusätzlich werden zum debuggen kleinere SMT-Buchsen an sinvollen Stellen auf der Platine platziert.
+
+\section{Status-LEDs}
+
+    Zur Statusüberwachung und zum schnelleren debuggen wurden Leuchtdioden eingesetzt. Jede Versorgungsspannung hat eine \textit{Power-Good} Anzeige. Die digitalen Eingänge und Ausgänge sind ebenfalls mit Status-LEDs versehen. 
 
 \section{Leiterplattenwahl}
 
@@ -54,7 +52,7 @@ Der vollständige Schaltplan findet sich im Anhang \ref{app:schematic} und das L
 
     Der Hersteller gibt für den Lagenaufbau eine Gesamtdicke von \qty{1.6}{\milli\meter}, eine Oberflächenbeschichtung \qty{35}{\micro\meter} Kupfer, chemisch Gold (\textit{ENIG}) und ein Basismaterial von FR4 ($T_g \ge \qty{150}{\degreeCelsius}$) an.
 
-    \section{Dimensionierung der PCB}
+    \section{Dimensionierung}
 
     Bevor das eigentliche Routing begann, wurden die Komponenten nach Funktionsgruppen sortiert und die benötige Boardgröße wurde abgeschätzt. Denn die Damplötmaschine kann maximal  \qty{250}{\milli\meter} $\times$ \qty{250}{\milli\meter} verarbeiten.
 
@@ -71,7 +69,7 @@ Der vollständige Schaltplan findet sich im Anhang \ref{app:schematic} und das L
 
     Das 3D-Render der finalen Leiterplatte ist in Abbildung~\ref{fig:3d_render} dargestellt. Die endgültigen Abmessungen der Platine betragen \qty{204.7}{\milli\meter} $\times$ \qty{68.5}{\milli\meter}.
 
-\section{Leiterbahnen}
+\section{Leitungen im Layout}
 
     Die Leiterbahnen und Vias wurden gemäß den erwartenden Frequenzen und Strömen dimensioniert. Dabei wurde darauf geachtet, dass die Fertigungsmaße des Herstellers eingehalten werden.
     
@@ -94,7 +92,7 @@ Der vollständige Schaltplan findet sich im Anhang \ref{app:schematic} und das L
         \end{align}
         haben.
 
-    \subsection{Leiterbahnbreite}
+    \subsection{Leiterbahnen}
 
         Aufgrund der zu erwartenden Ströme von \(I = \qty{1}{\ampere}\) wird die erforderliche Leiterbahnbreite nach dem Standard IPC-2221 berechnet. Bei einer maximal zulässigen Temperaturerhöhung von \(\Delta T = \qty{10}{\kelvin}\) ergibt sich die benötigte Querschnittsfläche \(A\) zu:
         \begin{align}
@@ -103,9 +101,9 @@ Der vollständige Schaltplan findet sich im Anhang \ref{app:schematic} und das L
         \end{align}
         wobei für Außenlagen der Faktor \(k = 0.048\) gilt. Daraus resultiert eine minimale Leiterbahnbreite \(w\) von:
         \begin{align}
-            w = \frac{A}{t} = \frac{\qty{0.0107}{\square\milli\meter}}{\qty{0.035}{\milli\meter}} \approx \qty{0.306}{\milli\meter}
+            w = \frac{A}{t} = \frac{\qty{0.0107}{\square\milli\meter}}{\qty{35}{\micro\meter}} \approx \qty{0.306}{\milli\meter}
         \end{align}
-        Um eine ausreichende Sicherheitsmarge zu gewährleisten und den Spannungsabfall gering zu halten, wurde für die Versorgungsleitungen eine Leiterbahnbreite von \qty{0.381}{\milli\meter} und ein Mindestabstand von \qty{0.2032}{\milli\meter} gewählt.
+        Für einen ausreichenden Sicherheitsabstand wurde für die Versorgungsleitungen eine Leiterbahnbreite von \qty{0.381}{\milli\meter} und ein Mindestabstand von \qty{0.2032}{\milli\meter} gewählt.
 
         Für Standardleitungen ohne besondere Anforderungen an Impedanz oder Strombelastung wurde eine Leiterbahnbreite von \qty{0.254}{\milli\meter} und ein Mindestabstand von \qty{0.1524}{\milli\meter} gewählt.
 
@@ -127,6 +125,6 @@ Der vollständige Schaltplan findet sich im Anhang \ref{app:schematic} und das L
 
         Die Massenfläche auf der obersten Lage wurde mithilfe von via stitching auf das Massenpotential gezogen. Damit werden Potentialunterschiede vermieden. Nach der Grundregel sollte der Abstand der Vias mit Signalfrequenzen von \(f = \qty{2.5}{\giga\hertz} \) maximal
         \begin{align}
-            d = \frac{\lambda}{20} = \frac{c}{20 f} = \qty{5.99}{mm}
+            d = \frac{\lambda}{20 f} = \frac{c}{20 f} = \qty{5.99}{mm}
         \end{align}
         betragen. Damit werden unerwünschte Antenneneffekte  vermieden.
