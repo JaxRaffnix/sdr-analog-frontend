@@ -112,38 +112,34 @@ Im Folgenden wird das Grundkonzept des analogen Frontends beschrieben. Dabei wir
 
         Einen präzisen und stabilen Oszillator mit \qty{1.6}{\giga\hertz} zu realisieren, ist mit erheblichem Aufwand verbunden. Daher wurden verschiedene Methoden untersucht, wie Tabelle \ref{tab:oszillator_optionen} zeigt. 
 
-        \begin{table}[htbp]
-            \centering
-            \caption{Übersicht und Bewertung der untersuchten Oszillator-Optionen.}
+        \begin{table}[p]
+        \centering
+        \begingroup
+            \renewcommand{\arraystretch}{2} % Erhöht den Zeilenabstand
+            \caption{Übersicht und Bewertung der untersuchten Optionen.}
+            % \vspace{1em}
+            \imagelegend{DRO: Digital Resonator Oscillator, DDS: Direct Digital Synthesis, PLL: Phasenregelschleife, TC: temperaturkompensiert, VC: spannungsgesteuert, SAW: Surface Acoustic Wave}
+            \vspace{1em}
             \label{tab:oszillator_optionen}
-            \begin{tabularx}{\textwidth}{p{3.2cm} X X p{2.8cm}}
+            \begin{tabularx}{\textwidth}{L L L L}
                 \toprule
-                \textbf{Option} & \textbf{Vorteil} & \textbf{Nachteil / Risiko} & \textbf{Einschätzung} \\
+                \textbf{Option} & \textbf{Vorteil} & \textbf{Nachteil} & \textbf{Einschätzung} \\
                 \midrule
-                \textbf{Custom Crystal Oscillator} & Sehr gute Frequenzstabilität und einfacher Aufbau. & Liefert meist nur digitale Signale; Zusatzschaltung (Balun, Filter) nötig. & Nur mit RF-Balun und Bandpassfilter sinnvoll. \\
-                \hline
-                \textbf{VCO} & Direkte Erzeugung im GHz-Bereich, analog regelbar. & Empfindlich gegenüber Temperatur und Versorgungsspannung; TX/RX können auseinanderlaufen. & Bedingt geeignet, hoher Aufwand zur Stabilisierung. \\
-                \hline
+                \textbf{Custom Crystal Oscillator} & Sehr gute Frequenzstabilität, einfacher Aufbau. & Nur digitale Signale. Zusatzschaltung (Balun, Filter) nötig. & Nur mit RF-Balun und Bandpassfilter sinnvoll. \\
+                \textbf{VCO} & Direkte Erzeugung im GHz-Bereich, analog regelbar. & Empfindlich gegenüber Temperatur und Versorgungsspannung. & Hoher Aufwand zur Stabilisierung. \\
                 \textbf{TCXO} & Bessere Stabilität als ein einfacher XO. & In diesem Frequenzbereich meist nicht direkt verfügbar. & Eher als Referenzquelle geeignet. \\
-                \hline
-                \textbf{PLL mit externer SPI-Steuerung} & Frei einstellbar und präzise. & Externe Konfiguration über das SDR ist unerwünscht. & Technisch stark, aber für das Konzept zu aufwendig. \\
-                \hline
+                \textbf{PLL mit externer SPI-Steuerung} & Frei einstellbar und präzise. & Externe Konfiguration über das SDR ist unerwünscht. & Inbetriebnahme ehr aufwendig. \\
                 \textbf{PLL mit fester Frequenz} & Kein laufender Steueraufwand. & Kein passendes Bauteil bei \qty{1.6}{\giga\hertz} auffindbar. & Ideale Lösung bei Verfügbarkeit. \\
-                \hline
                 \textbf{PLL mit einmaligem Setup} & Nach der Initialisierung autonom. & Zusätzlicher Mikrocontroller oder EEPROM erforderlich. & Guter Kompromiss zwischen Aufwand und Autarkie. \\
-                \hline
-                \textbf{PLL mit Pin-Strapping} & Keine serielle Konfiguration nötig. & Keine passenden Bausteine mit ausreichendem Frequenzbereich verfügbar. & Nur bei passendem Typ interessant. \\
-                \hline
-                \textbf{DRO} & Gute HF-Eigenschaften, niedriges Phasenrauschen. & Beschaffung und Abstimmung sind sehr aufwendig. & Nur bei passendem Modul eine Alternative. \\
-                \hline
+                \textbf{PLL mit Pin-Strapping} & Keine serielle Konfiguration nötig. & Nicht im Frequenzbereich verfügbar. & Nur bei passendem Typ interessant. \\
+                \textbf{DRO} & Niedriges Phasenrauschen. & Beschaffung und Abstimmung sind sehr aufwendig. & Nur bei passendem Modul eine Alternative. \\
                 \textbf{DDS} & Hohe Flexibilität und präzise Phasensteuerung. & Für \qty{1.6}{\giga\hertz} nur indirekt nutzbar und sehr komplex. & Für dieses Projekt nicht sinnvoll. \\
-                \hline
                 \textbf{SAW-Oszillator} & Kompakt und stabil. & Meist nur bis ca. \qty{1}{\giga\hertz} verfügbar. & Nur mit Frequenzumsetzung nutzbar. \\
-                \hline
-                \textbf{Diskreter eigener PLL} & Vollständig anpassbar. & Extrem hohe Komplexität, hoher Abgleichaufwand und Stabilitätsrisiken. & Zu aufwendig für dieses Projekt. \\
+                \textbf{eigene diskrete PLL} & Vollständig anpassbar. & Extrem hohe Komplexität. & Zu aufwendig für dieses Projekt. \\
                 \bottomrule
             \end{tabularx}
-        \end{table}
+        \endgroup
+    \end{table}
 
     \subsection{Schlussfolgerung}
 
@@ -161,13 +157,13 @@ Im Folgenden wird das Grundkonzept des analogen Frontends beschrieben. Dabei wir
 
     Für die Programmierung und Ansteuerung der PLL ist eine SPI-Schnittstelle erforderlich. Da Master und Slave möglicherweise mit unterschiedlichen Logikpegeln arbeiten, wird ein Pegelwandler verwendet.
 
-    Darüber hinaus wird ein Treiberbaustein für digitale Steuerleitungen andere Bauteile verwendet. Über Pinheader und Steckbrücken lässt sich die Konfiguration auch ohne externe Geräte einstellen.
+    Darüber hinaus wird ein Treiberbaustein für digitale Steuerleitungen andere Bauteile verwendet, um die Stromfähigkeit zu erhöhen. Über Pinheader und Steckbrücken lässt sich die Konfiguration auch ohne externe Geräte einstellen. Jede Steuerleitung erhält einen passenden Pullup- oder Pulldown-Widerstand, um den Zustand bei nicht angeschlossenen Leitungen zu definieren.
 
     Somit ergibt sich das vollständige Blockschaltbild \ref{fig:blockschaltbild} mit Oszillatoreinheit, Sender und Empfänger.
 
     \begin{figure}[hbp]
         \centering
-        \includegraphics[width=\imagewidthfactor\columnwidth]{media/blockschaltbild}
+        \includegraphics[width=0.8\columnwidth]{media/blockschaltbild}
         \caption{Blockschaltbild des SDR Frontends.}
         \label{fig:blockschaltbild}
     \end{figure}

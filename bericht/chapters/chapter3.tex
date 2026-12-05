@@ -6,16 +6,16 @@ Dabei ist anzumerken, dass Simulation und Komponentenauswahl fließend ineinande
 
 Zu Beginn wurden verschiedene Komponenten bezüglich relevanter Parameter, Preis und Verfügbarkeit miteinander verglichen. Die gegenseitigen Abhängigkeiten haben dann die Auswahl eingeschränkt und eine finale Entscheidung in Bezug auf Performance und Kosten ermöglicht. Dabei zeigte sich beispielsweise die Notwendigkeit eines Verstärkers nach dem Signalteiler der PLL auf.
 
-Der vollständige Schaltplan findet sich im Anhang \ref{app:schematic} und das Layout im Anhang \ref{app:layout}. Wann immer möglich wurde auf die Referenzdesigns oder Evaluierungsboards zurückgegriffen, um passende Komponenten auszuwählen. Kondensatoren und Widerstände wurden nach Herstellerinformationen und common practice dimensioniert. Eine vollständige Stückliste befindet sich im Anhang \ref{app:stückliste}. Bei allen Bauteilen wurde darauf geachtet, dass diese sich leicht mit der Hand löten lassen. BGA-Pads wurden, wann immer möglich, vermieden.
+Der vollständige Schaltplan findet sich im Anhang \ref{app:schematic} und das Layout im Anhang \ref{app:layout}. Wann immer möglich wurde auf die Referenzdesigns oder Evaluierungsboards zurückgegriffen, um passende Komponenten auszuwählen. Kondensatoren und Widerstände wurden nach Herstellerinformationen und common practice dimensioniert. Eine vollständige Stückliste befindet sich im Anhang \ref{app:stückliste}, insgesamt wurden 197 verschiedene Bauteile verwendet. Bei allen Bauteilen wurde darauf geachtet, dass diese sich leicht mit der Hand löten lassen. BGA-Pads wurden, wann immer möglich, vermieden.
 
 
 \section{Lastmanagement}
-    Die Eingangsspannung wird über ein 5V Barrel Jack Male Pin mit den Durchmessern am Innenkontakt 2 mm und am Außenkontakt 6.5 mm bereitgestellt. Bis zu \qty{8}{\ampere} sind über diese Verbindung möglich. Für die \qty{3.3}{\volt} Versorgungsspannung wird ein Linearregler LT3042 \cite{LT3042} verwendet mit einem zulässigen Maximalstrom von \qty{200}{\milli\ampere}. Der Spannungsteile zum Einstellen der Ausgangsspannung wird aus dem Datenblatt übernommen. Zusätzlich kann der Maxmimalstrom durch einen externen Widerstand eingestellt werden. Der Wert wird mit folgender Formel berechnet:
+    Die Eingangsspannung wird über ein 5V Barrel Jack Male Pin mit den Durchmessern am Innenkontakt 2 mm und am Außenkontakt 6.5 mm bereitgestellt \cite{dc-jack}. Bis zu \qty{8}{\ampere} sind über diese Verbindung möglich. Für die \qty{3.3}{\volt} Versorgungsspannung wird ein Linearregler LT3042 \cite{LT3042} verwendet mit einem zulässigen Maximalstrom von \qty{200}{\milli\ampere}. Der Spannungsteile zum Einstellen der Ausgangsspannung wird aus dem Datenblatt übernommen. Zusätzlich kann der Maxmimalstrom durch einen externen Widerstand eingestellt werden. Der Wert wird mit folgendem Faktor berechnet:
     \begin{align}
-        R_{\text{ILIM}} = \frac{125}{I_{\text{max}}} = \frac{125}{\qty{200}{\milli\ampere}} = \qty{625}{\ohm}
+        R_{\text{ILIM}} = \frac{\qty{125}{\ohm\ampere}}{I_{\text{max}}} = \frac{\qty{125}{\ohm\ampere}}{\qty{200}{\milli\ampere}} = \qty{625}{\ohm}
     \end{align}
 
-    Ferritperlen, ES-Schutz, Kondensatoren, Verpolungsschutz wurden aus dem Konzept umgesetzt. Um das Load Management zu aktivieren, muss sowhl der manuelle Schalter als auch der GPIO Pin (über z.b. Steckbrücken) aktiv sein.
+    Ferritperlen, ES-Schutz, Kondensatoren, Verpolungsschutz wurden aus dem Konzept umgesetzt. Um das Load Management zu aktivieren, muss sowohl der manuelle Schalter als auch der GPIO Pin (über z.b. Steckbrücken) aktiv sein.
     
     Testpunkte auf der Platine ermöglichen es, die DC-Spannungen an verschiedenen Stellen auf der Platine zu vermessen.
 
@@ -29,7 +29,7 @@ Der vollständige Schaltplan findet sich im Anhang \ref{app:schematic} und das L
 
     Serielle Vorwiderstände mit einem Wert von \qty{100}{\ohm} dienen als grober Schutz vor transienten Überspannungen. Zudem sind alle SPI-Eingangspins mit Pull-Down-Widerständen versehen, um ein definiertes Signalverhalten während des Startvorgangs zu gewährleisten.
 
-    Um unterschiedliche Logikpegeln zwischen verschiedenen Boards zu kompensieren, werden Pegelwandler mit mit \qty{3.3}{\volt} auf der Platine an den GPIO- sowie SPI-Schnittstellen eingesetzt. Über einen NMOS-Transistor wird der Pegelwandler automatisch deaktiviert, sofern keine Versorgungsspannung vom SPI-Master anliegt
+    Pegelwandler und Treiberbausteine werden aus dem Konzept übernommen. Über einen NMOS-Transistor wird der Pegelwandler automatisch deaktiviert, sofern keine Versorgungsspannung vom SPI-Master anliegt.
 
     Der Leistungsverstärker des Sendepfades bietet einen analogen Ausgang (\textit{PA Power Detection}). Mithilfe eines PWM-Generators wird das Signal für die Weiterverarbeitung mit digitalen Geräten aufbereitet.
 
@@ -50,11 +50,11 @@ Der vollständige Schaltplan findet sich im Anhang \ref{app:schematic} und das L
         \item niederfrequente Signale
     \end{enumerate}
 
-    Der Hersteller gibt für den Lagenaufbau eine Gesamtdicke von \qty{1.6}{\milli\meter}, eine Oberflächenbeschichtung \qty{35}{\micro\meter} Kupfer, chemisch Gold (\textit{ENIG}) und ein Basismaterial von FR4 ($T_g \ge \qty{150}{\degreeCelsius}$) an.
+    Der Hersteller gibt für den Lagenaufbau eine Gesamtdicke von \qty{1.6}{\milli\meter}, eine Oberflächenbeschichtung \qty{35}{\micro\meter} Kupfer, chemisch Gold (\textit{ENIG}) und ein Basismaterial von FR4 mit $T_g \ge \qty{150}{\degreeCelsius}$ an.
 
     \section{Dimensionierung}
 
-    Bevor das eigentliche Routing begann, wurden die Komponenten nach Funktionsgruppen sortiert und die benötige Boardgröße wurde abgeschätzt. Denn die Damplötmaschine kann maximal  \qty{250}{\milli\meter} $\times$ \qty{250}{\milli\meter} verarbeiten.
+    Bevor das eigentliche Routing begann, wurden die Komponenten nach Funktionsgruppen sortiert und die benötige Boardgröße wurde abgeschätzt. Denn die Dampflötanlage kann maximal \qty{250}{\milli\meter} $\times$ \qty{250}{\milli\meter} verarbeiten.
 
     Hochfrequenzsignale erfordern eine möglichst kurze Leiterbahn, um Verluste und Fehlanpassungen zu vermeiden. Aus diesem Grund wird die Strecke vom Eingang bis zum Ausgang eines Pfades möglichst kurz und geradlinig gehalten. Andere Gruppen, wie Stromversorgung, Steuerlogik und Oszillator wurden links und rechts der Pfade angeordnet. Die PLL wird an beiden Pfaden benötigt; zweckmäßig wird sie zwischen Transmitter und Receiver gelegt. Die digitalen I/O-Anschlüsse sowie die Versorgungsanschlüsse wurden an den Rand der Platine gelegt.
 
@@ -63,7 +63,7 @@ Der vollständige Schaltplan findet sich im Anhang \ref{app:schematic} und das L
     \begin{figure}
         \centering
         \includegraphics[width=\imagewidthfactor\columnwidth]{media/3d render}
-        \caption{3d Render des Boards. Die SDR-Anschlüssen liegen oben, die Antenntenanschlüsse unten. Rechts sind die IO-Pins zu erkennen.}
+        \caption{3d Render des Boards. Die SDR-Anschlüssen liegen oben, die Antennenanschlüsse unten. Rechts sind die IO-Pins zu erkennen.}
         \label{fig:3d_render}
     \end{figure}
 
@@ -71,10 +71,12 @@ Der vollständige Schaltplan findet sich im Anhang \ref{app:schematic} und das L
 
 \section{Leitungen im Layout}
 
+    \enlargethispage{1\baselineskip}
+
     Die Leiterbahnen und Vias wurden gemäß den erwartenden Frequenzen und Strömen dimensioniert. Dabei wurde darauf geachtet, dass die Fertigungsmaße des Herstellers eingehalten werden.
     
     \subsection{Transmission Lines}
-        Für die RF-Pfade werden single-ended Microstrips auf Layer 1 mit einer Zielimpedanz von \qty{50}{\ohm} verwendet. Abbildung \ref{fig:microstrip} zeigt eine Skizze eines Microstrips.
+        Für die RF-Pfade werden single-ended Microstrips auf Layer 1 mit einer Zielimpedanz von \qty{50}{\ohm} verwendet. Abbildung \ref{fig:microstrip} zeigt die Skizze eines Microstrips.
 
         \begin{figure}
             \centering
@@ -94,7 +96,7 @@ Der vollständige Schaltplan findet sich im Anhang \ref{app:schematic} und das L
 
     \subsection{Leiterbahnen}
 
-        Aufgrund der zu erwartenden Ströme von \(I = \qty{1}{\ampere}\) wird die erforderliche Leiterbahnbreite nach dem Standard IPC-2221 berechnet. Bei einer maximal zulässigen Temperaturerhöhung von \(\Delta T = \qty{10}{\kelvin}\) ergibt sich die benötigte Querschnittsfläche \(A\) zu:
+        Aufgrund der zu erwartenden Ströme von \(I = \qty{1}{\ampere}\) (Abschnitt \ref{sec:power_estimate}) wird die erforderliche Leiterbahnbreite nach dem Standard IPC-2221 berechnet. Bei einer maximal zulässigen Temperaturerhöhung von \(\Delta T = \qty{10}{\kelvin}\) ergibt sich die benötigte Querschnittsfläche \(A\) zu:
         \begin{align}
             \label{eq:area_temp}
             A = \left( \frac{I}{k \cdot \Delta T^{0.44}} \right)^{\frac{1}{0.725}} = \qty{0.0107}{\square\milli\meter}
@@ -109,22 +111,19 @@ Der vollständige Schaltplan findet sich im Anhang \ref{app:schematic} und das L
 
     \subsection{Vias}
 
-        Um die Vias zu dimensionieren, wurde die Strombelastbarkeit mit \qty{1.9}{\ampere} angenommen. Nach Gleichung \ref{eq:area_temp} ergibt sich eine Querschnittsfläche von:
-        \improve
+        Um den Querschnitt der Vias zu berechnen, wird ein zylindrischer Kupferquerschnitt mit Höhe \(d\) angenommen:
         \begin{align}
-            A = \missing
+            A = \pi \cdot (d + t) \cdot t
         \end{align}
-        Für einen zylindrischen Kupferquerschnitt wird die Fläche nach dem benötigtem Bohrlochdurchmesser \(d\) umgestellt. Dabei ist die Kupferdicke \(t\) identisch zum oberen Abschnitt.
+        Umgestellt nach dem Durchmesser \(d\) ergibt sich:
         \begin{align}
-            A = \pi \cdot (d + t) \cdot t \rightarrow d = \frac{A}{\pi \cdot t} - t = \frac{\qty{0.0107}{\square\milli\meter}}{\pi \cdot \qty{0.035}{\milli\meter}} - \qty{0.035}{\milli\meter} \approx \qty{0.264}{\milli\meter}
+            d = \frac{A}{\pi \cdot t} - t = \frac{\qty{0.0107}{\square\milli\meter}}{\pi \cdot \qty{0.035}{\milli\meter}} - \qty{0.035}{\milli\meter} \approx \qty{0.062}{\milli\meter}
         \end{align}
 
-
-        Vias wurden mit einem äußeren Durchmesser von \qty{0.6096}{\milli\meter} und einem Bohrlochdurchmesser von \(d = \qty{0.3048}{\milli\meter}\) gewählt. Um Störungen und den elektrischen Widerstand zu reduzieren, werden mehrere Vias parallel geschaltet.
-
+        Ausgewählt wurde ein äußerer Durchmesser von \qty{0.6096}{\milli\meter} und ein Bohrlochdurchmesser von \(d = \qty{0.3048}{\milli\meter}\). Damit kann ein Via etwa \qty{1.9}{\ampere} durchhalten. Um Störungen und den elektrischen Widerstand zu reduzieren, werden mehrere Vias parallel geschaltet.
 
         Die Massenfläche auf der obersten Lage wurde mithilfe von via stitching auf das Massenpotential gezogen. Damit werden Potentialunterschiede vermieden. Nach der Grundregel sollte der Abstand der Vias mit Signalfrequenzen von \(f = \qty{2.5}{\giga\hertz} \) maximal
         \begin{align}
-            d = \frac{\lambda}{20 f} = \frac{c}{20 f} = \qty{5.99}{mm}
+            d = \frac{\lambda}{20} = \frac{c}{20 f} = \qty{5.99}{mm}
         \end{align}
         betragen. Damit werden unerwünschte Antenneneffekte  vermieden.
