@@ -426,7 +426,7 @@ def _(md, mo, noise_powers_rx, rx_f1_hz):
 
     df_raw = noise_budget_rx.data
 
-    # df_raw.to_csv("noise_budget_raw.csv")
+    df_raw.to_csv("results/snr.csv")
 
     mo.vstack([
         noise_budget_rx,

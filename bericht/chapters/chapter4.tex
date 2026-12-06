@@ -81,7 +81,7 @@ Da für die meisten verwendeten Bauteile keine frei verfügbaren SPICE-Modelle v
     
     \begin{figure}[htbp]
         \centering
-        \includegraphics[width=1\columnwidth]{media/oszillator simulation}
+        \includegraphics[width=1\columnwidth]{../simulation/results/oszillator overview}
         \caption{Modelliertes Spektrum der Oszillatorstufe von links nach rechts durch die Signalkette.}
         \label{fig:sim_oscillator}
     \end{figure}
@@ -93,7 +93,7 @@ Da für die meisten verwendeten Bauteile keine frei verfügbaren SPICE-Modelle v
     Der DAC wird auf \qty{850}{\mega\hertz} mit einer Abtastfrequenz von \qty{6}{\giga\hertz} eingestellt. Bei seiner maximalen Ausgangsfrequenz von \qty{6.6}{\dBm} liegt die Sendeleistung bei \qty{25.51}{\dBm} (Abbildung~\ref{fig:sim_transmitter}). Damit bleibt der Verstärker unterhalb der \(P_{1\mathrm{dB}}\)-Grenze von \qty{32}{\dBm}. Bei minimaler DAC-Leistung von \qty{-18.5}{\dBm} beträgt die simulierte Ausgangsleistung \qty{0.51}{\dBm}. Unerwünschte Frequenzanteile werden durch den Bandpass unterdrückt.
     \begin{figure}[h]
         \centering
-        \includegraphics[width=1\columnwidth]{media/transmitter simulation}
+        \includegraphics[width=1\columnwidth]{../simulation/results/transmitter overview}
         \caption{Frequenzsimulation des Transmitters.}
         \label{fig:sim_transmitter}
     \end{figure}
@@ -117,7 +117,7 @@ Da für die meisten verwendeten Bauteile keine frei verfügbaren SPICE-Modelle v
 
         \begin{figure}[hptb]
             \centering
-            \includegraphics[width=\textwidth]{media/receiver simulation}
+            \includegraphics[width=\textwidth]{../simulation/results/receiver overview}
             \caption{Frequenzsimulation des Receivers.}
             \label{fig:sim_receiver}
         \end{figure}
@@ -158,6 +158,11 @@ Da für die meisten verwendeten Bauteile keine frei verfügbaren SPICE-Modelle v
                 Limiter      & 0.85 &  -3.11 & -71.77 & 68.65 & 0.00 & 5.35 \\
                 ADC          & 0.85 &  -3.11 & -71.57 & 68.45 & 0.20 & 5.55 \\
                 \bottomrule
+                % \csvreader[ 
+                %     %     respect all,
+                %     %     late after line=\\\midrule
+                %     ]{../simulation/results/snr.csv}{}% 
+                %     {\csvcoli & \csvcolii & \csvcoliii & \csvcoliv & \csvcolv & \csvcolvi & \csvcolvii}
             \end{tabular}
         \end{table}
 
