@@ -71,7 +71,7 @@ am rx out ist mit messmethode 1 kein relevantes signal bei 850 mhz zu erkennen. 
 ## todo:
 
 - kabel und spectrum analyzer kalibrieren mit signalgenerator und bekannter frequenz
-- messmethode 3 umgestalten mit z.b. aktiven tastkopf. 
+- messmethode 3 umgestalten mit z.\,B. aktiven tastkopf. 
 - load management IC fixen
 - receiver pfad fixen
 - pa ringing validiern

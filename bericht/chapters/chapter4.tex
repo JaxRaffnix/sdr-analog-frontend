@@ -65,7 +65,8 @@ Da für die meisten verwendeten Bauteile keine frei verfügbaren SPICE-Modelle v
     Mischer erzeugen die Summen- und Differenzfrequenz nach \eqref{eq:mix_up} und \eqref{eq:mix_down}. Durchschläge der Eingangssignale werden anhand der Isolationswerte berücksichtigt. Die Intermodulation nach Gleichung~\eqref{eq:im3} wurde ebenfalls berücksichtigt. 
     Mögliches Aliasing am DAC wurde berücksichtigt, Frequenzen oberhalb der Nyquist-Frequenz nach \eqref{eq:nyquist} werden auf niedrigere Frequenzen zurückgefaltet.
 
-    Phasenlage, Zeitverhalten, Rückwärtspfade und Anpassungen zwischen den Stufen wurden nicht simuliert. \(P_{1\mathrm{dB}}\) und OIP3 werden als Grenzwerte überprüft, aber nicht mathematisch modelliert. Daher können die Resultate nicht zur exakten Vorhersage des Platinenverhaltens genutzt werden, sondern dienen lediglich als Richtwert.
+    Phasenlage, Zeitverhalten, Rückwärtspfade und Anpassungen zwischen den Stufen wurden nicht simuliert. \(P_{1\mathrm{dB}}\) und OIP3 werden als Grenzwerte überprüft, aber nicht mathematisch modelliert. Das Rauschen wird nicht kontinuierlich simuliert.
+    Daher können die Resultate nicht zur exakten Vorhersage des Platinenverhaltens genutzt werden, sondern dienen lediglich als Richtwert.
 
 \section{Oszillator}
 
@@ -76,7 +77,7 @@ Da für die meisten verwendeten Bauteile keine frei verfügbaren SPICE-Modelle v
         \item Die LO-Leistung am Mischereingang muss zwischen \(P_{\min} = \qty{7}{\dBm}\) und \(P_{\max} = \qty{10}{\dBm}\) liegen.
     \end{enumerate} 
 
-    In der Grafik~\ref{fig:sim_oscillator} sind die Ergebnisse mit PL, Balun, Filter, Leistungsteiler und Verstärker zu sehen. Mit einer PLL-Leistung von \qty{2}{\dBm} entsteht eine Signalleistung von \qty{7.9}{\dBm} am Mischer. Oberhalb von \qty{4}{\dBm} wird die Eingangsleistung am LO-Pin des Mischers zu groß. Genauso führen PLL-Leistungen mit weniger als \qty{1}{\dBm} zu einer zu geringen LO-Leistung am Mischer. 
+    In der Grafik~\ref{fig:sim_oscillator} sind die Ergebnisse mit PL, Balun, Filter, Leistungsteiler und Verstärker zu sehen. Mit einer PLL-Leistung von \qty{2}{\dBm} entsteht eine Signalleistung von \qty{7.9}{\dBm} am Mischer. Oberhalb von \qty{4}{\dBm} wird die Eingangsleistung am LO-Pin des Mischers zu groß. Genauso führen PLL-Leistungen unter \qty{1}{\dBm} zu einer zu geringen LO-Leistung am Mischer. 
     
     \begin{figure}[htbp]
         \centering
@@ -124,22 +125,21 @@ Da für die meisten verwendeten Bauteile keine frei verfügbaren SPICE-Modelle v
 \pagebreak[4]
     \subsection{Rauschunterdrückung des Receivers}
 
-        Das simulierte Rauschverhalten des Empfängers ist in Tabelle \ref{tab:noise} dargestellt. Dabei wurde eine Bandbreite von \(B = \qty{100}{\mega\hertz}\) angenommen. Mit einem Referenzrauschen von \(P_{\text{ref}} = \qty{-174}{\dBm\per\hertz}\) ergibt sich eine Rauschleistung \(P_n\) von
+        Das simulierte Rauschverhalten des Empfängers ist in Tabelle \ref{tab:noise} dargestellt. Dabei wurde eine Bandbreite von \(B = \qty{100}{\mega\hertz}\) angenommen. Mit einem Referenzrauschen von \(P_{\text{ref}} = \qty{-174}{\dBm\per\hertz}\) bei Raumtemperatur ergibt sich eine Rauschleistung \(P_n\) von
         \begin{align}
             P_n = P_{\text{ref}} + 10 \cdot \log_{10}(B) = \qty{-174}{\dBm\per\hertz} + \qty{80}{\dB} = \qty{-94}{\dBm}
         \end{align}
         am Eingang des Receivers nach \autocite{snr}.
         Für das Nutzsignal mit der in Abschnitt~\ref{subsec:receiver_freq} verwendeten Eingangsleistung \(P_{\text{in}}\) von \qty{-20}{\dBm} ergibt sich ein initiales Rausch-Signal-Verhältnis von
         \begin{align}
-            \label{eq:snr}
             \text{SNR} = P_{\text{in}} - P_n = \qty{-20}{\dBm} - (\qty{-94}{\dBm}) = \qty{74}{\dB}.
         \end{align}
 
-        Die Eingangsleistung an jeder Stufe in der Signalkette wird durch den Gain \(G_{\text{dB}}\) der vorherigen Stufe beeinflusst. Die Rauschzahl NF einer Stufe ergibt sich aus ihrer SNR-Änderung, \(\text{NF} = \text{SNR}_{out} - \text{SNR}_{in}\). Auch die Rauschleistung \(P_n\) wird von jeder Stufe geändert gemäß der Formel 
+        Die Eingangsleistung an jeder Stufe in der Signalkette wird durch den Gain \(G_{\text{dB}}\) der vorherigen Stufe beeinflusst. Die Rauschzahl NF einer Stufe ergibt sich aus ihrer SNR-Änderung, \(\text{NF} = \text{SNR}_{in} - \text{SNR}_{out}\). Auch die Rauschleistung \(P_n\) wird von jeder Stufe geändert gemäß der Formel 
         \begin{align}
             P_{n, out} = G \cdot P_{n, in} + G(F-1) \cdot P_{ref}.
         \end{align}
-        Dabei sind \(F\) und \(G\) die linearen Größen der Rauschzahl und des Gains \autocite[][]{Pozar}.
+        Dabei sind \(F\) und \(G\) die linearen Größen der Rauschzahl und des Gains \autocite[][]{Pozar}. Für den ADC wurde ein SNR gemäß Gleichung \eqref{eq:snr} angenommen.
 
         \begin{table}[htbp]
             \centering

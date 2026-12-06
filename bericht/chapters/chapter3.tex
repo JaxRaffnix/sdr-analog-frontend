@@ -6,16 +6,16 @@ Dabei ist anzumerken, dass Simulation und Komponentenauswahl fließend ineinande
 
 Zu Beginn wurden verschiedene Komponenten bezüglich relevanter Parameter, Preis und Verfügbarkeit miteinander verglichen. Die gegenseitigen Abhängigkeiten haben dann die Auswahl eingeschränkt und eine finale Entscheidung in Bezug auf Performance und Kosten ermöglicht. Dabei zeigte sich beispielsweise die Notwendigkeit eines Verstärkers nach dem Signalteiler der PLL auf.
 
-Alle verwendeten Bauteile und Implementierungen der Signalstufen sind im Schaltplan (Anhang \ref{app:schematic}) dokumentiert. Auf eine Wiedergabe aller Bauteile an dieser Stelle wird verzichtet. Das Layout befindet sich im Anhang \ref{app:layout}. Wann immer möglich wurde auf die Referenzdesigns oder Evaluierungsboards zurückgegriffen, um passende Komponenten auszuwählen. Kondensatoren und Widerstände wurden nach Herstellerinformationen und common practice dimensioniert. Eine vollständige Stückliste befindet sich im Anhang \ref{app:stückliste}, insgesamt wurden 197 verschiedene Bauteile verwendet. Bei allen Bauteilen wurde darauf geachtet, dass diese sich leicht mit der Hand löten lassen. BGA-Pads wurden, wann immer möglich, vermieden.
+Alle verwendeten Bauteile und Implementierungen der Signalstufen sind im Schaltplan (Anhang \ref{app:schematic}) dokumentiert. Auf eine Wiedergabe aller Bauteile an dieser Stelle wird verzichtet. Das Layout befindet sich im Anhang \ref{app:layout}. Wann immer möglich wurde auf die Referenzdesigns oder Evaluierungsboards zurückgegriffen, um passende Komponenten auszuwählen. Kondensatoren und Widerstände wurden nach Herstellerinformationen und common practice dimensioniert. Eine vollständige Stückliste befindet sich im Anhang \ref{app:stückliste}, insgesamt wurden 197 Bauteile verwendet. Bei allen Bauteilen wurde darauf geachtet, dass diese sich leicht mit der Hand löten lassen. BGA-Pads wurden, wann immer möglich, vermieden.
 
 
 \section{Lastmanagement}
-    Die Eingangsspannung wird über ein 5V Barrel Jack Male Pin mit den Durchmessern am Innenkontakt 2 mm und am Außenkontakt 6.5 mm bereitgestellt \autocite{dc-jack}. Bis zu \qty{8}{\ampere} sind über diese Verbindung möglich. Für die \qty{3.3}{\volt} Versorgungsspannung wird der Linearregler LT3042 \autocite{LT3042} mit einem zulässigen Maximalstrom von \qty{200}{\milli\ampere} verwendet. Der Spannungsteiler zum Einstellen der Ausgangsspannung wird aus dem Datenblatt übernommen. Zusätzlich kann der Maxmimalstrom durch einen externen Widerstand eingestellt werden. Der Wert wird mit folgendem Faktor berechnet:
+    Die Eingangsspannung wird über eine 5-V-DC-Hohlbuchse mit den Durchmessern am Innenkontakt 2 mm und am Außenkontakt 6.5 mm bereitgestellt \autocite{dc-jack}. Bis zu \qty{8}{\ampere} sind über diese Verbindung möglich. Für die \qty{3.3}{\volt} Versorgungsspannung wird der Linearregler LT3042 \autocite{LT3042} mit einem zulässigen Maximalstrom von \qty{200}{\milli\ampere} verwendet. Der Spannungsteiler zum Einstellen der Ausgangsspannung wird aus dem Datenblatt übernommen. Zusätzlich kann der Maximalstrom durch einen externen Widerstand eingestellt werden. Der Wert wird mit folgendem Faktor berechnet:
     \begin{align}
         R_{\text{ILIM}} = \frac{\qty{125}{\ohm\ampere}}{I_{\text{max}}} = \frac{\qty{125}{\ohm\ampere}}{\qty{200}{\milli\ampere}} = \qty{625}{\ohm}
     \end{align}
 
-    Ferritperlen, ES-Schutz, Kondensatoren, Verpolungsschutz wurden aus dem Konzept umgesetzt. Um das Load Management zu aktivieren, muss sowohl ein manueller Schalter als auch der GPIO Pin (über z.b. Steckbrücken) aktiv sein.
+    Ferritperlen, ES-Schutz, Kondensatoren, Verpolungsschutz wurden aus dem Konzept umgesetzt. Um das Load Management zu aktivieren, muss sowohl ein manueller Schalter als auch der GPIO Pin (über z.\,B. Steckbrücken) aktiv sein.
     
     Testpunkte auf der Platine ermöglichen es, die DC-Spannungen an verschiedenen Stellen auf der Platine zu vermessen.
 
@@ -64,7 +64,7 @@ Alle verwendeten Bauteile und Implementierungen der Signalstufen sind im Schaltp
     \begin{figure}
         \centering
         \includegraphics[width=\imagewidthfactor\columnwidth]{media/3d render}
-        \caption{3d Render des Boards. Die SDR-Anschlüssen liegen oben, die Antennenanschlüsse unten. Rechts sind die IO-Pins zu erkennen.}
+        \caption{3d-Render des Boards. Die SDR-Anschlüsse liegen oben, die Antennenanschlüsse unten. Rechts sind die IO-Pins zu erkennen.}
         \label{fig:3d_render}
     \end{figure}
 
@@ -90,7 +90,7 @@ Alle verwendeten Bauteile und Implementierungen der Signalstufen sind im Schaltp
 
         Auf der darunter liegenden Lage 2 befindet sich eine durchgehende Massefläche. Der Platinenhersteller empfiehlt für diese Umstände eine Dicke von \(w = \qty{295}{\micro\meter}\) \autocite{stackup}. Das KiCad-Tool berechnet allerdings für die Parameter \(f = \qty{2.5}{\giga\hertz}\), \(H = \qty{140}{\micro\meter}\), Kupferdicke \(t = \qty{35}{\micro\meter}\) und \(\epsilon_r = 4.3\) eine Leiterbahnbreite von \(w = \qty{235.843}{\micro\meter}\). Es wurden die Herstellerangaben übernommen.
 
-        Um das Verhalten der Microstrips nicht zu beeinträchtigen, müssen andere Kupferfläche auf der obersten Lage einen Abstand von mindestens
+        Um das Verhalten der Microstrips nicht zu beeinträchtigen, müssen andere Kupferflächen auf der obersten Lage einen Abstand von mindestens
         \begin{align}
             d = 3 w = \qty{885}{\micro\meter}
         \end{align}

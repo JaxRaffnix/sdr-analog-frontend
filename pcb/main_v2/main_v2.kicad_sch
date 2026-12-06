@@ -406,16 +406,6 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "TODO: add final BOM, pricelist, order link\n\nmit der HKA ilias vorlage"
-		(exclude_from_sim no)
-		(at 91.44 98.044 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "2c0f2123-dcec-4921-b426-1eac731fcea4")
-	)
 	(text "TODO: add thermal vias\n"
 		(exclude_from_sim no)
 		(at 86.106 118.872 0)

@@ -8,7 +8,7 @@ In diesem Kapitel werden die Inbetriebnahme der Platine und die Ergebnisse der H
     Zusätzlich zur Platine wurde bei Aisler ein Stencil zum Auftragen der Lötpaste bestellt. 
     Die SMD-Bauteile wurden mithilfe einer Dampfphasenlötanlage bestückt, die THT-Bauteile konnten anschließend von Hand gelötet werden. Bei einem Bauteil war der Footprint im Layout fehlerhaft, mit Fädeldraht konnte jedoch eine Verbindung zu den Pads hergestellt werden.
 
-    Obwohl bei der Bauteilauswahl auf die Verfügbarkeit geachtet wurde, konnte der Distributor nicht alle Komponenten liefern. Fehlende Bauteile konnten teilweise durch Standardkomponenten aus dem Labor ersetzt werden. Andere mussten von alternativen Herstellen nachbestellt werden. Zusätzlich stellte sich heraus, dass ein paar Widerstände und Spulen fehlerhaft gekauft wurden, auch dies wurde korrigiert. Eine vollständige Kostenübersicht findet sich im Fazit \ref{sec:costs}.
+    Obwohl bei der Bauteilauswahl auf die Verfügbarkeit geachtet wurde, konnte der Distributor nicht alle Komponenten liefern. Fehlende Bauteile konnten teilweise durch Standardkomponenten aus dem Labor ersetzt werden. Andere mussten von alternativen Herstellern nachbestellt werden. Zusätzlich stellte sich heraus, dass ein paar Widerstände und Spulen fehlerhaft gekauft wurden, auch dies wurde korrigiert. Eine vollständige Kostenübersicht findet sich im Fazit \ref{sec:costs}.
 
     Der Bandpass SYBP-92+ (\textit{FL402}) war zum Zeitpunkt der Inbetriebnahme weiterhin im Lieferrückstand, er wurde mit einem Kabel überbrückt. Daher konnte der Empfangspfad nicht in der vorgesehenen Konfiguration betrieben werden. 
     
@@ -32,11 +32,12 @@ In diesem Kapitel werden die Inbetriebnahme der Platine und die Ergebnisse der H
     \subsection{SPI-Interface}
         Der ADF4351 erzeugt eine Ausgangsfrequenz \(f_{\text{out}}\) gemäß folgender Formel \autocite[][12]{ADF4351}:
         \begin{align}
-            f_{\text{out}} &= f_{\text{PFD}} \cdot \left(\text{INT} + \frac{\text{FRAC}}{\text{MOD}}\right), \\
+            f_{\text{out}} &= \frac{f_{\text{PFD}}}{B} \cdot \left(\text{INT} + \frac{\text{FRAC}}{\text{MOD}}\right), \\
             f_{\text{PFD}} &= f_{\text{ref}} \cdot \frac{1 + D}{R \cdot (1 + T)}.
         \end{align}
+        %  = \qty{26}{\mega}\hertz} \cdot \frac{2}{1 \cdot 2} = \qty{26}{\mega}\hertz}.
 
-        Dabei wurden die Parameter \(D = 1\) (Referenzverdoppler), \(R = 1\) (R-Zähler), \(T = 1\) (Referenzteiler durch 2), \(\text{INT} = 123\), \(\text{FRAC} = 1\), \(\text{MOD} = 13\) gewählt. Die Ausgangsleistung beträgt \qty{2}{\dBm}, die Polarität des Phasendetektors ist positiv und der Charge-Pump-Strom beträgt \qty{2.5}{\milli\ampere}.
+        Dabei wurden die Parameter \(B=2\) (Teiler), \(D = 1\) (Referenzverdoppler), \(R = 1\) (R-Zähler), \(T = 1\) (Referenzteiler durch 2), \(\text{INT} = 123\), \(\text{FRAC} = 1\), \(\text{MOD} = 13\) gewählt. Die Ausgangsleistung beträgt \qty{2}{\dBm}, die Polarität des Phasendetektors ist positiv und der Charge-Pump-Strom beträgt \qty{2.5}{\milli\ampere}.
         Mit der Referenzfrequenz \(f_{\text{ref}} = \qty{26}{\mega\hertz}\) des TCXO ergibt sich somit die Zielfrequenz von \qty{1.6}{\giga\hertz}.
 
         Der ADF4351 wurde über das SPI-Interface mithilfe des Entwicklungsboards \mbox{FRDM-MCXN236} programmiert. Der zugehörige Code zum Flashen des Mikrocontrollers und zum Senden der Konfigurationsdaten über das GPIO-Interface ist im Repository \faSquareGithub\ \href{https://github.com/JaxRaffnix/lpspi-master}{github.com/JaxRaffnix/lpspi-master} hinterlegt.
@@ -70,7 +71,7 @@ In diesem Kapitel werden die Inbetriebnahme der Platine und die Ergebnisse der H
                 \caption{Zeitverlauf des TCXO.}
                 \label{fig:TCXO_time}
             \end{subfigure}
-            \caption{Messergebnisse des temperaturkontrollierten Kristalloszillators}
+            \caption{Messergebnisse des temperaturkompensierten Kristalloszillators}
             \label{fig:TCXO}
         \end{figure}
 
@@ -99,11 +100,11 @@ In diesem Kapitel werden die Inbetriebnahme der Platine und die Ergebnisse der H
 
     \subsection{Transmitter}
 
-        Um den Sendepfad zu testen, wurde der Signalgenerator auf \qty{0.85}{\giga\hertz} mit \qty{6.5}{\dBm} eingestellt. Der Debug-Pin nach dem Mixer und Bandpass zeigt ein Signal von \qty{-10}{\dBm} bei \qty{2.511}{\giga\hertz} (siehe Abbildung \ref{fig:tx_debug}). Frequenzanteile der Durchschläge von \(f_{\text{LO}}\) und \(f_{\text{IF}}\) werden stark unterdrückt.
+        Um den Sendepfad zu testen, wurde der Signalgenerator auf \qty{0.85}{\giga\hertz} mit \qty{6.5}{\dBm} eingestellt. Der Debug-Pin nach dem Mixer und Bandpass zeigt ein Signal von \qty{-10}{\dBm} bei \qty{2.511}{\giga\hertz} (siehe Abbildung \ref{fig:tx_debug}). Frequenzanteile der Durchschläge von \(f_{\text{LO}}\) und \(f_{\text{IF}}\) werden stark unterdrückt. Die Verschiebung der Ausgangsfrequenz vom erwarteten Wert kommt vermutlich von einer schlecht eingestellen Auflösung und Bandbreite des Spektrumanalysators.
 
         Auch hier zeigt sich die hohe Diskrepanz zwischen tatsächlicher Leistung des Signalgenerators und gemessener Leistung nach wenigen Stufen im Signalpfad. Eine weitere Ursache für die hohe Messabweichung ist, dass die SMT-Messleitung sich nicht sicher befestigen ließ und von Hand gehalten werden musste. Leichte Druckunterschiede wirken sich dabei auf die Verbindung der Pins aus. 
 
-        Während der Debug-Punkt das Signal nach dem Mischer und Bandpass zeigt, kann am Tx-Out das Ergebnis des vollständiges Sendepfads gemessen werden. 
+        Während der Debug-Punkt das Signal nach dem Mischer und Bandpass zeigt, kann am Tx-Out das Ergebnis des vollständigen Sendepfads gemessen werden. 
 
         \begin{figure}
             \centering
@@ -128,14 +129,14 @@ In diesem Kapitel werden die Inbetriebnahme der Platine und die Ergebnisse der H
         Am Tx-Out-Pin lässt sich das Spektrum in Abbildung \ref{fig:tx_out} ablesen. Die Peak-Leistung von \qty{-18}{\dBm} liegt bei \qty{2.43}{\giga\hertz}. Darüber hinaus sind Töne mit \qty{-35}{\dBm} bei \qty{0.7}{\giga\hertz}, \qty{-39}{\dBm} bei \qty{1.71}{\giga\hertz}, \qty{0.84}{\giga\hertz} mit \qty{-42}{\dBm} und \qty{1.58}{\giga\hertz} mit \qty{-46}{\dBm} zu erkennen. 
 
 \pagebreak[4]
-        \subsubsection{Schwingen am Verstärker}
+        \subsubsection{Selbsterregung am Verstärker}
 
-            Auch ohne Eingangssignal an TX-In und mit ausgeschalteter PLL lässt sich am Debug-Pin des Sendepfades ein Ton bei \qty{2.42}{\giga\hertz} mit \qty{-9.545}{\dBm} messen (Abbildung~\ref{fig:pa}). Da ein Ausschalten des \textit{PA Enable} Pins das Signal verschwinden lässt, ist von einem Schwingen des Verstärkers auszugehen. 
+            Auch ohne Eingangssignal an TX-In und mit ausgeschalteter PLL lässt sich am Debug-Pin des Sendepfades ein Ton bei \qty{2.42}{\giga\hertz} mit \qty{-9.545}{\dBm} messen (Abbildung~\ref{fig:pa}). Da ein Ausschalten des \textit{PA Enable} Pins das Signal verschwinden lässt, ist von einer Selbsterregung des Verstärkers auszugehen. 
 
             \begin{figure}[h]
                 \centering
                 \includegraphics[width=0.6\columnwidth]{media/amplifier}
-                \caption{Schwingung des Leistungsverstärker.}
+                \caption{Selbsterregung des Leistungsverstärkers.}
                 \label{fig:pa}
             \end{figure}
 
@@ -152,14 +153,14 @@ In diesem Kapitel werden die Inbetriebnahme der Platine und die Ergebnisse der H
             \begin{subfigure}[t]{0.5\textwidth}
                 \centering
                 \includegraphics[width=\columnwidth]{media/receiver debug}
-                \caption{Spectrum nach dem Eingangspin des Receivers.}
+                \caption{Spektrum nach dem Eingangspin des Receivers.}
                 \label{fig:rx_debug}
             \end{subfigure}%
             \hfill%
             \begin{subfigure}[t]{0.5\textwidth}
                 \centering
                 \includegraphics[width=\columnwidth]{media/receiver out}
-                \caption{Spectrum des Receivers.}
+                \caption{Spektrum des Receivers.}
                 \label{fig:rx_freq}
             \end{subfigure}
             \caption{Messergebnisse des Receivers.}

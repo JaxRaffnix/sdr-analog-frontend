@@ -16,7 +16,7 @@ Im Folgenden wird das Grundkonzept des analogen Frontends beschrieben. Dabei wir
         f_{\text{LO}} = f_{\text{RF}} - f_{\text{IF}} = \qty{2.45}{\giga\hertz} - \qty{0.85}{\giga\hertz} = \qty{1.60}{\giga\hertz}.
     \end{align}
     
-    Der gleiche Mischer kann auch den Empfangspfad realisieren, wobei das hochfrequente Eingangssignal $f_{\text{RF}}$ runter konvertiert wird
+    Der gleiche Mischer kann auch den Empfangspfad realisieren, wobei das hochfrequente Eingangssignal $f_{\text{RF}}$ runterkonvertiert wird
     \begin{align}
         \label{eq:mix_down}
         f_{\text{IF}} = \left| f_{\text{RF}} - f_{\text{LO}} \right|.
@@ -75,15 +75,16 @@ Im Folgenden wird das Grundkonzept des analogen Frontends beschrieben. Dabei wir
 
     Zusätzlich ist der ADC-Eingangspegel durch den Aussteuerungsbereich begrenzt. Eine Überschreitung führt zu Clipping und damit zu Verzerrungen. Die endliche Auflösung verursacht Quantisierungsrauschen. Für einen idealen, voll ausgesteuerten  ADC mit $N$ Bit beträgt der Signal-Rausch-Abstand näherungsweise
     \begin{align}
+        \label{eq:snr}
         \mathrm{SNR}_{\mathrm{quant}} \approx 6{,}02N + 1{,}76\ \si{\deci\bel}.
     \end{align}
 
 \section{Filterverhalten}
 
-    Mithilfe passiver Filter werden Frequenzbereiche unterschiedlich gedämpft. Mit der Übertragungsfunktion \(G_{\text{dB}}\) gilt:
+    Mithilfe passiver Filter werden Frequenzbereiche unterschiedlich gedämpft. Mit der Einfügedämpfung \(A_{\text{dB}}\) gilt:
     \begin{align}
         \label{eq:filter}
-        P_{\mathrm{out,dBm}}(f) &= P_{\mathrm{in,dBm}}(f) - G_{\text{dB}}(f).
+        P_{\mathrm{out,dBm}}(f) &= P_{\mathrm{in,dBm}}(f) - A_{\text{dB}}(f).
     \end{align}
     Da der Empfänger eingangsseitig üblicherweise mit geringen Signalpegeln arbeitet, bietet es sich an, das Signal bereits vor der Mischstufe zu verstärken. Um den rauscharmen Verstärker (LNA) am Empfänger nicht so schnell in Sättigung zu treiben, wird ein Bandpassfilter vorgeschaltet.
 
@@ -148,7 +149,7 @@ Im Folgenden wird das Grundkonzept des analogen Frontends beschrieben. Dabei wir
 
 \section{Stromversorgung}
 
-    Das Frontend wird mit einem externen DC Netzteil versorgt. Zum ESD-Schutz werden TVS-Dioden verwendet, während ein PMOS als Verpolungsschutz dient. Ferritperlen und Kondensatoren reduzieren Störungen auf den Versorgungsspannungen. 
+    Das Frontend wird mit einem externen DC-Netzteil versorgt. Zum ESD-Schutz werden TVS-Dioden verwendet, während ein PMOS als Verpolungsschutz dient. Ferritperlen und Kondensatoren reduzieren Störungen auf den Versorgungsspannungen. 
 
     Um die Schaltung zusätzlich vor Kurzschlüssen, Überlastungen und unzulässigen Übertemperaturen zu schützen, kommt ein Lastmanagement-IC zum Einsatz. Da einige Komponenten eine niedrigere Versorgungsspannung erfordern, wird diese lokal über einen rauscharmen Linearregler (LDO) bereitgestellt.
 

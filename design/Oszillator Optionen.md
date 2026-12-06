@@ -4,7 +4,7 @@ Ziel ist die Erzeugung eines Sinussignals bei 1,9 GHz ohne Gleichanteil und ?? V
 
 Die Platine mit dem Oszillator soll möglichst autark sein, um die Komplexität der Ansteuerung zu reduzieren. Eine Datenverbindung zum SDR, um den Oszillator zu steuern, ist nicht erwünscht.
 
-Das Abweichen der Zielfrequenz von 2,4 GHz auf z.B. 2,0 Ghz (1,5 GHz Mischfrequenz) ist abzuraten. Diese Frequenzbereiche sind bereits stark belegt, der SDR beeinflusst damit möglicherweise andere Geräte und umgekehrt.
+Das Abweichen der Zielfrequenz von 2,4 GHz auf z.\,B. 2,0 Ghz (1,5 GHz Mischfrequenz) ist abzuraten. Diese Frequenzbereiche sind bereits stark belegt, der SDR beeinflusst damit möglicherweise andere Geräte und umgekehrt.
 
 ## Bewertete Optionen
 
