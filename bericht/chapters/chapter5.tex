@@ -40,7 +40,7 @@ In diesem Kapitel werden die Inbetriebnahme der Platine und die Ergebnisse der H
         Dabei wurden die Parameter \(B=2\) (Teiler), \(D = 1\) (Referenzverdoppler), \(R = 1\) (R-Zähler), \(T = 1\) (Referenzteiler durch 2), \(\text{INT} = 123\), \(\text{FRAC} = 1\), \(\text{MOD} = 13\) gewählt. Die Ausgangsleistung beträgt \qty{2}{\dBm}, die Polarität des Phasendetektors ist positiv und der Charge-Pump-Strom beträgt \qty{2.5}{\milli\ampere}.
         Mit der Referenzfrequenz \(f_{\text{ref}} = \qty{26}{\mega\hertz}\) des TCXO ergibt sich somit die Zielfrequenz von \qty{1.6}{\giga\hertz}.
 
-        Der ADF4351 wurde über das SPI-Interface mithilfe des Entwicklungsboards \mbox{FRDM-MCXN236} programmiert. Der zugehörige Code zum Flashen des Mikrocontrollers und zum Senden der Konfigurationsdaten über das GPIO-Interface ist im Repository \faSquareGithub\ \href{https://github.com/JaxRaffnix/lpspi-master}{github.com/JaxRaffnix/lpspi-master} hinterlegt.
+        Der ADF4351 wurde über das SPI-Interface mithilfe des Entwicklungsboards FRDM-MCXN236 \autocite{mcxn} programmiert. Der zugehörige Code zum Flashen des Mikrocontrollers und zum Senden der Konfigurationsdaten über das GPIO-Interface ist im Repository \faSquareGithub\ \href{https://github.com/JaxRaffnix/lpspi-master}{github.com/JaxRaffnix/lpspi-master} hinterlegt.
 
         Nach dem Verbinden beider Boards überträgt das Entwicklungsboard die Konfigurationsdaten. Die erfolgreiche Programmierung wurde über das Signal \textit{MUXOUT} sowie das \textit{PLL-Lock-Detected}-Signal der Platine überprüft. Da der ADF4351 über keinen nichtflüchtigen Speicher verfügt, muss er nach jedem Neustart der Platine neu initialisiert und programmiert werden.
 

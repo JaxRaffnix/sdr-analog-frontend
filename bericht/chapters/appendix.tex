@@ -10,11 +10,11 @@
 
 \shadowchapter{Schaltplan}
     \label{app:schematic}
-    \includepdf[pages=-, landscape]{media/schematic.pdf}
+    \includepdf[pages=-, landscape]{../pcb/documents/schematic.pdf}
 
 \shadowchapter{Layout}
     \label{app:layout}
-    \includepdf[pages=-, landscape]{media/layout.pdf}
+    \includepdf[pages=-, landscape]{../pcb/documents/layout.pdf}
 
 
 
@@ -36,7 +36,7 @@
         \csvreader[separator=semicolon, 
             respect all,
             late after line=\\\midrule
-        ]{media/bom.csv}{}%
+        ]{../pcb/documents/bom.csv}{}% 
         {\csvcoli & \csvcolii & \csvcoliii & \csvcoliv & \csvcolv & \csvcolvi & \csvcolvii & \csvcolviii & \csvcolix & \csvcolx & \csvcolxi}
     \end{longtable}
     }

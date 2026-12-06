@@ -1,5 +1,7 @@
 # Schematic Documentation
 
+aisler kicad template: [template](https://github.com/AislerHQ/aisler-support/tree/master/kicad/aisler-4-layer-hd-drc)
+
 ## Status LEDs
 
 Every Power Rail has its own green status LED.

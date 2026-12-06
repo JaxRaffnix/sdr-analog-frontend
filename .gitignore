@@ -1,3 +1,5 @@
 ~*.docx
 ~*.xlsx
 *.tmp*
+
+.vscode/

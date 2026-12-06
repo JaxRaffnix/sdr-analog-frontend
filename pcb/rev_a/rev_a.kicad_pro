@@ -553,7 +553,7 @@
     "pinned_symbol_libs": []
   },
   "meta": {
-    "filename": "main_v2.kicad_pro",
+    "filename": "rev_a.kicad_pro",
     "version": 3
   },
   "net_settings": {
@@ -1124,8 +1124,8 @@
     "subpart_id_separator": 0,
     "top_level_sheets": [
       {
-        "filename": "main_v2.kicad_sch",
-        "name": "Root",
+        "filename": "rev_a.kicad_sch",
+        "name": "rev_a",
         "uuid": "0599865e-4bed-44f1-b46e-4b55335b49b2"
       }
     ],
