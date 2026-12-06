@@ -32,7 +32,7 @@ aber wenn der PA enable pin auf LOW gesetzt wird, verschwindet das signal. wenn 
 
 
 ## Oscillator
-txco zeigt eine dreiecksschwingung am lötbein.
+TCXO zeigt eine dreiecksschwingung am lötbein.
 dc anteil ist 0 v
 schwinungen von +- 100 mV
 periode fast 40 ns

@@ -36,7 +36,7 @@ Im Folgenden wird das Grundkonzept des analogen Frontends beschrieben. Dabei wir
         \label{eq:amplifier}
         P_{\text{out,dBm}}(f) = P_{\text{in,dBm}}(f) + G_{\text{dB}}(f),
     \end{align}
-    dabei ist $G_{\text{dB}}$ die Leistungsverstärkung. Ist die Eingangsleistung hinreichend groß, wird der lineare Bereich verlassen. $P_{1\text{dB}}$ kennzeichnet den Pegel, bei dem die tatsächliche Verstärkung um \qty{1}{\deci\bel} unter dem Kleinsignalwert liegt.
+    dabei ist $G_{\text{dB}}$ die Leistungsverstärkung. Ist die Eingangsleistung hinreichend groß, wird der lineare Bereich verlassen. $P_{1\text{dB}}$ kennzeichnet den Pegel, bei dem die tatsächliche Verstärkung \qty{1}{\deci\bel} unter dem Kleinsignalwert liegt.
 
     Bei mehreren gleichzeitig anliegenden Tönen kann das nichtlineare Verhalten zusätzlich Intermodulationsprodukte erzeugen. Besonders relevant sind die Produkte dritter Ordnung, da sie in das Nutzband fallen können. Für zwei nah beieinander liegende Töne $f_1$ und $f_2$ liegen die Produkte dritter Ordnung bei
     \begin{align}
@@ -60,13 +60,13 @@ Im Folgenden wird das Grundkonzept des analogen Frontends beschrieben. Dabei wir
     \end{align}
     abgesenkt. Durch die Abtastung entstehen außerdem Spektralbilder um ganzzahlige Vielfache der Abtastfrequenz. Für die ersten Bilder eines einzelnen Tons liegen zwei Frequenzen bei
     \begin{align}
-        f_{\mathrm{img}} = f_s \pm f
+        f_{\mathrm{img}} = f_s \pm f.
     \end{align}
 
     Ein Rekonstruktionsfilter muss verwendet werden, um diese Bilder abzuschwächen, bevor das Signal den Mischer erreicht.
 
 \section{ADC-Verhalten}
-    Im Empfangspfad wandelt ein Analog-Digital-Umsetzer (ADC) das analoge Signal in zeitdiskrete Abtastwerte um. Frequenzanteile oberhalb der Nyqusit-Frequenz
+    Im Empfangspfad wandelt ein Analog-Digital-Umsetzer (ADC) das analoge Signal in zeitdiskrete Abtastwerte um. Frequenzanteile oberhalb der Nyquist-Frequenz
     \begin{align}
         \label{eq:nyquist}
         f_N = \frac{f_s}{2}
@@ -80,18 +80,17 @@ Im Folgenden wird das Grundkonzept des analogen Frontends beschrieben. Dabei wir
 
 \section{Filterverhalten}
 
-    Mithilfe passiver Filter werden Frequenzbereiche unterschiedlich gedämpft. Mit der Übertragungsfunktion \(G_{\text{db}}\) gilt:
+    Mithilfe passiver Filter werden Frequenzbereiche unterschiedlich gedämpft. Mit der Übertragungsfunktion \(G_{\text{dB}}\) gilt:
     \begin{align}
         \label{eq:filter}
-        P_{\mathrm{out,dBm}}(f) &= P_{\mathrm{in,dBm}}(f) - G_{\text{db}}(f).
+        P_{\mathrm{out,dBm}}(f) &= P_{\mathrm{in,dBm}}(f) - G_{\text{dB}}(f).
     \end{align}
-    Um den LNA am Empfänger nicht so schnell in Sättigung zu treiben, wird ein Bandpassfilter vor der Verstärkung eingesetzt.
+    Da der Empfänger eingangsseitig üblicherweise mit geringen Signalpegeln arbeitet, bietet es sich an, das Signal bereits vor der Mischstufe zu verstärken. Um den rauscharmen Verstärker (LNA) am Empfänger nicht so schnell in Sättigung zu treiben, wird ein Bandpassfilter vorgeschaltet.
 
     Da Verstärker mit programmierbarer Ausgangsleistung es nicht mehr möglich gemacht hätten, die Platine autark zu betreiben, wurde auf diese Anforderung verzichtet.
-    Da der Empfänger eingangsseitig üblicherweise mit geringen Signalpegeln arbeitet, bietet es sich an, das Signal bereits vor der Mischerstufe zu verstärken.
-
+    
 \section{Leistungsbegrenzer}
-    Um sicherzustellen, dass die erlaubte Eingangsleistung am ADC des RFSoC nicht überschritten wird, wird ein Leistungsbegrenzer eingesetzt. Unterhalb des Abschnürbereichs verhält er sich annähernd passiv.
+    Um sicherzustellen, dass die erlaubte Eingangsleistung am ADC des RFSoC nicht überschritten wird, wird ein Leistungsbegrenzer eingesetzt. Unterhalb des gewählten Abschnürbereichs von \qty{6}{\dBm} verhält er sich annähernd passiv.
 
 \section{Erzeugen der Oszillatorfrequenz}
 
@@ -128,7 +127,7 @@ Im Folgenden wird das Grundkonzept des analogen Frontends beschrieben. Dabei wir
                 \textbf{Custom Crystal Oscillator} & Sehr gute Frequenzstabilität, einfacher Aufbau. & Nur digitale Signale. Zusatzschaltung (Balun, Filter) nötig. & Nur mit RF-Balun und Bandpassfilter sinnvoll. \\
                 \textbf{VCO} & Direkte Erzeugung im GHz-Bereich, analog regelbar. & Empfindlich gegenüber Temperatur und Versorgungsspannung. & Hoher Aufwand zur Stabilisierung. \\
                 \textbf{TCXO} & Bessere Stabilität als ein einfacher XO. & In diesem Frequenzbereich meist nicht direkt verfügbar. & Eher als Referenzquelle geeignet. \\
-                \textbf{PLL mit externer SPI-Steuerung} & Frei einstellbar und präzise. & Externe Konfiguration über das SDR ist unerwünscht. & Inbetriebnahme ehr aufwendig. \\
+                \textbf{PLL mit externer SPI-Steuerung} & Frei einstellbar und präzise. & Externe Konfiguration über das SDR ist unerwünscht. & Inbetriebnahme sehr aufwendig. \\
                 \textbf{PLL mit fester Frequenz} & Kein laufender Steueraufwand. & Kein passendes Bauteil bei \qty{1.6}{\giga\hertz} auffindbar. & Ideale Lösung bei Verfügbarkeit. \\
                 \textbf{PLL mit einmaligem Setup} & Nach der Initialisierung autonom. & Zusätzlicher Mikrocontroller oder EEPROM erforderlich. & Guter Kompromiss zwischen Aufwand und Autarkie. \\
                 \textbf{PLL mit Pin-Strapping} & Keine serielle Konfiguration nötig. & Nicht im Frequenzbereich verfügbar. & Nur bei passendem Typ interessant. \\
@@ -143,7 +142,7 @@ Im Folgenden wird das Grundkonzept des analogen Frontends beschrieben. Dabei wir
 
     \subsection{Schlussfolgerung}
 
-        Entgegen der ursprünglichen Vorgabe, eine vollständig autarke Baugruppe zu realisieren, wurde in Absprache mit dem Betreuer die Phasenregelschleife (PLL) ADF4351 \cite{ADF4351} gewählt. Damit stiegen die Komplexität von Schaltungsentwurf und Layout sowie der Aufwand für die Inbetriebnahme über eine SPI-Schnittstelle.
+        Entgegen der ursprünglichen Vorgabe, eine vollständig autarke Baugruppe zu realisieren, wurde in Absprache mit dem Betreuer die Phasenregelschleife (PLL) ADF4351 \autocite{ADF4351} gewählt. Damit stiegen die Komplexität von Schaltungsentwurf und Layout sowie der Aufwand für die Inbetriebnahme über eine SPI-Schnittstelle.
 
         Die PLL selbst benötigt ein stabiles Referenzsignal, welches durch einen temperaturkompensierten Kristalloszillator (TCXO) im Megahertz-Bereich bereitgestellt wird. Das differentielle Ausgangssignal der PLL wird mittels eines RF-Baluns in ein Single-Ended-Signal geändert.
 

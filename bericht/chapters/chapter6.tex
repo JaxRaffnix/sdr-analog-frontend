@@ -1,29 +1,66 @@
 \chapter{Fazit}
 
-verstrichende Deadline erwähnen.
+Im Rahmen dieser Projektarbeit wurde ein analoges Frontend als 4-lagige Leiterplatte für den Sende- und Empfangspfad eines SDR-Systems zum Konvertieren von Signalen zwischen $f_{\mathrm{IF}} = 850\,\text{MHz}$ und $f_{\mathrm{RF}} = 2,45\,\text{GHz}$ mit $100\,\text{MHz}$ Bandbreite entworfen, aufgebaut und vermessen. Durch Lieferengpässe sowie einzelne Schaltungs- und Layoutfehler konnte das System nicht in allen Teilpfaden vollständig wie geplant in Betrieb genommen werden. Dennoch lässt sich das Konzept und das Verhalten der meisten Komponenten analysieren.
 
+Der Zeitrahmen eines Semesters wurde nicht eingehalten. Eigene Planungsfehler, steigende Komplexität der Schaltung und Verzögerungen beim Laborzugang haben zu einer Verzögerung geführt. 
 
-    % Explain the theoretically expected frequency response, compare it with measurements, and investigate and explain deviations. Measurements at different gain settings may be used to make the IP3 point visible. A fault is acceptable if its cause is understood and clearly documented.
+\section{Vergleich zwischen Simulation und Messergebnissen}
 
+    Anhand der Werte aus den Datenblättern und den physikalischen Modellen aus Kapitel \ref{chap:systemarchitektur} konnte das Frequenz- und Leistungsverhalten in erster Näherung simuliert werden. In der Praxis zeigten sich erhebliche Abweichungen der absoluten Leistungspegel, die beobachteten Frequenzen entsprachen jedoch den Erwartungen. 
 
+    \begin{description}
+        \item[Versorgungsspannungen] Der Linearregler arbeitet richtig, die Versorgungsspannungen sind stabil. Der GPIO-Pin zum Schalten des Lastmanagements musste kurzgeschlossen werden.
+        \item[I/O] Die Ein- und Ausgänge zeigen korrektes Verhalten und arbeiten wie erwartet. Auch die SPI-Schnittstelle konnte erfolgreich verwendet werden.
+        \item[Oszillator] Der TCXO liefert ein stabiles Referenzsignal für die Phasenregelschleife. Diese konnte über die SPI-Schnittstelle programmiert werden und erzeugt das erforderliche \(f_{\text{LO}}\)-Signal. Passende Filter unterdrücken Nebenprodukte.
+        \item[Transmitter] Im Zielbereich ist die korrekte Ausgangsfrequenz zu erkennen, jedoch sind die Leistungen stark unter den Erwartungen. Weitere Frequenzteile im Spektrum konnten durch die Simulation vorhergesagt werden. Am Leistungsverstärker war ein Schwingen zu erkennen, das beim Ausschalten von \textit{PA Enable} verschwindet. 
+        \item[Receiver] Am Messpunkt nach dem Bandpass konnte das hochfrequente Eingangssignal nachgewiesen werden, jedoch zeigt sich kein nutzbares \(f_{\text{IF}}\)-Signal. Der IF-Bandpass ist im Lieferrückstand, damit ist die Signalkette nicht vollständig und das Verhalten des Empfangspfades kann nicht abschließend beurteilt werden.
+    \end{description}
+
+    Zu den Ursachen für die Pegelabweichungen zählen Einflüsse beim Messaufbau, der Kalibrierung, das PCB-Substrat, Fertigungsschwankungen und Unterschiede bei der Herstellerangabe für 50-\(\Omega\)-Microstrips. Für eine präzise Aussage ist eine Untersuchung des Substrats und der Fertigungstoleranzen erforderlich.
+
+    Die unten stehende Abbildung \ref{fig:vgl} zeigt für den Sender, welche Frequenzen zu erwarten sind, und welche tatsächlich gemessen werden konnten. Um die Auflösung des Spektrumanalysators zu verbessern, sind die x-Achsen nicht identisch.
+
+    \begin{figure}
+        \centering
+        \begin{subfigure}[t][][t]{0.6\textwidth}
+            \centering
+            \includegraphics[width=\columnwidth]{media/transmitter simulation out}
+            \caption{Simulationsergebnisse.}
+            \label{fig:vgl_sim}
+        \end{subfigure}%
+        \hfill%
+        \begin{subfigure}[t][][t]{0.4\textwidth}
+            \centering
+            \includegraphics[width=1\columnwidth]{media/transmitter out}
+            \caption{Messergebnisse.}
+            \label{fig:vgl_mess}
+        \end{subfigure}
+        \caption{Frequenzvergleich des Transmitterausgangs.}
+        \imagelegend{Für die Messung wurde der Span verringert, um eine höhere Auflösung zu erzielen.}
+        \label{fig:vgl}
+    \end{figure}
+
+    
 \section{Vergleich zu den Anforderungen}
 
-einstellung der ausgangsleistung nicht einfach verstellbar. über PLL ausgangsleistung möglich.
+    Es konnten nicht alle Anforderungen erfüllt werden. Die Platine benötigt einen externen Mikroprozessor, um konfiguriert zu werden. Dies wurde aber im Designprozess mit dem Betreuer abgesprochen. Dafür funktionieren die vorhandenen Steuerleitungen und können darüber hinaus mittels Jumpern manuell eingestellt werden. 
 
-sender 2.5 ghz ist messbar
-PLL 1-6ghz kann programmiert werden, liefert richtige frequenz.
+    Eine Einstellung der Ausgangsleistung ist nur über die Konfiguration der PLL oder der Ausgangsleistung am SDR möglich. Der geforderte SNR von \qty{80}{\dB} konnte nicht mittels Messung ermittelt werden. Die Simulation sagt einen SNR von \qty{68,45}{\dB} bei einer Eingangsleistung von \qty{-20}{\dBm} voraus. 
 
-receiver ausgang nicht messbar.
+    Das Frequenzumsetzen des Transmitters konnte nachgewiesen werden. Der Empfangspfad konnte nicht vollständig getestet werden, da der Bandpass weiterhin im Lieferrückstand ist. Die Kostenanforderung von \qty{500}{\euro} wurde eingehalten, die Bruttokosten liegen leicht darüber.
 
-Coder verfügbar, siehe Anhang \ref{app:code}.
+    Das gemessene Leistungsverhalten ist nicht wie erwartet. Eine finale Aussage über die Ursache kann nicht getroffen werden.
 
+    Das Projekt wird wie gefordert versioniert, die Details finden sich im Anhang \ref{app:code}.
+    
 \section{Kosten}
+    \label{sec:costs}
 
-    Die unten stehende Tabelle \ref{tab:kosten} listet alle angefallenen Kosten des Projekts auf. Bei Aisler wurden drei Leiterplatten sowie ein Stencil zum Aufbringen der Lötpaste bezogen. Da zwischen der Bauteilauswahl und der Bestellung einige Komponenten nicht mehr lieferbar waren, mussten diese nachbestellt werden. Ebenso traten beim Zusammensetzen der Platine Fehler auf, die durch neue Bauteile behoben werden mussten (nähere Details hierzu in Kapitel \ref{sec:inbetriebname}). Für das Bauteil TCCH-80+ ist keine Rechnung aufgeführt, da dieses als kostenloses Muster direkt beim Hersteller Mini-Circuits angefragt wurde. Einschlägige Distributoren hatten das Gerät nicht auf Lager, daher war dies die einzige Möglichkeit, das Bauteil zu erhalten.
+    Die unten stehende Tabelle \ref{tab:kosten} listet alle angefallenen Kosten des Projekts auf. Bei Aisler wurden drei Leiterplatten sowie ein Stencil zum Aufbringen der Lötpaste bezogen. Da zwischen der Bestellung und dem Auftragseingang einige Komponenten nicht mehr lieferbar waren, mussten Alternativen nachbestellt werden. Ebenso traten beim Zusammensetzen der Platine Fehler auf, die durch neue Bauteile behoben werden mussten (nähere Details hierzu in Kapitel \ref{sec:inbetriebname}). Für das Bauteil TCCH-80+ ist keine Rechnung aufgeführt, da dieses als kostenloses Muster direkt beim Hersteller Mini-Circuits angefragt wurde. Einschlägige Distributoren hatten das Gerät nicht auf Lager, daher war dies die einzige Möglichkeit, das Bauteil zu erhalten.
 
     \begin{table}[htbp]
         \centering
-        \caption{Kostenübersicht des Projekts. Es wurde eine Mehrwertsteuer von \qty{19}{\percent} angenommen.}
+        \caption{Kostenübersicht des Projekts. Die Mehrwertsteuer ist \qty{19}{\percent}.}
         \label{tab:kosten}
         \begin{tabular}{ll l S[table-format=3.2] S[table-format=3.2]}
             \toprule
@@ -43,7 +80,7 @@ Coder verfügbar, siehe Anhang \ref{app:code}.
 
 \section{Ausblick}
 
-    Beim Aufbau und der Inbetriebnahme sind einige Punkte aufgefallen, die überarbeitet oder weitergeführt werden können. Im Folgenden sind diese Nach Verbesserungen und Ideen aufgeteilt.
+    Beim Aufbau und der Inbetriebnahme sind einige Punkte aufgefallen, die überarbeitet oder weitergeführt werden können. Im Folgenden werden diese aufgelistet.
 
     \subsection{Ausstehende Arbeiten}
         Der Bandpass SYBP-92+ befindet sich zum Stand dieses Berichts weiterhin im Backorder. Auch andere Distributoren haben das Bauteil nicht auf Lager. Sobald das Bauteil verfügbar ist, kann der Empfangsweg fertiggestellt und getestet werden.
@@ -52,20 +89,22 @@ Coder verfügbar, siehe Anhang \ref{app:code}.
         Falls eine Revision der Platine angestrebt wird, sollten folgende Punkte überarbeitet werden:
         \begin{enumerate}
             \item Zirkelbezug aus \textit{Load Management Enable}, IO Treiber und LDO beseitigen. High-Anschluss des Enable Pins direkt an die Eingangsspannung anschließen.
-            \item Widerstände \missing, Spulen \missing hatten den falschen footprint
             \item Für den Widerstand R208 wurde der falsche Widerstandswert gekauft.
-            \item IC401 hat den falschen Footprint
-            \item Störsignal des Verstärkers auf dem Sendepfad beseitigen.
+            \item IC401 hat den falschen Footprint.
+            \item Selbstoszillation des Verstärkers auf dem Sendepfad beseitigen.
         \end{enumerate}
 
     \subsection{Verbesserungen}
         \begin{enumerate}
-            \item ESD und Short Protection für die RF Anschlüsse.
-            \item FL402 ist sehr fehleranfällig, bei Kurzschlüssen während der Inbetriebnahme steigt schnell Rauch auf. Es musste mehrmals ersetzt werden.
+            \item ESD und Kurzschlussschutz für die RF Anschlüsse.
+            \item Bandpass \textit{FL301}, \textit{FL401} ist sehr fehleranfällig, bei Kurzschlüssen während der Inbetriebnahme steigt schnell Rauch auf. Es musste mehrmals ersetzt werden.
             \item Bananenbuchsen als redundante Stromversorgung. Mit einem Labornetzgerät kann die aufgenommene Leistung gemessen werden.
             \item Verstärker mit programmierbarer Ausgangsleistung und weitere GPIO Pins hinzufügen. 
             \item Den ADF4351 als externes Evaluation Board anschließen. Damit wird die Integration, Designzeit und Inbetriebnahme dramatisch verkürzt.
-            \item Mehr Status LEDs inklusive Eingangsspannung und Digital Pins.
+            \item Weitere Status LEDs für Eingangsspannung und mehr digitale Pins.
+            \item Es sollte ein RF-Substrat von einem geeigneten Hersteller verwendet werden.
             \item Um das Platinensubstrat zu messen, können verschiedene embedded Teststrukturen wie z.~B. 50-$\Omega$-Transmission-Lines sowie Open und Short Terminierungen auf der Platine angebracht werden. 
+            \item Die einzelnen Gruppen Empfänger, Sender, Oszillator könnten als eigenständige Platinen gefertigt werden. Damit können die einzelnen Gruppen unabhängig voneinander getestet und optimiert werden. Bei Designfehlern können Laborgeräte einzelne Gruppen ersetzen.
+            \item Erst auf die Lieferung der Bauteile warten, dann die Platine in Auftrag geben. Damit können kurzfristige Lieferengpässe kompensiert werden.
         \end{enumerate}
         

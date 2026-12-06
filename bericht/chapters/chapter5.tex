@@ -1,77 +1,86 @@
 \chapter{Inbetriebnahme und Vermessung}
 
+In diesem Kapitel werden die Inbetriebnahme der Platine und die Ergebnisse der Hochfrequenzmessungen vorgestellt. 
+
 \section{Inbetriebnahme}
     \label{sec:inbetriebname}
 
-    probleme beim assembly
+    Zusätzlich zur Platine wurde bei Aisler ein Stencil zum Auftragen der Lötpaste bestellt. 
+    Die SMD-Bauteile wurden mithilfe einer Dampfphasenlötanlage bestückt, die THT-Bauteile konnten anschließend von Hand gelötet werden. Bei einem Bauteil war der Footprint im Layout fehlerhaft, mit Fädeldraht konnte jedoch eine Verbindung zu den Pads hergestellt werden.
 
-    falsche bauteile, lieferückstand
+    Obwohl bei der Bauteilauswahl auf die Verfügbarkeit geachtet wurde, konnte der Distributor nicht alle Komponenten liefern. Fehlende Bauteile konnten teilweise durch Standardkomponenten aus dem Labor ersetzt werden. Andere mussten von alternativen Herstellen nachbestellt werden. Zusätzlich stellte sich heraus, dass ein paar Widerstände und Spulen fehlerhaft gekauft wurden, auch dies wurde korrigiert. Eine vollständige Kostenübersicht findet sich im Fazit \ref{sec:costs}.
 
-    backorder bandpass fehlt weiterhin
-
-    vermessung ist gerade in progress.
-
+    Der Bandpass SYBP-92+ (\textit{FL402}) war zum Zeitpunkt der Inbetriebnahme weiterhin im Lieferrückstand, er wurde mit einem Kabel überbrückt. Daher konnte der Empfangspfad nicht in der vorgesehenen Konfiguration betrieben werden. 
     
-    50 ohm kabel für alles verwendet.
+    Die Inbetriebnahme ist in Abbildung \ref{fig:aufbau} dargestellt. Für die HF-Messungen wurden \qty{50}{\ohm}-Kabel und -Abschlüsse verwendet.
+
+    \begin{figure}[htbp]
+            \centering
+            \includegraphics[width=\imagewidthfactor\columnwidth]{media/messaufbau}
+            \caption{Inbetriebnahme der Platine.}
+            \label{fig:aufbau}
+    \end{figure}
+
+    \subsection{Versorgungsspannung}
+        Beim Einschalten der Platine zeigte sich ein Designfehler: Das Lastmanagement wird über einen GPIO Pin eingeschaltet. Der in Serie geschaltete Treiberbaustein benötigt jedoch eine Versorgungsspannung von \qty{3.3}{\volt}, welche über den LDO bereitgestellt wird. Der Spannungsregler kann aber nur funktionieren, wenn das Lastmanagement eine Ausgangsspannung ausgibt. Um diesen Zirkelbezug aufzulösen, wurde mit einer Drahtbrücke der GPIO Pin an die Eingangsspannung kurzgeschlossen.
+
+        An den Versorgungsschienen wurden anschließend \qty{5}{\volt} und \qty{3,3}{\volt} gemessen. Eine Messung der aufgenommenen Leistung konnte nicht durchgeführt werden.
 
     \subsection{Digitale Ein- und Ausgänge}
-        \textit{PA enable}, \textit{PLL enable} und \textit{PLL Down} funktionieren wie erwartet. Die Ausgang \textit{PLL Lock Detected} zeigt ebenfalls an, dass kein Regelfehler bei der PLL vorliegt.
+        Die Steuersignale \textit{PA Enable}, \textit{PLL Enable} und \textit{PLL Down} erzeugen das erwartete Ergebnis. Das Signal \textit{PLL Lock Detected} zeigt an, dass die PLL keinen bleibenden Regelfehler hat. Die Fehlersignale \textit{Load Management Faulty} und \textit{LDO Faulty} waren während der Messung nicht aktiv. Dies lässt auf ein korrektes Verhalten der ICs schließen.
 
-        Die Ausgänge \textit{Load Management Faulty} und \textit{LDO Faulty} waren nicht aktiv, daher funktionieren die ICs korrekt.
     \subsection{SPI-Interface}
-        SPI programmierung ist unter \missing verfügbar.
+        Der ADF4351 erzeugt eine Ausgangsfrequenz \(f_{\text{out}}\) gemäß folgender Formel \autocite[][12]{ADF4351}:
+        \begin{align}
+            f_{\text{out}} &= f_{\text{PFD}} \cdot \left(\text{INT} + \frac{\text{FRAC}}{\text{MOD}}\right), \\
+            f_{\text{PFD}} &= f_{\text{ref}} \cdot \frac{1 + D}{R \cdot (1 + T)}.
+        \end{align}
 
-        da der TXCO eine frequenz von 26 MHz liefert, müssen folgende einstellungen für den ADF4351 vorgenommen werden, um eine ausgangsfrequenz von 1.6 GHz zu erhalten:
-        \begin{itemize}
-            \item R Counter: 26
-            \item N Counter: 1600
-            \item Output Divider: 1
-            \item Output Power: 2 dBm
-            \item Phase Detector Polarity: Negative
-            \item Phase Detector Frequency: 1 MHz
-        \end{itemize}
+        Dabei wurden die Parameter \(D = 1\) (Referenzverdoppler), \(R = 1\) (R-Zähler), \(T = 1\) (Referenzteiler durch 2), \(\text{INT} = 123\), \(\text{FRAC} = 1\), \(\text{MOD} = 13\) gewählt. Die Ausgangsleistung beträgt \qty{2}{\dBm}, die Polarität des Phasendetektors ist positiv und der Charge-Pump-Strom beträgt \qty{2.5}{\milli\ampere}.
+        Mit der Referenzfrequenz \(f_{\text{ref}} = \qty{26}{\mega\hertz}\) des TCXO ergibt sich somit die Zielfrequenz von \qty{1.6}{\giga\hertz}.
 
+        Der ADF4351 wurde über das SPI-Interface mithilfe des Entwicklungsboards \mbox{FRDM-MCXN236} programmiert. Der zugehörige Code zum Flashen des Mikrocontrollers und zum Senden der Konfigurationsdaten über das GPIO-Interface ist im Repository \faSquareGithub\ \href{https://github.com/JaxRaffnix/lpspi-master}{github.com/JaxRaffnix/lpspi-master} hinterlegt.
 
+        Nach dem Verbinden beider Boards überträgt das Entwicklungsboard die Konfigurationsdaten. Die erfolgreiche Programmierung wurde über das Signal \textit{MUXOUT} sowie das \textit{PLL-Lock-Detected}-Signal der Platine überprüft. Da der ADF4351 über keinen nichtflüchtigen Speicher verfügt, muss er nach jedem Neustart der Platine neu initialisiert und programmiert werden.
 
+\pagebreak
 \section{Messergebnisse}
 
-    \missing
-    % TODO: p1db, oip3. vergleich erwartetete frequenz zu gemessene. vlt besser in fazit.
+    Um die Performance des Systems zu messen, wurde ein Signalgenerator an den Eingangspins angeschlossen. Das Frequenzverhalten wurde mit dem Spektrumanalysator E4407B \autocite{spectrum-analyzer} gemessen. Dabei weichen die Leistungspegel sehr stark von den Simulationsergebnissen ab. Zu Teilen lässt sich dies durch nicht kalibrierte Geräte oder falsche Einstellungen der Messgeräte erklären. Aufgrund der hohen Abweichung bei richtigem Frequenzverhalten ist jedoch zu vermuten, dass das Leiterplattensubstrat FR4 und Prozessvariationen zu einem sehr schlechten Matching führen. Mit Unterstützung von Herman-Jalli Ng bei den Messungen kam heraus, dass er Hochfrequenzmessungen mit dem gleichen Platinenhersteller durchgeführt hatte und die Ergebnisse als unbrauchbar bewertete. Zusätzlich wurde im Unterkapitel \ref{subsec:microstrip} festgestellt, dass die Herstellerangaben für Hochfrequenzleiterbahnen nicht mit eigenen Berechnungen übereinstimmen. Dies könnte das Matching weiter Verschlechtern.
 
-    Um die Performance des Systems zu messen, wurde ein Signalgenerator an den Eingangspins angeschlossen. Das Frequenzverhalten wurde mit dem Spektrumanalysator E4407B \cite{spectrum-analyzer} gemessen. Dabei weichen die Leistungspegel sehr stark von den Simulationsergebnissen ab. Zu Teilen lässt sich dies durch nicht kalibrierte Geräte oder falsche Einstellungen der Messgeräte erklären. Aufgrund der hohen Abweichung bei richtigem Frequenzverhalten ist jedoch zu vermuten, dass das Leiterplattensubstrate FR4 und Prozessvariationen zu einem sehr schlechten Matching führen. Mit Unterstützung von Herman-Jalli Ng kam heraus, dass er Hochfrequenzmessungen mit dem gleichen Platinenhersteller durchgeführt hatte und die Ergebnisse als unbrauchbar bewertete.
-
+    Am Spektrumanalysator ist ein Rauschpegel des Messaufbaus von \qty{-55}{\dBm} zu erkennen. 
     Eine Messung des SNR war nicht möglich, da keine Rauschquelle zur Verfügung stand. In allen Messungen wurde der ADF4351 auf eine Frequenz von \qty{1.6}{\giga\hertz} und eine Ausgangsleistung von \qty{2}{\dBm} eingestellt.
 
     \subsection{Oszillator}
 
-        Der temperaturkompensierte Kristalloszillator erzeugt eine clipped Sinuswelle (siehe Abbildung \ref{fig:txco}) mit einer Amplitude von \qty{200}{\milli\volt} und einem DC-Anteil von \qty{0}{\volt}. Im Spektrum ist ein Peak bei \qty{26.4}{\mega\hertz} mit \qty{-17}{dBm} zu erkennen.
+        Der temperaturkompensierte Kristalloszillator erzeugt eine clipped Sinuswelle (siehe Abbildung \ref{fig:TCXO}) mit einer Amplitude von \qty{200}{\milli\volt} und einem DC-Anteil von \qty{600}{\milli\volt}. Im Spektrum ist ein Peak bei \qty{26.4}{\mega\hertz} mit \qty{-17}{dBm} zu erkennen. Weitere Peaks liegen bei ganzzahligen Vielfachen. 
 
-        \begin{figure}
+        \begin{figure}[h]
             \centering
             \begin{subfigure}[t]{0.5\textwidth}
                 \centering
-                \includegraphics[width=\columnwidth]{media/txco spectrum}
-                \caption{Spektrum des TXCO.}
-                \label{fig:txco_freq}
+                \includegraphics[width=\columnwidth]{media/TCXO spectrum}
+                \caption{Spektrum des TCXO.}
+                \label{fig:TCXO_freq}
             \end{subfigure}%
             \hfill%
             \begin{subfigure}[t]{0.5\textwidth}
                 \centering
-                \includegraphics[width=\columnwidth]{media/txco time}
-                \caption{Zeitverlauf des TXCO.}
-                \label{fig:txco_time}
+                \includegraphics[width=\columnwidth]{media/TCXO time}
+                \caption{Zeitverlauf des TCXO.}
+                \label{fig:TCXO_time}
             \end{subfigure}
             \caption{Messergebnisse des temperaturkontrollierten Kristalloszillators}
-            \label{fig:txco}
+            \label{fig:TCXO}
         \end{figure}
 
-        An der SMT-Debug-Buchse nach der PLL, Balun, Leistungsteiler und Verstärker können die Messergebnisse aus den Abbildungen \ref{fig:pll_time} und \ref{fig:pll_freq} entnommen werden. Im Zeitbereich ist eine Sinusschwingung mit einer Amplitude von \qty{250}{\milli\volt} und einem DC-Anteil von \qty{125}{\milli\volt} zu erkennen. Im Spektrum ist ein einzelner Peak bei \qty{1.5998}{\giga\hertz} mit \qty{-64.27}{dBm} zu erkennen. Das PLL-Lock-Signal ist aktiv, was darauf hinweist, dass die PLL korrekt arbeitet.
+        An der SMT-Debug-Buchse nach der PLL, Balun, Leistungsteiler und Verstärker können die Messergebnisse aus den Abbildungen \ref{fig:pll_freq} und \ref{fig:pll_time} entnommen werden. Im Zeitbereich ist eine Sinusschwingung mit einer Amplitude von \qty{250}{\milli\volt} und einem DC-Anteil von \qty{1.625}{\milli\volt} zu erkennen. Im Spektrum ist ein einzelner Peak bei \qty{1.5998}{\giga\hertz} mit \qty{-64.27}{dBm} zu erkennen. Das PLL-Lock-Signal ist aktiv, was ebenfalls darauf hinweist, dass die PLL korrekt arbeitet. Die Messung im Zeitbereich wurde direkt an den Pins des PLL-ICs durchgeführt.
 
-        \begin{figure}
+        \begin{figure}[]
             \centering
             \begin{subfigure}[t]{0.5\textwidth}
                 \centering
-                \includegraphics[width=\columnwidth]{media/pll spectrum}
+                \includegraphics[width=\columnwidth]{media/oscillator spectrum}
                 \caption{Spektrum der PLL.}
                 \label{fig:pll_freq}
             \end{subfigure}%
@@ -86,35 +95,57 @@
             \label{fig:pll}
         \end{figure}
 
+        Die Frequenzen des Oszillators und der PLL entsprechen also den Erwartungen. Außerdem werden unerwünschte Nebenprodukte der PLL hinreichend gefiltert.
+
     \subsection{Transmitter}
 
-        Um den Sendepfad zu testen, wurde der Signalgenerator auf \qty{2.45}{\giga\hertz} mit \qty{6.5}{\dBm} eingestellt. Am Tx-Out-Pin lässt sich das Spektrum in Abbildung \ref{fig:tx} ablesen. 
-        
-        Der Debug-Pin nach dem Leistungsverstärker zeigt ein Signal von \qty{-18}{\dBm} bei \qty{2.43}{\giga\hertz}. Das Spektrum des Senders ist in Abbildung \ref{fig:tx} dargestellt. Die Peak-Leistung von \qty{-18}{\dBm} liegt bei \qty{2.43}{\giga\hertz}.
+        Um den Sendepfad zu testen, wurde der Signalgenerator auf \qty{0.85}{\giga\hertz} mit \qty{6.5}{\dBm} eingestellt. Der Debug-Pin nach dem Mixer und Bandpass zeigt ein Signal von \qty{-10}{\dBm} bei \qty{2.511}{\giga\hertz} (siehe Abbildung \ref{fig:tx_debug}). Frequenzanteile der Durchschläge von \(f_{\text{LO}}\) und \(f_{\text{IF}}\) werden stark unterdrückt.
 
-        \begin{figure}[htbp]
+        Auch hier zeigt sich die hohe Diskrepanz zwischen tatsächlicher Leistung des Signalgenerators und gemessener Leistung nach wenigen Stufen im Signalpfad. Eine weitere Ursache für die hohe Messabweichung ist, dass die SMT-Messleitung sich nicht sicher befestigen ließ und von Hand gehalten werden musste. Leichte Druckunterschiede wirken sich dabei auf die Verbindung der Pins aus. 
+
+        Während der Debug-Punkt das Signal nach dem Mischer und Bandpass zeigt, kann am Tx-Out das Ergebnis des vollständiges Sendepfads gemessen werden. 
+
+        \begin{figure}
             \centering
-            \includegraphics[width=\imagewidthfactor\columnwidth]{media/transmitter out}
-            \caption{Spektrum des Transmitters.}
+            \begin{subfigure}[t]{0.5\textwidth}
+                \centering
+                \includegraphics[width=\columnwidth]{media/transmitter debug}
+                \caption{Spektrum nach dem Bandpass im Sendepfad.}
+                \label{fig:tx_debug}
+            \end{subfigure}%
+            \hfill%
+            \begin{subfigure}[t]{0.5\textwidth}
+                \centering
+                \includegraphics[width=\columnwidth]{media/transmitter out}
+                \caption{Spektrum des Transmitterausgangs.}
+                \label{fig:tx_out}
+            \end{subfigure}
+            \caption{Messergebnisse des Transmitters.}
             \label{fig:tx}
         \end{figure}
+        
+        
+        Am Tx-Out-Pin lässt sich das Spektrum in Abbildung \ref{fig:tx_out} ablesen. Die Peak-Leistung von \qty{-18}{\dBm} liegt bei \qty{2.43}{\giga\hertz}. Darüber hinaus sind Töne mit \qty{-35}{\dBm} bei \qty{0.7}{\giga\hertz}, \qty{-39}{\dBm} bei \qty{1.71}{\giga\hertz}, \qty{0.84}{\giga\hertz} mit \qty{-42}{\dBm} und \qty{1.58}{\giga\hertz} mit \qty{-46}{\dBm} zu erkennen. 
 
+\pagebreak[4]
         \subsubsection{Schwingen am Verstärker}
 
-            Auch ohne Eingangssignal und mit Ausgeschalteter PLL lässt sich am Debug-Pin des Sendepfades ein Ton bei \qty{2.42}{\giga\hertz} mit \qty{-9.545}{\dBm} messen. Da ein Ausschalten des \textit{PA Enable} Pins das Signal verschwinden lässt, ist von einem Schwingen des Verstärkers auszugehen. 
+            Auch ohne Eingangssignal an TX-In und mit ausgeschalteter PLL lässt sich am Debug-Pin des Sendepfades ein Ton bei \qty{2.42}{\giga\hertz} mit \qty{-9.545}{\dBm} messen (Abbildung~\ref{fig:pa}). Da ein Ausschalten des \textit{PA Enable} Pins das Signal verschwinden lässt, ist von einem Schwingen des Verstärkers auszugehen. 
 
-            \begin{figure}[htbp]
+            \begin{figure}[h]
                 \centering
-                \includegraphics[width=\imagewidthfactor\columnwidth]{media/amplifier}
+                \includegraphics[width=0.6\columnwidth]{media/amplifier}
                 \caption{Schwingung des Leistungsverstärker.}
                 \label{fig:pa}
             \end{figure}
 
     \subsection{Receiver}
 
-        Nachdem am RX-In-Pin ein Signal mit \qty{2.45}{\giga\hertz} und \qty{-12}{\dBm} eingespeist wurde, konnte am Debug-Pin des Receivers ein Signal von \qty{-48}{\dBm} bei \qty{2.45}{\giga\hertz} gemessen werden. Das Spektrum ist in Abbildung \ref{fig:rx_debug} dargestellt. Der Debug-Pin befindet sich in der Signalkette nach dem Bandpass und LNA, jedoch vor dem Mischer. 
+        Am RX-In-Pin wurde ein Signal mit \qty{2.45}{\giga\hertz} und \qty{-12}{\dBm} eingespeist. Da kein ADC angeschlossen wird, kann auf die Einschränkung der maximalen Eingangsleistung in \ref{subsec:receiver_freq} verzichtet werden. 
+        Stattdessen wird der maximale Wert aus der Simulation gewählt, bei dem der Leistungsbegrenzer noch nicht aktiv ist.
         
-        Da kein ADC angeschlossen wird, kann auf die Einschränkung in \ref{subsec:receiver_freq} verzichtet werden. 
+        Es konnte am Debug-Pin des Receivers ein Signal von \qty{-48}{\dBm} bei \qty{2.45}{\giga\hertz} gemessen werden. Der Debug-Pin befindet sich in der Signalkette nach dem Bandpass und LNA, jedoch vor dem Mischer. 
+        Es wird also die korrekte Signalfrequenz eingespeist; auch hier ist die Leistung sehr stark unter dem erwarteten Wert. Das Spektrum ist in Abbildung \ref{fig:rx_debug} dargestellt. 
 
         \begin{figure}
             \centering
@@ -131,8 +162,12 @@
                 \caption{Spectrum des Receivers.}
                 \label{fig:rx_freq}
             \end{subfigure}
-            \caption{Messergebnisse der Phasenregelschleife.}
+            \caption{Messergebnisse des Receivers.}
             \label{fig:rx}
         \end{figure}
 
-        Am Receiverausgang ist im erwarteten herunterkonvertierten Frequenzbereich kein relevantes Signal messbar (Abbildung \ref{fig:rx_freq}). Lediglich ein Peak mit \qty{-45}{\dBm} bei \qty{2.43}{\giga\hertz} ist zu erkennen.
+        Am Receiverausgang ist im erwarteten herunter konvertierten Frequenzbereich kein relevantes Signal messbar (Abbildung \ref{fig:rx_freq}). Lediglich ein Peak mit \qty{-45.62}{\dBm} bei \qty{2.453}{\giga\hertz} ist zu erkennen. Der Empfangspfad ist somit nicht funktionsfähig. Sobald der Bandpass aus dem Lieferrückstand eingetroffen ist, kann der Empfänger erneut getestet werden.
+        Da dieser Peak nahe der eingespeisten HF-Frequenz und nicht bei der erwarteten Zwischenfrequenz von \qty{850}{\mega\hertz} liegt, ist keine erfolgreiche Heruntermischung erkennbar. Aus dieser Messung allein lässt sich die Ursache jedoch nicht eindeutig bestimmen.
+
+        % \missing
+        % TODO: Warum kein signal bei 850 mhz zu erkennen?

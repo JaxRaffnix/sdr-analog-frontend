@@ -42,6 +42,8 @@
 \usepackage[nopatch=footnote]{microtype}    
 \UseMicrotypeSet[protrusion]{basicmath}
 
+\usepackage{fontawesome7}   % small icons
+% \faStyle{solid|regular}
 
 %___________________________________________________________________
 % Language
@@ -138,6 +140,10 @@
 % -> Always explicitly set the image width locally using:
 %    [width=\imagewidthfactor\columnwidth]
 %    This forces LaTeX to recalculate the width based on the current context.
+% -> this preamble already defines a default placement of [htbp]. Only adjust it
+%    lcoally to fit your desired layout.
+% -> don't use [H] for placements. This is against the idea of a floating object.
+%    Instead, use the fixedfigure environment
 %
 % -> Do not specify a local height. The global \imagemaxheight and 
 %    'keepaspectratio' settings remain active, so letting the height adjust 
@@ -145,7 +151,6 @@
 
 % Target width factor relative to the current \columnwidth
 \newcommand{\imagewidthfactor}{0.5} 
-\newcommand{\imagemaxwidthfactor}{1}
 
 % upper bound for image heigths.
 \newcommand{\imagemaxheight}{0.7\textheight}
@@ -172,6 +177,14 @@
 \floatplacement{table}{htbp}
 
 % \usepackage[section]{placeins}          % prevent floats from moving to other sections
+
+\newenvironment{fixedfigure}{
+    \begin{center}
+    \addvspace{0.5\intextsep}
+}{
+    \addvspace{0.5\intextsep}
+    \end{center}
+}
 
 
 %___________________________________________________________________
@@ -247,30 +260,21 @@
 %___________________________________________________________________
 % Custom Commands
 
-\newenvironment{fixedfigure}{
-    \begin{center}
-    \addvspace{0.5\intextsep}
-}{
-    \addvspace{0.5\intextsep}
-    \end{center}
-}
-
 \newcommand{\imagesource}[1]{\par\footnotesize Quelle:~#1}   	%   Quellen für Bilder
 \newcommand{\imagelegend}[1]{\par\footnotesize Legende:~#1}
 
 \newcommand{\missing}{%
     \textcolor{coloryellow}{MISSING}%
-    \PackageWarning{JHstyle}{You used the 'missing' macro at this line. Remove it before finalising document}%
+    \PackageWarning{JHstyle}{You used the 'missing' macro at this line. Remove it before finalising document.}%
 }
 \newcommand{\improve}{%
     \textcolor{coloryellow}{IMPROVE}%
-    \PackageWarning{JHstyle}{You used the 'improve' macro at this line. Remove it before finalising document}%
+    \PackageWarning{JHstyle}{You used the 'improve' macro at this line. Remove it before finalising document.}%
 }
 
 \newcommand{\shadowsection}[1]{%
 	\refstepcounter{section}
 	\addcontentsline{toc}{section}{\protect\numberline{\thesection}{#1}}
-    % \chaptermark{#1}%
     \sectionmark{#1}%
 }
 \newcommand{\shadowchapter}[1]{%
