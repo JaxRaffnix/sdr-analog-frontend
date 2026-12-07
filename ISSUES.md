@@ -17,4 +17,4 @@
 - **Fragen:** Sollte der Power Limiter direkt zu Beginn liegen, um meine Komponenten ebenfalls zu schützen? Mit den maximal 6 dB am Ausgang des Limiters und 15 dB Verstärkung meiner Platine, kann der ADC aber wieder Schaden nehmen. Einen Limiter mit exakt passenden Wert zu finden, der sowohl meine Komponenten als auch den ADC schützt, ist sehr schwierig.
 
 ## 5. Thermal Vias
-- **Fragen:** Wie werden thermal vias in KiCad platziert? Irgendwie stimmen die Erklärungen nicht mit der vorhandenen PCB überein.
+- **Fragen:** Wie werden thermal vias in KiCad platziert? Für das BGA werden vias im GND pad benötigt, doch Aisler kann keine vias in pad herstellen.

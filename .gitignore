@@ -1,5 +1,12 @@
+# temp files
 ~*.docx
 ~*.xlsx
 *.tmp*
 
+# IDE
 .vscode/
+
+# Python
+.venv/
+__pycache__/
+__marimo__/

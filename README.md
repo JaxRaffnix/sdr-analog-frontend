@@ -39,8 +39,7 @@ Because most components don't have freely available SPICE models, a full circuit
 A more exhaustive documentation can be found in the [simulation README](simulation/README.md). You can run the simulation with these commands from your terminal:
 
 ```bash
-cd simulation
-uv run marimo run power.py
+uv run marimo run simulation/power.py
 ```
 
 After running the commands, a [marimo](https://marimo.io/) notebook will open in your browser. You can adjust the frequencies and power levels at the different input ports and see the signal propagation through the stages. Device checks will inform you dynamically if the safe operating area has been left.
@@ -64,8 +63,7 @@ The [ADF4351](https://www.analog.com/en/products/adf4351.html) must be configure
 There is a small helper tool to help find the correct register values for the PLL:
 
 ```bash
-cd "spi interface"
-py ".\spi interface\adf4351_wordgen.py"
+uv run "spi_interface/generate_register_words.py"
 ```
 
 The parameters for the scipt and a more comprehensicve description of the SPI interface can be found in the [spi interface README](<spi interface/README.md>).
