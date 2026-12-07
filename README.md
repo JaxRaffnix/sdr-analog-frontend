@@ -6,7 +6,7 @@ This project has completed its concept, validation, design, and simulation phase
 
 Simulation estimates a transmitter output of 0.51 to 25.51 dBm, depending on the DAC output power setting of the RFSoC. For a -20 dBm receiver input, it predicts -3.11 dBm at the ADC and an SNR of 68.45 dB. A limiter protects the ADC from excessive input power. The PCB has been designed to not exceed the safe operating area of the RFSoC, even if the input power is higher than expected. 
 
-The [German project report](bericht/build/main.pdf) documents the requirements, design decisions, simulation, measurements, and lessons learned.
+The [German project report](report/build/report.pdf) documents the requirements, design decisions, simulation, measurements, and lessons learned.
 
 ## Design
 
@@ -79,6 +79,6 @@ A 5 V barrel jack supplies the PCB. The simulation estimates a peak draw of abou
 > [!Important]
 > the IF bandpass filter for the receiver path is still in backorderbaclorder as of 2026-11-01.
 
-The PLL lock and 1.6 GHz oscillator output were verified. Transmitter frequency conversion was observed, but measured power levels differed substantially from simulation and the power amplifier showed self-oscillation. The receiver produced no usable 850 MHz output; the report notes that its IF bandpass filter was backordered during testing, so the path could not be fully evaluated. See the [measurement report](bericht/build/main.pdf) for details.
+The PLL lock and 1.6 GHz oscillator output were verified. Transmitter frequency conversion was observed, but measured power levels differed substantially from simulation and the power amplifier showed self-oscillation. The receiver produced no usable 850 MHz output; the report notes that its IF bandpass filter was backordered during testing, so the path could not be fully evaluated. See the [measurement report](report/build/report.pdf) for details.
 
 ![transmitter output](<measurements/images/transmitter out.jpg>)
