@@ -1,3 +1,5 @@
+\makeatletter
+
 %___________________________________________________________________
 % Check LuaLaTeX Compiler
 
@@ -8,12 +10,46 @@
     \PackageError{preamble}{This template is only compatible with LuaLaTeX. Please change your compiler.}{}
 \fi
 
+%___________________________________________________________________
+% Check Document Class
+
+\newif\if@supportedclass
+\@supportedclassfalse
+\@for\@cls:=beamer,scrreport,scrbook,scrartcl\do{%
+  \@ifclassloaded{\@cls}{\@supportedclasstrue}{}%
+}
+\if@supportedclass\else
+  \PackageError{preamble}{This template only works with beamer or one of the KOMA-Script classes (scrreport, scrbook, scrartcl)}{}%
+\fi
+
 
 %___________________________________________________________________
 % Fonts and Symbols
 
-\usepackage{amssymb, amsmath, mathtools, amsfonts} % must be loaded before unicode-math
-\usepackage{unicode-math}
+\usepackage{amssymb, mathtools, amsfonts} % must be loaded before unicode-math
+
+\@ifclassloaded{beamer}{}{
+    \usepackage{amsmath}
+
+    % unicode-math clashes with beamer, because it resets the math font from fira sans
+    \usepackage[
+        warnings-off = mathtools-colon,
+        warnings-off = mathtools-overbracket,
+    ]{unicode-math}
+
+    \IfFontExistsTF{Libertinus Serif}{%
+        \setmainfont{Libertinus Serif}
+        \setmonofont[Scale=MatchLowercase]{Libertinus Mono}% or JetBrains Mono, Fira Code
+        \setsansfont[Scale=MatchLowercase]{Libertinus Sans}        
+
+        \setmathfont[    % load font in math mode, macro provided by unicode math
+            Scale=MatchLowercase, % scale font to serif lowercase letter
+            BoldFont=*  % use the same font for bold math
+        ]{libertinusmath-regular.otf}   % must point to .otf file
+    }{
+        \PackageWarning{preamble}{falling back to default fonts. Consider adding 'Libertinus Serif' to your system fonts (e.g. https://github.com/alerque/libertinus).}
+    }
+}
 
 \defaultfontfeatures{
     Scale=MatchLowercase,   % scale font to serif lowercase letter
@@ -21,21 +57,7 @@
     Kerning=On              % replace sequences (fi) with a single glyph
 }
 
-\IfFontExistsTF{Libertinus Serif}{%
-    \setmainfont{Libertinus Serif}
-    \setmonofont[Scale=MatchLowercase]{Libertinus Mono}% or JetBrains Mono, Fira Code
-    \setsansfont[Scale=MatchLowercase]{Libertinus Sans}        
-    \setmathfont[    % load font in math mode, macro provided by unicode math
-        Scale=MatchLowercase, % scale font to serif lowercase letter
-        BoldFont=*  % use the same font for bold math
-    ]{libertinusmath-regular.otf}   % must point to .otf file
-}{
-    \PackageWarning{preamble}{falling back to default fonts. Consider adding 'Libertinus Serif' to your system fonts (e.g. https://github.com/alerque/libertinus).}
-    % fallback to default fonts
-}
-
-
-\usepackage[dvipsnames]{xcolor}   % must be loaded before luacolor
+\@ifclassloaded{beamer}{}{\usepackage[dvipsnames]{xcolor}}  % must be loaded before luacolor
 \usepackage{luacolor}   % color with Luatex attributes
 \usepackage[soul]{lua-ul}      % more text markup options with soul
 
@@ -54,25 +76,13 @@
 
 
 %___________________________________________________________________
-% Citation and Bibliography
-
-\usepackage[
-  backend=biber,              
-  style=ieee,                 
-]{biblatex}  
-\addbibresource{sources.bib}
-
-\usepackage[
-    autostyle=true,
-    german=quotes
-]{csquotes}                             % quote environment
-\MakeOuterQuote{"}                         % make " active for csquotes
-
-
-%___________________________________________________________________
 % Additional Packages
 
-\usepackage{scrhack}   % common fixes for KOMA and other packages
+\@ifclassloaded{beamer}{
+    \usepackage{appendixnumberbeamer}
+}{
+    \usepackage{scrhack} % common fixes for KOMA and other packages   
+} 
 
 \usepackage{booktabs}                               % better table vlines
 \usepackage{tabularx}                               % tables with pagewidth
@@ -117,6 +127,8 @@
 \usepackage{pdfpages}
 
 \usepackage{pdflscape}
+
+\usepackage{animate}
 
 
 %___________________________________________________________________
@@ -170,7 +182,7 @@
     width=\imagewidthfactor\columnwidth,
 }
 
-\graphicspath{{media/}}  
+\usepackage{adjustbox} % allows to clip and trim images
 
 \usepackage{float}              % set default figure placements
 \floatplacement{figure}{htbp}
@@ -215,20 +227,36 @@
 
 
 %___________________________________________________________________
+% Citation and Bibliography
+
+\usepackage[
+  backend=biber,              
+  style=ieee,                 
+]{biblatex}  
+
+\usepackage[
+    autostyle=true,
+    german=quotes
+]{csquotes}                             % quote environment, must be after minted
+\MakeOuterQuote{"}                         % make " active for csquotes
+
+
+%___________________________________________________________________
 % Page Layout
 
 \usepackage{flushend}                   % balance columns on last page in twocolumn mode
-
-\KOMAoptions{
-    toc     =   listof,                                     % add table of figures in 
-    % headsepline=true,                               % switch header rule
-    numbers =   noendperiod,
-}
-
 \flushbottom      
 
-\usepackage[draft=false]{scrlayer-scrpage} % disable scrlayer rulers in draft mode
-\automark[section]{chapter}
+\@ifclassloaded{beamer}{}{
+    \KOMAoptions{
+        toc     =   listof,                                     % add table of figures in 
+        % headsepline=true,                               % switch header rule
+        numbers =   noendperiod,
+    }
+
+    \usepackage[draft=false]{scrlayer-scrpage} % disable scrlayer rulers in draft mode
+    \automark[section]{chapter}
+}
 
 
 %___________________________________________________________________
@@ -236,22 +264,30 @@
 
 \usepackage[open]{bookmark}         % fixes bookmarks in pdf when using hyperref
 \usepackage{xurl}                                 % better url line breaks, must be loaded before hyperref
-\usepackage{hyperref}
+\@ifclassloaded{beamer}{}{\usepackage{hyperref}}
 
-\hypersetup{
+\hypersetup{    % Keep link colors visually calm.
     bookmarksnumbered=true,
     bookmarksopen=true,
     pdfpagemode=UseOutlines,
     breaklinks=true,
     colorlinks=true,
-    % Keep link colors visually calm.
-    linkcolor=colorblue,
     urlcolor=colorblue,
     anchorcolor=colorblue,
     menucolor=colorblue,
     runcolor=colorblue,
     citecolor=colorgreen,
     filecolor=magenta,      
+}
+
+\@ifclassloaded{beamer}{
+    \hypersetup{
+        linkcolor=.,
+    }
+}{
+    \hypersetup{
+        linkcolor=colorblue,
+    }
 }
 
 \urlstyle{same} % default font for urls
@@ -283,3 +319,5 @@
     \chaptermark{#1}%
     \sectionmark{}%
 }
+
+\makeatother

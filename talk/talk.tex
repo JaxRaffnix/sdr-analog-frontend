@@ -1,0 +1,83 @@
+%___________________________________________________________________
+% Load Class
+% beamer will auto load: hyperref, color, xcolor, amsmath
+% beamer uses 'frame' environment for slides. There are 2 relevant optional arguments:
+%   - 'fragile' allows verbatim text (e.g. code) in the frame
+%   - 'allowframebreaks' allows the frame to break across multiple slides 
+
+
+\RequirePackage{xurl}  % better url line breaks, % must be loaded before hyperref
+
+\documentclass[
+    10pt, 
+    aspectratio=169,
+    xcolor={dvipsnames}
+]{beamer}
+
+\usetheme[]{metropolis}     % beamer style
+
+\input{../preamble}              % load preamble
+
+\addbibresource{../sources.bib}
+
+\graphicspath{{media/}}  
+
+
+%___________________________________________________________________
+% Title Page
+
+\title{SDR Analog Frontend für Breitbandsignale bei}
+
+
+% \subtitle{\qty{2.5}{\giga\hertz}}^1
+
+\date{\today}
+
+\author{Jan Hoegen}
+
+\institute{
+    Hochschule Karlsruhe\\
+    University of Applied Sciences
+}
+
+% \titlegraphic{\hfil\includesvg[height=1.5cm]{media/hka_logo}}
+
+% \setbeamertemplate{frame footer}{Jan Hoegen}
+
+\hypersetup{
+    pdftitle={SDR Analog Frontend},
+    pdfauthor=Jan Hoegen,
+}
+
+
+%___________________________________________________________________
+% Front Matter
+
+\begin{document}
+
+\maketitle
+
+\begin{frame}{Inhaltsverzeichnis}
+    \setbeamertemplate{section in toc}[sections numbered]
+    \tableofcontents[hideallsubsections]
+\end{frame}
+
+
+%___________________________________________________________________
+% Main Matter
+
+\input{chapters/chapter1.tex}
+\input{chapters/chapter2.tex}
+\input{chapters/chapter3.tex}
+\input{chapters/chapter4.tex}
+
+
+%___________________________________________________________________
+% Back Matter
+
+\appendix   % switches to heading letter numbering
+
+\input{chapters/appendix.tex}
+
+
+\end{document}

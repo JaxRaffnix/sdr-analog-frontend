@@ -1,0 +1,27 @@
+\section{Einleitung \& Zielsetzung}
+\begin{frame}{Einleitung \& Zielsetzung}
+
+\begin{block}{Ziel}
+    \begin{itemize}
+        \item Beliebige Signale erzeugen und ausgeben.
+        \item  Bewertung im Zeitbereich (Oszilloskop) und Frequenzbereich (FFT).
+    \end{itemize}
+\end{block}
+    
+
+\begin{block}{Hardware}
+    \begin{itemize}
+        \item FM4 S6E2CCA-Mikrocontroller
+        \item 12-Bit Digital-Analog-Wandler (DAC)
+    \end{itemize}
+\end{block}
+
+\vfill
+Untersuchung von 3 Parametern:
+\begin{description}[Berechnungsart:] % Sorgt für bündige Ausrichtung
+    \item[Berechnungsart] Echtzeitberechnung vs. Lookup-Tabelle
+    \item[Abtastfrequenz] \qty{8}{\kilo\hertz} vs. \qty{48}{\kilo\hertz}
+    \item[Signalart] Sinus-, Impuls- und Rechtecksignale
+\end{description} 
+
+\end{frame}
