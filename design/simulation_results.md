@@ -184,9 +184,9 @@ These values are a snapshot of the default marimo cell outputs. Changing any sli
 ## Simulation Results
 
 ### Local Oscillator
-The LO frequency is calculated to support down-conversion of the RF signal ($f_{RF} = 2.45 \text{ GHz}$) to an IF signal ($f_{IF} = 0.95 \text{ GHz}$) with a bandwidth ($f_b = 500 \text{ MHz}$):
+The LO frequency is calculated to support down-conversion of the RF signal ($f_{\text{RF}} = 2.45 \text{ GHz}$) to an IF signal ($f_{\text{IF}} = 0.95 \text{ GHz}$) with a bandwidth ($f_b = 500 \text{ MHz}$):
 
-$$f_{LO} = f_{RF} - f_{IF} = 1.5 \text{ GHz}$$
+$$f_{\text{LO}} = f_{\text{RF}} - f_{\text{IF}} = 1.5 \text{ GHz}$$
 
 *   **Operating Range:** The PLL is stable with an output power between 0.4 dBm and 3.3 dBm.
 *   **Mixer Requirement:** This configuration ensures the required 7 dBm LO input power is achieved at the mixer port.

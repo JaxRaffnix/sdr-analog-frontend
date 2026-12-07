@@ -4,31 +4,31 @@ A software defined radio (SDR) can be used to implement a wide range of radio ap
 
 This project has completed its concept, validation, design, and simulation phase. The PCB has been ordered, assembled, and tested. Sadly, not all results are up to the expectations. More details can be found below.
 
-Simulation estimates a transmitter output of 0.51 to 25.51 dBm. For a -20 dBm receiver input, it predicts -3.11 dBm at the ADC and an SNR of 68.45 dB. A limiter protects the ADC from excessive input power. The PCB has been designed to not exceed the safe operating area of the RFSoC, even if the input power is higher than expected. 
+Simulation estimates a transmitter output of 0.51 to 25.51 dBm, depending on the DAC output power setting of the RFSoC. For a -20 dBm receiver input, it predicts -3.11 dBm at the ADC and an SNR of 68.45 dB. A limiter protects the ADC from excessive input power. The PCB has been designed to not exceed the safe operating area of the RFSoC, even if the input power is higher than expected. 
 
 The [German project report](bericht/build/main.pdf) documents the requirements, design decisions, simulation, measurements, and lessons learned.
 
 ## Design
 
-The following graphic shows the block diagram of the design. The fundamental idea is to mix the low frequency signal $f_{IF}$ with a local oscillator $f_{LO}$ to the desired frequency $f_{RF}$:
+The following graphic shows the block diagram of the design. The fundamental idea is to mix the low frequency signal $f_{\text{IF}}$ from the SDR with a local oscillator $f_{\text{LO}}$ to the desired frequency $f_{\text{RF}}$:
 
-$$ f_{RF} = f_{IF} \pm f_{LO} $$
+$$ f_{\text{RF}} = f_{\text{IF}} \pm f_{\text{LO}} $$
 
-Then a filter is applied to remove the unwanted subtraction result. The summed result is amplified and sent to the Tx-output. For the receiver path, the same mixer is used to down convert the high frequency signal $f_{RF}$ to the intermediate frequency $f_{IF}$:
+Then a filter is applied to remove the unwanted subtraction result. The summed result is amplified and sent to the Tx-output. For the receiver path, the same mixer is used to down convert the high frequency signal $f_{\text{RF}}$ to the intermediate frequency $f_{\text{IF}}$:
 
-$$f_{IF} = |f_{RF} - f_{LO}|$$
+$$f_{\text{IF}} = |f_{\text{RF}} - f_{\text{LO}}|$$
 
 Bandpassfilters and amplifiers are used to increase the signal strength and remove unwanted signals from input antenna or from non-ideal behavior of the components.
 
-The oscillator signal is created at 1.6 GHz by an [ADF4351 PLL](https://www.analog.com/en/products/adf4351.html). Its output is filtered, split between both signal paths, and amplified. A 26 MHz temperature-compensated crystal oscillator (TCXO) provides the reference clock.
+The oscillator signal is created at 1.6 GHz by an [ADF4351 PLL](https://www.analog.com/en/products/adf4351.html). Its output is filtered, split between both signal paths, and amplified. A 26 MHz temperature-compensated crystal oscillator (TCXO) provides the reference clock to the PLL.
 
 ![block diagram of the analog frontend](<design/block diagram.png>)
 
-If you want to know more details about the requirements, design process, calculations, and choices made during the process, it is recommended to check out the files in the folder [design](design)
+If you want to know more details about the requirements, design process, calculations, and choices made during the process, it is recommended to check out the files in the [design](design) folder. 
 
 ## PCB
 
-The PCB has been created in KiCad Version 2026-02-06. The folder [pcb/rev_a](pcb/rev_a) contains the source files, the relevant schematic, layout, BOM are located in [pcb/documents](pcb/documents).
+The PCB has been created in KiCad Version 2026-02-06. The folder [pcb/rev_a](pcb/rev_a) contains the source files. Schematic, layout, BOM are located in [pcb/documents](pcb/documents).
 
 ![3d render of the PCB](<pcb/documents/3d render.png>)
 
@@ -43,7 +43,7 @@ cd simulation
 uv run marimo run power.py
 ```
 
-Now, a [marimo](https://marimo.io/) notebook will open in your browser. You can adjust the frequencies and power levels at the different input ports and see the signal propagation through the stages. Device checks will inform you dynamically if the safe operating area has been left.
+After running the commands, a [marimo](https://marimo.io/) notebook will open in your browser. You can adjust the frequencies and power levels at the different input ports and see the signal propagation through the stages. Device checks will inform you dynamically if the safe operating area has been left.
 
 ### Results
 
@@ -61,26 +61,16 @@ The [ADF4351](https://www.analog.com/en/products/adf4351.html) must be configure
 - Data
 - MUXOUT
 
-The following settings are required to run the PLL correctly, check the [spi interface README](<spi interface/README.md>) for details:
-
-- $D = 1$
-- $R = 1$
-- $T = 1$
-- $INT = 123$
-- $FRAC = 1$
-- $MOD = 13$
-- $P_{out} = 2$ dBm
-- Phase Detector: positive
-- charge pump current: 2.5 mA
-
-There is a small helper tool to help find the correct register values:
+There is a small helper tool to help find the correct register values for the PLL:
 
 ```bash
 cd "spi interface"
 py ".\spi interface\adf4351_wordgen.py"
 ```
 
-An external SPI master is required to configure the PLL. Any microcontroller can be used, as long as it has an SPI interface. The development board [FRDM-MCXN236](https://www.nxp.com/design/design-center/development-boards-and-designs/FRDM-MCXN236) was used with this custom [firmware](https://github.com/JaxRaffnix/lpspi-master).
+The parameters for the scipt and a more comprehensicve description of the SPI interface can be found in the [spi interface README](<spi interface/README.md>).
+
+To write the register values, an external SPI master is required. Any microcontroller can be used, as long as it has an SPI interface. The development board [FRDM-MCXN236](https://www.nxp.com/design/design-center/development-boards-and-designs/FRDM-MCXN236) was used with this custom [firmware](https://github.com/JaxRaffnix/lpspi-master).
 
 ## Measurements
 
@@ -90,3 +80,5 @@ A 5 V barrel jack supplies the PCB. The simulation estimates a peak draw of abou
 > the IF bandpass filter for the receiver path is still in backorderbaclorder as of 2026-11-01.
 
 The PLL lock and 1.6 GHz oscillator output were verified. Transmitter frequency conversion was observed, but measured power levels differed substantially from simulation and the power amplifier showed self-oscillation. The receiver produced no usable 850 MHz output; the report notes that its IF bandpass filter was backordered during testing, so the path could not be fully evaluated. See the [measurement report](bericht/build/main.pdf) for details.
+
+![transmitter output](<measurements/images/transmitter out.jpg>)
