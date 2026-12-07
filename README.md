@@ -61,7 +61,7 @@ The [ADF4351](https://www.analog.com/en/products/adf4351.html) must be configure
 - Data
 - MUXOUT
 
-The following settings are required to run the PLL correctly:
+The following settings are required to run the PLL correctly, check the [spi interface README](<spi interface/README.md>) for details:
 
 - $D = 1$
 - $R = 1$
@@ -72,6 +72,13 @@ The following settings are required to run the PLL correctly:
 - $P_{out} = 2$ dBm
 - Phase Detector: positive
 - charge pump current: 2.5 mA
+
+There is a small helper tool to help find the correct register values:
+
+```bash
+cd "spi interface"
+py ".\spi interface\adf4351_wordgen.py"
+```
 
 An external SPI master is required to configure the PLL. Any microcontroller can be used, as long as it has an SPI interface. The development board [FRDM-MCXN236](https://www.nxp.com/design/design-center/development-boards-and-designs/FRDM-MCXN236) was used with this custom [firmware](https://github.com/JaxRaffnix/lpspi-master).
 
