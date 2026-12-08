@@ -1,3 +1,7 @@
+# additional minted temp files
+
+*.minted
+
 # build folder
 build/*
 !build/talk.pdf

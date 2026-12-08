@@ -59,7 +59,7 @@ def _(mo):
 @app.cell
 def _(mo):
     ox_freq_hz = mo.ui.slider(start=35e6, stop=4400e6, step=10e6, value=1600e6, label="PLL Freq (Hz)", show_value=True)
-    ox_power = mo.ui.slider(start=-4.0, stop=5.0, step=0.1, value=1.0, label="PLL Power (dBm)", show_value=True)
+    ox_power = mo.ui.slider(start=-4.0, stop=5.0, step=0.1, value=2.0, label="PLL Power (dBm)", show_value=True)
 
     mo.vstack([ox_freq_hz, ox_power])
     return ox_freq_hz, ox_power

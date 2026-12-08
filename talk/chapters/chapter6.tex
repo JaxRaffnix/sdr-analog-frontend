@@ -1,0 +1,69 @@
+\section{Ergebnisse}
+
+%___________________________________________________________________
+\begin{frame}{IO und Power}
+    \begin{itemize}
+        \item Mit den Eingängen kann die Platine gesteuert werden
+        \item Die Ausgänge zeigen korrekte Signal
+        \item SPI-Schnittstelle funktioniert
+        \item Die Versorgungsspannung ist stabil, Linearregler arbeitet wie erwartet.
+    \end{itemize}
+
+    \begin{itemize}
+        \item Maximal 1 A Stromaufnahme, ICs bleiben im erlaubten Arbeitsbereich
+    \end{itemize}
+\end{frame}
+
+%___________________________________________________________________
+\begin{frame}{Leistungspegel}%
+    Frequenzverhalten ist korrekt, Leistungspegel entsprechen jedoch nicht den Erwartungen.
+
+    Mögliche Ursachen
+    \begin{enumerate}
+        \item Ungenaue Verbindung an den SMT-Pins
+        \item Fehlende Kalibrierung der Messgeräte
+        \item Prozessschwankungen beim PCB-Hersteller
+        \item Ungeignetes Substrat für Hochfrequenzanwendungen
+        \item Hersteller gibt \(w=\qty{295}{\micro\meter}\) für Microstrips an, doch
+    \end{enumerate}
+    \begin{align}
+            w &= d \cdot \frac{8e^A}{e^{2A} - 2} = \\
+            A &= \frac{Z_0}{60} \sqrt{\frac{\epsilon_r + 1}{2}} + \frac{\epsilon_r - 1}{\epsilon_r + 1} \left(0.23 + \frac{0.11}{\epsilon_r}\right) = 
+    \end{align}
+    mit \(\epsilon_r = 4.3\), \(d = \qty{35}{\micro\meter}\), \(Z_0 = \qty{50}{\ohm}\)
+\end{frame}
+
+
+%___________________________________________________________________
+\begin{frame}{Oszillator}%
+    \centering%
+    \includegraphics[width = \columnwidth]{../measurements/images/pll spectrum}%
+    \captionof{figure}{Gemessenes Spektrum der Oszillatorstufe.}
+\end{frame}
+
+
+%___________________________________________________________________
+\begin{frame}{Receiver}%
+    \centering%
+    \includegraphics[width = \columnwidth]{../measurements/images/receiver debug}%
+    \captionof{figure}{Spektrum am Debugpin des Receivers.}
+\end{frame}
+
+
+%___________________________________________________________________
+\begin{frame}{Transmitter}
+    \begin{columns}[T, totalwidth=\textwidth]
+        \centering
+        \begin{column}{0.399\textwidth}
+            \centering
+            \includegraphics[width=\columnwidth]{../measurements/images/transmitter out}
+            \captionof{figure}{Messergebnis am Transmitterausgang.}
+        \end{column}%
+        \hfill%
+        \begin{column}{0.601\textwidth}
+            \centering
+            \includegraphics[width=\columnwidth]{../simulation/results/transmitter freq} 
+            \captionof{figure}{Simulation des Transmitters.}
+        \end{column}
+    \end{columns}
+\end{frame}

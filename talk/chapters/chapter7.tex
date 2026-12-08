@@ -1,0 +1,23 @@
+\section{Fazit}
+
+%___________________________________________________________________
+\begin{frame}{Vergleich zu den Anforderungen}
+    \centering
+    \footnotesize
+    \begin{tabularx}{\columnwidth}{LLr}
+        \toprule
+        Anforderung & Ergebnis & Beurteilung \\ \midrule
+        Tx \qty{2.45}{\giga\hertz} & \qty{2.45}{\giga\hertz} &  \faCircleCheck \\
+        Rx \qty{0.85}{\giga\hertz} & IF Bandpass ist im Lieferrückstand &  \faCircleQuestion \\
+        \(B = \qty{100}{\mega\hertz}\) & Passend dimensionierte Filter & \faCircleCheck \\
+        RFSoC nicht überlasten & Power-Clipping implementiert & \faCircleCheck \\
+        Kein externes Gerät zum Steuern notwendig & SPI-Schnittstelle notwendig & \faCircleXmark \\
+        Ausgangsleistung steuerbar & nur über DAC oder PLL möglich & \faCircleExclamation \\
+        \(\text{SNR} \geq \qty{80}{\decibel}\) & erwartet \qty{68.45}{\dB} bei \qty{-20}{\dBm} Eingang & \faCircleXmark \\
+        GPIO Pins und manuells Überbrücken & Pinheader mit Jumpern &  \faCircleCheck \\
+        Versionierung auf HKA-Instanz & \url{git.ieem-ka.de/Jax/sdr-analog-frontend} & \faCircleCheck \\
+        Kosten \(\leq\) \qty{500}{\euro}& \qty{577.07}{\euro} & \faCircleXmark \\
+        \bottomrule
+    \end{tabularx}
+    \captionof{table}{Vergleich zu den Anforderungen.}
+\end{frame}
