@@ -6,3 +6,61 @@
     \includegraphics[width = \columnwidth]{../design/block diagram}%
     \captionof{figure}{Blockdiagramm des Systems.}
 \end{frame}
+
+
+%___________________________________________________________________
+\begin{frame}{Mischer}
+    Hochkonvertierer: \(f_{\text{RF}} = f_{\text{LO}} \pm f_{\text{IF}}\)
+
+    Runterkonvertierer: \(f_{\text{IF}} = \left| f_{\text{RF}} - f_{\text{LO}} \right|\) 
+
+    Oszillator: \(f_{\text{LO}} = \qty{1.6}{\giga\hertz}\)
+\end{frame}
+
+\begin{frame}{Leistungsanpassung}
+    Verstärker: \(P_{\text{out,dBm}}(f) = P_{\text{in,dBm}}(f) + G_{\text{dB}}(f)\)
+
+    Filter: \(P_{\mathrm{out,dBm}}(f) = P_{\mathrm{in,dBm}}(f) - A_{\text{dB}}(f)\)
+
+    IM3:
+    \begin{align}
+        f_{\mathrm{IM3},1} &= \left|2f_1-f_2\right|, &
+        P_{\mathrm{IM3},1} &= 2P_1+P_2-2\,\text{OIP3}, \\
+        f_{\mathrm{IM3},2} &= \left|2f_2-f_1\right|, &
+        P_{\mathrm{IM3},2} &= 2P_2+P_1-2\,\text{OIP3}.
+    \end{align}
+\end{frame}
+
+\begin{frame}{DAC und ADC}
+    DAC: \(H_{\mathrm{sinc}}(f) = \frac{\sin\!\left(\pi\frac{f}{f_s}\right)}{\pi\frac{f}{f_s}}.\)
+
+    ADC: \(f_N = \frac{f_s}{2}\) 
+\end{frame}
+
+\begin{frame}{PLL}
+    \begin{align}
+        f_{\mathrm{spur}} &= f_0 \pm n f_{\mathrm{PFD}}, &
+        P_{\mathrm{spur}} &= P_0 - L_{\mathrm{spur}}, \qquad n \in \mathbb{N}.
+    \end{align}
+    
+\end{frame}
+
+%___________________________________________________________________
+\begin{frame}{Rauschen}
+
+    ADC: \(\mathrm{SNR}_{\mathrm{quant}} \approx 6{,}02N + 1{,}76\ \si{\deci\bel}.\)
+
+    Referenzrauschen: \(P_{\text{ref}} = \qty{-174}{\dBm\per\hertz}\)
+
+    \(P_n = P_{\text{ref}} + 10 \cdot \log_{10}(B)\)
+
+    \(\text{SNR} = P_{\text{in}} - P_n\)
+
+    \begin{align}
+        P_{n, out} = G \cdot P_{n, in} + G(F-1) \cdot P_{ref}.
+    \end{align}
+
+    Dabei sind \(F\) und \(G\) die linearen Größen der Rauschzahl und des Gains
+
+
+\end{frame}

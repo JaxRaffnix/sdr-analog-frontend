@@ -5,5 +5,24 @@
 \begin{frame}{Inbetriebnahme}
 
     \includegraphics[width=\columnwidth]{../measurements/images/messaufbau}
+
+    mit SPI-Interface, Dev board und Word register
+
+    ggf. live demo word generator
     
+\end{frame}
+
+\begin{frame}[fragile]{Live Simulation}
+    \begin{minted}{bash}
+        uv run generate_register_words.py --output-frequency-ghz 1.6 --reference-frequency-mhz 26 --output-power-dbm 2
+    \end{minted}
+    \begin{center}
+        \hyperlink{sec:ergebnisse}{\beamerskipbutton{Skip Backup Slides}}
+    \end{center}
+\end{frame}
+
+\begin{frame}{Terminal Output}%
+    \centering%
+    \includegraphics[width = \columnwidth]{media/register_values}%
+    \captionof{figure}{Terminaloutput des Skripts.}
 \end{frame}

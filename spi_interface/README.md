@@ -52,7 +52,7 @@ For the target frequency $f_{\text{out}} = 1.6$ GHz and a reference frequency $f
 This helper script transforms the parameters into the 6 register values that must be sent to the ADF4351 via SPI. Invoke it by running this inside the [spi interface](.) folder:
 
 ```bash
-py ".\adf4351_wordgen.py"
+uv run generate_register_words.py --output-frequency-ghz 1.6 --reference-frequency-mhz 26 --output-power-dbm 2
 ```
 
 These are the resulting words in MSB-first order:

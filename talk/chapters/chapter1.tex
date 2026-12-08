@@ -2,27 +2,33 @@
 
 \begin{frame}{Einleitung \& Zielsetzung}
 
-% \begin{block}{Ziel}
-%     \begin{itemize}
-%         \item Beliebige Signale erzeugen und ausgeben.
-%         \item  Bewertung im Zeitbereich (Oszilloskop) und Frequenzbereich (FFT).
-%     \end{itemize}
-% \end{block}
+\begin{block}{Ziel}
+    \begin{itemize}
+        \item SDR Frequenz \qty{850}{\mega\hertz} konvertieren auf \qty{2.45}{\giga\hertz} Ausgang 
+        \item Bandbreite \qty{100}{\mega\hertz}.
+        \item Als SDR wird der RFSoC verwendet.
+    \end{itemize}
+\end{block}
     
-
-% \begin{block}{Hardware}
-%     \begin{itemize}
-%         \item FM4 S6E2CCA-Mikrocontroller
-%         \item 12-Bit Digital-Analog-Wandler (DAC)
-%     \end{itemize}
-% \end{block}
+\begin{block}{Anforderungen}
+    \begin{multicols}{2}
+        \begin{itemize}
+            \item 4-lagige Leiterplatte von Aisler
+            \item Einstellbare Ausgangsleistung
+            \item Ohne externes Gerät nutzbar
+            \item SNR \(\geq \qty{80}{\decibel}\)
+            \item Unerwünschte Frequenzen unterdrücken
+            \item \qty{500}{\euro} Budget
+            \item Als Git-Repository auf HKA-Instanz
+        \end{itemize}
+    \end{multicols}
+\end{block}
 
 % \vfill
-% Untersuchung von 3 Parametern:
-% \begin{description}[Berechnungsart:] % Sorgt für bündige Ausrichtung
-%     \item[Berechnungsart] Echtzeitberechnung vs. Lookup-Tabelle
-%     \item[Abtastfrequenz] \qty{8}{\kilo\hertz} vs. \qty{48}{\kilo\hertz}
-%     \item[Signalart] Sinus-, Impuls- und Rechtecksignale
-% \end{description} 
+RFSoC Arbeitsbereich \autocite{RFSoC}:
+\begin{description} 
+    \item[Digital-Analog-Wandler] \qtyrange{-18.5}{6.6}{\dBm}
+    \item[Analog-Digital-Wandler] \alert{max. \qty{14.}{\dBm}}
+\end{description} 
 
 \end{frame}

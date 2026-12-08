@@ -329,9 +329,9 @@ def main(
         "--mod",
         help="Fractional modulus denominator (MOD).",
     ),
-    rf_output_power_dbm: float = typer.Option(
+    output_power_dbm: float = typer.Option(
         2.0,
-        "--rf-output-power-dbm",
+        "--output-power-dbm",
         "--power-dbm",
         help="RF output power setting.",
     ),
@@ -359,7 +359,7 @@ def main(
         integer_value,
         fractional_value,
         modulus_value,
-        rf_output_power_dbm,
+        output_power_dbm,
         phase_detector_polarity,
         charge_pump_current_ma,
     )
@@ -376,7 +376,7 @@ def main(
     param_table.add_row("Integer (INT)", str(integer_value))
     param_table.add_row("Fractional (FRAC)", str(fractional_value))
     param_table.add_row("Modulus (MOD)", str(modulus_value))
-    param_table.add_row("RF Output Power", f"{rf_output_power_dbm} dBm")
+    param_table.add_row("RF Output Power", f"{output_power_dbm} dBm")
     param_table.add_row("Phase Detector Polarity", phase_detector_polarity.value)
     param_table.add_row("Charge Pump Current", f"{charge_pump_current_ma} mA")
     console.print(param_table)
@@ -391,7 +391,7 @@ def main(
         integer_value,
         fractional_value,
         modulus_value,
-        rf_output_power_dbm,
+        output_power_dbm,
         phase_detector_polarity,
         charge_pump_current_ma,
     )
