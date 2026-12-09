@@ -2,20 +2,6 @@
 \label{sec:ergebnisse}
 
 %___________________________________________________________________
-% \begin{frame}{IO und Power}
-%     \begin{itemize}
-%         \item Mit den Eingängen kann die Platine gesteuert werden
-%         \item Die Ausgänge zeigen korrekte Signal
-%         \item SPI-Schnittstelle funktioniert
-%         \item Die Versorgungsspannung ist stabil, Linearregler arbeitet wie erwartet.
-%     \end{itemize}
-
-%     \begin{itemize}
-%         \item Maximal 1 A Stromaufnahme, ICs bleiben im erlaubten Arbeitsbereich
-%     \end{itemize}
-% \end{frame}
-
-%___________________________________________________________________
 \begin{frame}{Leistungspegel}%
     Frequenzverhalten ist korrekt, Leistungspegel entsprechen jedoch nicht den Erwartungen.
 
@@ -31,18 +17,21 @@
 
 
 %___________________________________________________________________
-\begin{frame}{Oszillator}%
-    \centering%
-    \includegraphics[width = \columnwidth]{../measurements/images/pll spectrum}%
-    \captionof{figure}{Gemessenes Spektrum der Oszillatorstufe. \text{PLL Lock Detected} ist aktiv.}
-\end{frame}
-
-
-%___________________________________________________________________
-\begin{frame}{Receiver}%
-    \centering%
-    \includegraphics[width = \columnwidth]{../measurements/images/receiver debug}%
-    \captionof{figure}{Spektrum am Debugpin des Receivers. Eingangsleistung \qty{-12}{\dBm}.}
+\begin{frame}[fragile]{Oszillator \& Receiver}
+    \begin{columns}[T, totalwidth=\textwidth]
+        \centering
+        \begin{column}{0.5\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{../measurements/images/pll spectrum} 
+            \captionof{figure}{Gemessenes Spektrum der Oszillatorstufe. \textit{PLL Lock Detected} ist aktiv.}
+        \end{column}
+        \hfill
+        \begin{column}{0.5\textwidth}
+            \centering%
+            \includegraphics[width = \columnwidth]{../measurements/images/receiver debug}%
+            \captionof{figure}{Spektrum am Debugpin des Receivers. Eingangsleistung \qty{-12}{\dBm}.}
+        \end{column}
+    \end{columns}
 \end{frame}
 
 

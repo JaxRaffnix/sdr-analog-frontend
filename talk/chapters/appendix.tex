@@ -33,3 +33,54 @@
             f_{\text{PFD}} &= f_{\text{ref}} \cdot \frac{1 + D}{R \cdot (1 + T)}.
         \end{align*}
 \end{frame}
+
+
+%___________________________________________________________________
+\begin{frame}{Rauschen}
+
+    \begin{block}{Referenzrauschen bei Raumtemperatur}
+        \(P_{\mathrm{ref}} = \qty{-174}{\dBm\per\hertz}\)
+    \end{block}
+
+    \begin{block}{Rauschleistung}
+        \(P_n = P_{\mathrm{ref}} + 10 \cdot \log_{10}(B)\)
+        mit \(B = \qty{100}{\mega\hertz}\).
+    \end{block}
+
+    \begin{block}{SNR}
+        \(\mathrm{SNR} = P_{\mathrm{in}} - P_n\)
+
+        Am ADC: \(\mathrm{SNR} \approx 6{,}02N + 1{,}76\ \si{\deci\bel}\) \autocite{snr}.
+    \end{block}
+
+    \begin{block}{Ausgangsrauschleistung}
+        \begin{align*}
+            P_{n, out} = G \cdot P_{n, in} + G(F-1) \cdot P_{ref}
+        \end{align*}
+
+        Mit der linearen Rauschzahl \(F\) und Gain \(G\).
+    \end{block}
+
+\end{frame}
+
+
+%___________________________________________________________________    
+\begin{frame}{DAC und ADC}  
+    \begin{block}{Digital-Analog-Wandler}
+        Hüllkurve:
+        \begin{align*}
+            H_{\mathrm{sinc}}(f) &= \frac{\sin\!\left(\pi\frac{f}{f_s}\right)}{\pi\frac{f}{f_s}} \\
+            \Delta P_{\mathrm{DAC}}(f) &= 20\log_{10}\!\left(\left|H_{\mathrm{sinc}}(f)\right|\right)
+        \end{align*}
+
+        Spektralbilder: \(f_{\mathrm{img}} = f_s \pm f\)
+    \end{block}
+
+    \begin{block}{Analog-Digital-Wandler}
+        Eingangsfrequenz muss unterhalb der Nyquist-Frequenz liegen, andernfalls kommt es zu Aliasing:
+        \begin{align*}
+            f_N = \frac{f_s}{2}
+        \end{align*}
+    \end{block}
+    
+\end{frame}
