@@ -35,17 +35,35 @@
 ]{unicode-math}
 
 \@ifclassloaded{beamer}{
-    % \setmathfont[    % load font in math mode, macro provided by unicode math
-    %     Scale=MatchLowercase, % scale font to serif lowercase letter
-    %     % BoldFont=*  % use the same font for bold math
-    % ]{FiraMath-Regular.otf}   % must point to .otf file
+    \usefonttheme{professionalfonts}
 
     \usetheme[
         block=fill,
     ]{metropolis}     % beamer style
 
+    % \setsansfont[BoldFont={Fira Sans SemiBold}]{Fira Sans Book}
+    % \setsansfont{}
+    % \setmonofont{}
+
+
+    \IfFontExistsTF{Fira Sans}{%
+        \setmainfont{Fira Sans}
+        \setmonofont[Scale=MatchLowercase]{Fira Code}%
+        % \setsansfont[Scale=MatchLowercase]{Libertinus Sans}        
+
+        % \setmathfont[    % load font in math mode, macro provided by unicode math
+        %     Scale=MatchLowercase, % scale font to serif lowercase letter
+        %     BoldFont=*,  % use the same font for bold math
+        %     FakeBold=0.1,
+        % ]{FiraMath-Regular.otf}   % must point to .otf file
+
+        \setmathrm{Fira Sans Light}
+    }{
+        \PackageWarning{preamble}{falling back to default fonts. Consider adding 'Fira Code'. 'Fira Sans' and 'Fira Math' to your system fonts (e.g. https://github.com/mozilla/Fira).}
+    }
+
 }{
-    \usepackage{amsmath}
+    \usepackage{amsmath, amsthm, enumerate}
 
     \IfFontExistsTF{Libertinus Serif}{%
         \setmainfont{Libertinus Serif}
@@ -110,7 +128,6 @@
 
 \usepackage[
     detect-all,
-    locale=DE,
     locale=DE,
     mode=match,
     % per-mode-fraction,
@@ -282,9 +299,11 @@
 %___________________________________________________________________
 % Hyperlinks
 
-\usepackage[open]{bookmark}         % fixes bookmarks in pdf when using hyperref
 \usepackage{xurl}                                 % better url line breaks, must be loaded before hyperref
-\@ifclassloaded{beamer}{}{\usepackage{hyperref}}
+\@ifclassloaded{beamer}{}{
+    \usepackage[open]{bookmark}         % fixes bookmarks in pdf when using hyperref
+    \usepackage{hyperref}
+}
 
 \hypersetup{    % Keep link colors visually calm.
     bookmarksnumbered=true,

@@ -4,9 +4,10 @@
 % beamer uses 'frame' environment for slides. There are 2 relevant optional arguments:
 %   - 'fragile' allows verbatim text (e.g. code) in the frame
 %   - 'allowframebreaks' allows the frame to break across multiple slides 
+%   - Commands like \includepdf only work outside frames as they produce pages “by themselves.”
 
 
-\RequirePackage{xurl}  % better url line breaks, % must be loaded before hyperref
+% \RequirePackage{xurl}  % better url line breaks, % must be loaded before hyperref
 
 \documentclass[
     10pt, 
@@ -38,12 +39,14 @@
 
 \title{SDR Analog Frontend für Breitbandsignale}
 
-
-% \subtitle{\qty{2.5}{\giga\hertz}}^1
+\subtitle{Projektarbeit EITB}
 
 \date{\today}
 
-\author{Jan Hoegen}
+\author[Jan Hoegen]{
+    Jan Hoegen \\ \textsf{hoja1028@h-ka.de}
+    % {\href{mailto:hoja1028@h-ka.de}{hoja1028@h-ka.de}
+}
 
 \institute{
     Hochschule Karlsruhe\\
