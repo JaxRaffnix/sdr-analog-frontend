@@ -2,18 +2,18 @@
 \label{sec:ergebnisse}
 
 %___________________________________________________________________
-\begin{frame}{IO und Power}
-    \begin{itemize}
-        \item Mit den Eingängen kann die Platine gesteuert werden
-        \item Die Ausgänge zeigen korrekte Signal
-        \item SPI-Schnittstelle funktioniert
-        \item Die Versorgungsspannung ist stabil, Linearregler arbeitet wie erwartet.
-    \end{itemize}
+% \begin{frame}{IO und Power}
+%     \begin{itemize}
+%         \item Mit den Eingängen kann die Platine gesteuert werden
+%         \item Die Ausgänge zeigen korrekte Signal
+%         \item SPI-Schnittstelle funktioniert
+%         \item Die Versorgungsspannung ist stabil, Linearregler arbeitet wie erwartet.
+%     \end{itemize}
 
-    \begin{itemize}
-        \item Maximal 1 A Stromaufnahme, ICs bleiben im erlaubten Arbeitsbereich
-    \end{itemize}
-\end{frame}
+%     \begin{itemize}
+%         \item Maximal 1 A Stromaufnahme, ICs bleiben im erlaubten Arbeitsbereich
+%     \end{itemize}
+% \end{frame}
 
 %___________________________________________________________________
 \begin{frame}{Leistungspegel}%
@@ -25,13 +25,8 @@
         \item Fehlende Kalibrierung der Messgeräte
         \item Prozessschwankungen beim PCB-Hersteller
         \item Ungeignetes Substrat für Hochfrequenzanwendungen
-        \item Hersteller gibt \(w=\qty{295}{\micro\meter}\) für Microstrips an, doch
+        \item Hersteller gibt \(w=\qty{295}{\micro\meter}\) für Microstrips an, doch KiCad Tool berechnet \(w=\qty{235,843}{\micro\meter}\) für \(Z_0 = \qty{50}{\ohm}\)
     \end{enumerate}
-    \begin{align}
-            w &= d \cdot \frac{8e^A}{e^{2A} - 2} = \\
-            A &= \frac{Z_0}{60} \sqrt{\frac{\epsilon_r + 1}{2}} + \frac{\epsilon_r - 1}{\epsilon_r + 1} \left(0.23 + \frac{0.11}{\epsilon_r}\right) = 
-    \end{align}
-    mit \(\epsilon_r = 4.3\), \(d = \qty{35}{\micro\meter}\), \(Z_0 = \qty{50}{\ohm}\)
 \end{frame}
 
 

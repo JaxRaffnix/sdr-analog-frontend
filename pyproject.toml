@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
     "jinja2>=3.1.6",
+    "latexminted>=0.7.1",
     "marimo>=0.26.1",
     "matplotlib>=3.11.2",
     "numpy>=2.5.5",

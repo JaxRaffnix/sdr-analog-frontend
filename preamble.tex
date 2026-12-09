@@ -28,14 +28,24 @@
 
 \usepackage{amssymb, mathtools, amsfonts} % must be loaded before unicode-math
 
-\@ifclassloaded{beamer}{}{
-    \usepackage{amsmath}
+\usepackage[
+    warnings-off = mathtools-colon,
+    warnings-off = mathtools-overbracket,
+    mathrm=sym
+]{unicode-math}
 
-    % unicode-math clashes with beamer, because it resets the math font from fira sans
-    \usepackage[
-        warnings-off = mathtools-colon,
-        warnings-off = mathtools-overbracket,
-    ]{unicode-math}
+\@ifclassloaded{beamer}{
+    % \setmathfont[    % load font in math mode, macro provided by unicode math
+    %     Scale=MatchLowercase, % scale font to serif lowercase letter
+    %     % BoldFont=*  % use the same font for bold math
+    % ]{FiraMath-Regular.otf}   % must point to .otf file
+
+    \usetheme[
+        block=fill,
+    ]{metropolis}     % beamer style
+
+}{
+    \usepackage{amsmath}
 
     \IfFontExistsTF{Libertinus Serif}{%
         \setmainfont{Libertinus Serif}
@@ -174,6 +184,7 @@
     keepaspectratio,
     height=\imagemaxheight,
     width=\imagewidthfactor\columnwidth,
+    inkscapeversion=1.4
 ]{svg}
 
 \usepackage{graphicx}

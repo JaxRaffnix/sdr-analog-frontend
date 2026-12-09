@@ -2,27 +2,50 @@
 \label{sec:inbetriebnahme}
 
 %___________________________________________________________________
-\begin{frame}{Inbetriebnahme}
+\begin{frame}[fragile]{SPI Master Programmierung}
+    \begin{columns}[T, totalwidth=\textwidth]
+        \centering
+        \begin{column}{0.5\textwidth}
+            \begin{minted}{bash}
+                uv run generate_register_words.py --output-frequency-ghz 1.6 --reference-frequency-mhz 26 --output-power-dbm 2
+            \end{minted}
 
-    \includegraphics[width=\columnwidth]{../measurements/images/messaufbau}
-
-    mit SPI-Interface, Dev board und Word register
-
-    ggf. live demo word generator
-    
+            SPI-Programm wird auf FRDM-MXN236 \cite{mcxn} geflasht.
+        \end{column}
+        \hfill
+        \begin{column}{0.5\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{media/register_values} 
+            \captionof{figure}{Registerwerte, MSB first.}
+        \end{column}
+    \end{columns}
 \end{frame}
 
-\begin{frame}[fragile]{Live Simulation}
-    \begin{minted}{bash}
-        uv run generate_register_words.py --output-frequency-ghz 1.6 --reference-frequency-mhz 26 --output-power-dbm 2
-    \end{minted}
-    \begin{center}
-        \hyperlink{sec:ergebnisse}{\beamerskipbutton{Skip Backup Slides}}
-    \end{center}
-\end{frame}
 
-\begin{frame}{Terminal Output}%
-    \centering%
-    \includegraphics[width = \columnwidth]{media/register_values}%
-    \captionof{figure}{Terminaloutput des Skripts.}
+%___________________________________________________________________
+\begin{frame}[fragile]{Inbetriebnahme}
+    \begin{columns}[T, totalwidth=\textwidth]
+        \centering
+        \begin{column}{0.45\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{../measurements/images/messaufbau} 
+            \captionof{figure}{Fertige Platine.}
+        \end{column}
+        \hfill
+        \begin{column}{0.5\textwidth}
+            Probleme wurden identifiziert und behoben:
+            \begin{itemize}
+                \item Falscher Footprint im Layout
+                \item Falsch gekaufte SMD-Bauteile
+                \item Nicht gelieferte Komponenten
+                \item Lieferrückstand Bandpass SYBP-92+
+                \item Last-IC \(\rightarrow\) \textit{Power Enable } \(\rightarrow\) Treiber \(\rightarrow\) \qty{3.3}{\volt} \(\rightarrow\) LDO \(\rightarrow\) Last-IC
+            \end{itemize}
+
+            \onslide<2->
+            \begin{alertblock}{Live Demo}
+                PLL konfigurieren, Status-LEDs anzeigen
+            \end{alertblock}
+        \end{column}
+    \end{columns}
 \end{frame}

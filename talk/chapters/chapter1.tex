@@ -4,15 +4,14 @@
 
 \begin{block}{Ziel}
     \begin{itemize}
-        \item SDR Frequenz \qty{850}{\mega\hertz} konvertieren auf \qty{2.45}{\giga\hertz} Ausgang 
+        \item SDR Frequenz \qty{850}{\mega\hertz} konvertieren auf \qty{2.45}{\giga\hertz} Ausgangssignal.
         \item Bandbreite \qty{100}{\mega\hertz}.
-        \item Als SDR wird der RFSoC verwendet.
     \end{itemize}
 \end{block}
     
-\begin{block}{Anforderungen}
-    \begin{multicols}{2}
-        \begin{itemize}
+\begin{block}{Anforderungen}%
+    \begin{multicols}{2}%
+        \begin{itemize}%
             \item 4-lagige Leiterplatte von Aisler
             \item Einstellbare Ausgangsleistung
             \item Ohne externes Gerät nutzbar
@@ -24,11 +23,10 @@
     \end{multicols}
 \end{block}
 
-% \vfill
 RFSoC Arbeitsbereich \autocite{RFSoC}:
 \begin{description} 
-    \item[Digital-Analog-Wandler] \qtyrange{-18.5}{6.6}{\dBm}
-    \item[Analog-Digital-Wandler] \alert{max. \qty{14.}{\dBm}}
+    \item[Digital-Analog-Wandler Ausgang:] \qtyrange{-18.5}{6.6}{\dBm}
+    \item[Analog-Digital-Wandler Eingang:] \alert{max. \qty{14.}{\dBm}}
 \end{description} 
 
 \end{frame}

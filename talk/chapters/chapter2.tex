@@ -9,58 +9,138 @@
 
 
 %___________________________________________________________________
-\begin{frame}{Mischer}
-    Hochkonvertierer: \(f_{\text{RF}} = f_{\text{LO}} \pm f_{\text{IF}}\)
+\begin{frame}{Mischerstufe}
+    \begin{columns}[T, totalwidth=\textwidth]
+        \centering
+        \begin{column}{0.5\textwidth}
 
-    Runterkonvertierer: \(f_{\text{IF}} = \left| f_{\text{RF}} - f_{\text{LO}} \right|\) 
+            \begin{block}{Hochkonverter}
+                \(f_{\mathrm{RF}} = f_{\mathrm{LO}} \pm f_{\mathrm{IF}}\)
+            \end{block}
 
-    Oszillator: \(f_{\text{LO}} = \qty{1.6}{\giga\hertz}\)
+            \begin{block}{Runterkonverter}
+                \(f_{\mathrm{IF}} = \left| f_{\mathrm{RF}} - f_{\mathrm{LO}} \right|\) 
+            \end{block}
+
+            \begin{block}{Oszillator}
+                \begin{align*}
+                f_{\mathrm{LO}} &= f_{\mathrm{RF}} - f_{\mathrm{IF}} \\
+                                &= \qty{2.45}{\giga\hertz} - \qty{0.85}{\giga\hertz} \\
+                                &= \qty{1.60}{\giga\hertz}
+            \end{align*}
+            \end{block}
+        \end{column}
+        \hfill
+        \begin{column}{0.45\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{media/mischer} 
+            \captionof{figure}{Spectrum eines idealen Mischers.}
+            \imagesource{\autocite{df9ie}}
+        \end{column}
+    \end{columns}
 \end{frame}
 
+
+%___________________________________________________________________
 \begin{frame}{Leistungsanpassung}
-    Verstärker: \(P_{\text{out,dBm}}(f) = P_{\text{in,dBm}}(f) + G_{\text{dB}}(f)\)
+    \begin{block}{Verstärker}
+        \(P_{\mathrm{out,dBm}}(f) = P_{\mathrm{in,dBm}}(f) + G_{\mathrm{dB}}(f)\)
+    \end{block}
+    
+    \begin{block}{Filter}
+        \(P_{\mathrm{out,dBm}}(f) = P_{\mathrm{in,dBm}}(f) - A_{\mathrm{dB}}(f)\)
+    \end{block}
 
-    Filter: \(P_{\mathrm{out,dBm}}(f) = P_{\mathrm{in,dBm}}(f) - A_{\text{dB}}(f)\)
-
-    IM3:
-    \begin{align}
-        f_{\mathrm{IM3},1} &= \left|2f_1-f_2\right|, &
-        P_{\mathrm{IM3},1} &= 2P_1+P_2-2\,\text{OIP3}, \\
-        f_{\mathrm{IM3},2} &= \left|2f_2-f_1\right|, &
-        P_{\mathrm{IM3},2} &= 2P_2+P_1-2\,\text{OIP3}.
-    \end{align}
+    \begin{block}{IM3}
+        Intermodulation dritter Ordnung durch nichtlineares Verhalten:
+        \begin{align*}
+            f_{\mathrm{IM3},1} &= \left|2f_1-f_2\right|, &
+            P_{\mathrm{IM3},1} &= 2P_1+P_2-2\,\mathrm{OIP3}, \\
+            f_{\mathrm{IM3},2} &= \left|2f_2-f_1\right|, &
+            P_{\mathrm{IM3},2} &= 2P_2+P_1-2\,\mathrm{OIP3}.
+        \end{align*}
+        OIP3 ist der Schnittpunkt dritter Ordnung.    
+    \end{block}
 \end{frame}
 
+
+%___________________________________________________________________
 \begin{frame}{DAC und ADC}
-    DAC: \(H_{\mathrm{sinc}}(f) = \frac{\sin\!\left(\pi\frac{f}{f_s}\right)}{\pi\frac{f}{f_s}}.\)
+    
+    \begin{block}{Digital-Analog-Wandler}
+        Hüllkurve:
+        \begin{align*}
+            H_{\mathrm{sinc}}(f) &= \frac{\sin\!\left(\pi\frac{f}{f_s}\right)}{\pi\frac{f}{f_s}} \\
+            \Delta P_{\mathrm{DAC}}(f) &= 20\log_{10}\!\left(\left|H_{\mathrm{sinc}}(f)\right|\right)
+        \end{align*}
 
-    ADC: \(f_N = \frac{f_s}{2}\) 
-\end{frame}
+        Spektralbilder: \(f_{\mathrm{img}} = f_s \pm f\)
+    \end{block}
 
-\begin{frame}{PLL}
-    \begin{align}
-        f_{\mathrm{spur}} &= f_0 \pm n f_{\mathrm{PFD}}, &
-        P_{\mathrm{spur}} &= P_0 - L_{\mathrm{spur}}, \qquad n \in \mathbb{N}.
-    \end{align}
+    \begin{block}{Analog-Digital-Wandler}
+        Eingangsfrequenz muss unterhalb der Nyquist-Frequenz liegen:
+        \begin{align*}
+            f_N = \frac{f_s}{2}
+        \end{align*}
+    \end{block}
     
 \end{frame}
+
+
+%___________________________________________________________________
+\begin{frame}{Phasenregelschleife}
+    \begin{columns}[T, totalwidth=\textwidth]
+        \centering
+        \begin{column}{0.7\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{media/pll} 
+            \captionof{figure}{Blockschaltbild einer PLL. Oben im Laplacebereich, unten im Frequenzbereich.}
+            \imagesource{\autocite{pll-fundamentals}}
+        \end{column}
+        \hfill
+        \begin{column}{0.3\textwidth}
+            \begin{block}{Harmonische}
+                \begin{align*}
+                    f_h &= h f_0, \\
+                    P_h &= P_0 - L_h, \\
+                    h & = 2,3,\ldots
+                \end{align*}
+            \end{block}
+            
+            \begin{block}{Referenzspuren}
+                \(f_{\mathrm{spur}} = f_0 \pm n f_{\mathrm{PFD}},\) 
+                
+                \(n \in \mathbb{N}\)
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
 
 %___________________________________________________________________
 \begin{frame}{Rauschen}
 
-    ADC: \(\mathrm{SNR}_{\mathrm{quant}} \approx 6{,}02N + 1{,}76\ \si{\deci\bel}.\)
+    \begin{block}{Referenzrauschen bei Raumtemperatur}
+        \(P_{\mathrm{ref}} = \qty{-174}{\dBm\per\hertz}\)
+    \end{block}
 
-    Referenzrauschen: \(P_{\text{ref}} = \qty{-174}{\dBm\per\hertz}\)
+    \begin{block}{Rauschleistung}
+        \(P_n = P_{\mathrm{ref}} + 10 \cdot \log_{10}(B)\)
+        mit \(B = \qty{100}{\mega\hertz}\).
+    \end{block}
 
-    \(P_n = P_{\text{ref}} + 10 \cdot \log_{10}(B)\)
+    \begin{block}{SNR}
+        \(\mathrm{SNR} = P_{\mathrm{in}} - P_n\)
 
-    \(\text{SNR} = P_{\text{in}} - P_n\)
+        Am ADC: \(\mathrm{SNR} \approx 6{,}02N + 1{,}76\ \si{\deci\bel}\).
+    \end{block}
 
-    \begin{align}
-        P_{n, out} = G \cdot P_{n, in} + G(F-1) \cdot P_{ref}.
-    \end{align}
+    \begin{block}{Ausgangsrauschleistung}
+        \begin{align*}
+            P_{n, out} = G \cdot P_{n, in} + G(F-1) \cdot P_{ref}
+        \end{align*}
 
-    Dabei sind \(F\) und \(G\) die linearen Größen der Rauschzahl und des Gains
-
+        Mit der linearen Rauschzahl \(F\) und Gain \(G\).
+    \end{block}
 
 \end{frame}
