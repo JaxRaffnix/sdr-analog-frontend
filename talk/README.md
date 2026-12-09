@@ -1,3 +1,3 @@
 ```bash
-uv run marimo run .\simulation\power.py --no-browser
+uv run marimo run .\simulation\power.py --headless --sandbox uv
 ```

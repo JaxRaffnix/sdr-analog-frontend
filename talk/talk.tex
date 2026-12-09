@@ -22,6 +22,17 @@
 \graphicspath{{media/}}  
 
 
+\AtBeginSection[]{
+    \begin{frame}
+        \ifnum\value{section}=5
+            \hypertarget{sec:inbetriebnahme}{}
+        \fi
+
+        \sectionpage
+    \end{frame}
+}
+
+
 %___________________________________________________________________
 % Title Page
 

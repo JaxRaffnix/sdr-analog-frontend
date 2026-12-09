@@ -7,7 +7,7 @@
         \begin{column}{0.6\textwidth}
             \centering
             \includegraphics[width=\linewidth]{../design/block diagram} 
-            \captionof{figure}{Blockdiagram des Systems.}
+            \captionof{figure}{Blockdiagramm des Systems.}
         \end{column}
         \hfill
         \begin{column}{0.4\textwidth}
@@ -35,11 +35,11 @@
         \centering
         \begin{column}{0.5\textwidth}
 
-            \begin{block}{Hochkonverter}
+            \begin{block}{Aufwärtsmischer}
                 \(f_{\mathrm{RF}} = f_{\mathrm{LO}} \pm f_{\mathrm{IF}}\)
             \end{block}
 
-            \begin{block}{Runterkonverter}
+            \begin{block}{Abwärtsmischer}
                 \(f_{\mathrm{IF}} = \left| f_{\mathrm{RF}} - f_{\mathrm{LO}} \right|\) 
             \end{block}
 
@@ -55,7 +55,7 @@
         \begin{column}{0.45\textwidth}
             \centering
             \includegraphics[width=\linewidth]{media/mischer} 
-            \captionof{figure}{Spectrum eines idealen Mischers.}
+            \captionof{figure}{Spektrum eines idealen Mischers.}
             \imagesource{\autocite{df9ie}}
         \end{column}
     \end{columns}
@@ -99,7 +99,7 @@
     \end{block}
 
     \begin{block}{Analog-Digital-Wandler}
-        Eingangsfrequenz muss unterhalb der Nyquist-Frequenz liegen:
+        Eingangsfrequenz muss unterhalb der Nyquist-Frequenz liegen, andernfalls kommt es zu Aliasing:
         \begin{align*}
             f_N = \frac{f_s}{2}
         \end{align*}
@@ -153,7 +153,7 @@
     \begin{block}{SNR}
         \(\mathrm{SNR} = P_{\mathrm{in}} - P_n\)
 
-        Am ADC: \(\mathrm{SNR} \approx 6{,}02N + 1{,}76\ \si{\deci\bel}\).
+        Am ADC: \(\mathrm{SNR} \approx 6{,}02N + 1{,}76\ \si{\deci\bel}\) \autocite{snr}.
     \end{block}
 
     \begin{block}{Ausgangsrauschleistung}

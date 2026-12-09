@@ -1,6 +1,7 @@
 \section{Inbetriebnahme}
 \label{sec:inbetriebnahme}
 
+
 %___________________________________________________________________
 \begin{frame}[fragile]{SPI Master Programmierung}
     \begin{columns}[T, totalwidth=\textwidth]
@@ -20,7 +21,7 @@
             
             
             \begin{block}{PLL konfigurieren}
-                SPI Interface, Firmwäre prüft \textit{MUXOUT} und \textit{PLL Lock Detected}.
+                SPI-Interface, Firmware prüft \textit{MUXOUT} und \textit{PLL Lock Detected}.
 
                 ADF4351 \autocite{ADF4351} hat nur flüchtigen Speicher, Register müssen bei jedem Start neu beschrieben werden.
             \end{block}
@@ -36,7 +37,7 @@
 
 
 %___________________________________________________________________
-\begin{frame}[fragile]{Inbetriebnahme}
+\begin{frame}[fragile]{Aufbau}
     \begin{columns}[T, totalwidth=\textwidth]
         \centering
         \begin{column}{0.45\textwidth}
@@ -51,12 +52,12 @@
                 \item Falscher Footprint im Layout
                 \item Falsch gekaufte SMD-Bauteile
                 \item Nicht gelieferte Komponenten
-                \item \alert{Lieferrückstand Bandpass SYBP-92+}
+                \item \alert{Lieferverzug Bandpass SYBP-92+}
                 \item Last-IC \(\rightarrow\) \textit{Power Enable } \(\rightarrow\) Treiber \(\rightarrow\) \qty{3.3}{\volt} \(\rightarrow\) LDO \(\rightarrow\) Last-IC
             \end{itemize}
 
             \onslide<2->
-            \begin{block}{Live Demo}
+            \begin{block}{Live-Demo}
                 PLL konfigurieren, Status-LEDs anzeigen
             \end{block}
         \end{column}

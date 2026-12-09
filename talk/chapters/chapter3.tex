@@ -1,15 +1,26 @@
 \section{PCB Design}
 
 %___________________________________________________________________
-\begin{frame}{Lastmanagement}
-    \centering%
-    \includegraphics[width = \columnwidth]{media/schematic power}%
-    \captionof{figure}{Schaltplan der PCB.}
+\begin{frame}{Schaltplan}
+    \begin{columns}[T, totalwidth=\textwidth]
+        \centering
+        \begin{column}{0.5\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{media/schematic pll} 
+            \captionof{figure}{Schaltplan der PLL.}
+        \end{column}
+        \hfill
+        \begin{column}{0.5\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{media/schematic power} 
+            \captionof{figure}{Schaltplan der Stromversorgung.}
+        \end{column}
+    \end{columns}
 \end{frame}
 
 
 %___________________________________________________________________
-\begin{frame}{digitale Ein- und Ausgänge}
+\begin{frame}{Digitale Ein- und Ausgänge}
     \centering%
     \includegraphics[width = \columnwidth]{media/schematic io}%
     \captionof{figure}{Schaltplan der PCB.}
@@ -20,5 +31,5 @@
 \begin{frame}{Layout}%
     \centering%
     \includegraphics[width = \columnwidth]{../pcb/documents/3d render}%
-    \captionof{figure}{3d-Render der PCB.}
+    \captionof{figure}{3D-Render der PCB. Das SDR wird oben angeschlossen, die Antennen unten.}
 \end{frame}
