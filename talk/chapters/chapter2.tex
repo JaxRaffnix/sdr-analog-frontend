@@ -1,10 +1,31 @@
 \section{Systemdesign}
 
 %___________________________________________________________________
-\begin{frame}{Konzept}%
-    \centering%
-    \includegraphics[width = \columnwidth]{../design/block diagram}%
-    \captionof{figure}{Blockdiagramm des Systems.}
+\begin{frame}{Konzept}
+    \begin{columns}[T, totalwidth=\textwidth]
+        \centering
+        \begin{column}{0.6\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{../design/block diagram} 
+            \captionof{figure}{Blockdiagram des Systems.}
+        \end{column}
+        \hfill
+        \begin{column}{0.4\textwidth}
+            Zusätzlich:
+            \begin{itemize}
+                \item Verpolungsschutz
+                \item TVS Dioden
+                \item Lastmanagement
+                \item Ferritperlen
+                \item LDO für \qty{3.3}{\volt}
+                \item digitale IO Pins
+                \item Treiber und Pegelwandler
+                \item Status-LEDs
+                \item SPI-Schnittstelle
+                \item HF-50-\(\Omega\)-SMA-Anschlüsse
+            \end{itemize}
+        \end{column}
+    \end{columns}
 \end{frame}
 
 

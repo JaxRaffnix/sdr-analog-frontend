@@ -19,7 +19,7 @@
 \begin{frame}{Leistungspegel}%
     Frequenzverhalten ist korrekt, Leistungspegel entsprechen jedoch nicht den Erwartungen.
 
-    Mögliche Ursachen
+    Mögliche Ursachen:
     \begin{enumerate}
         \item Ungenaue Verbindung an den SMT-Pins
         \item Fehlende Kalibrierung der Messgeräte
@@ -35,6 +35,25 @@
     \centering%
     \includegraphics[width = \columnwidth]{../measurements/images/pll spectrum}%
     \captionof{figure}{Gemessenes Spektrum der Oszillatorstufe.}
+\end{frame}
+
+
+\begin{frame}{Oszillator}
+    \begin{columns}[T, totalwidth=\textwidth]
+        \centering
+        \begin{column}{0.45\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{../measurements/images/pll spectrum} 
+            \captionof{figure}{Gemessenes Spektrum der Oszillatorstufe.}
+        \end{column}
+        \hfill
+        \begin{column}{0.5\textwidth}
+            \begin{itemize}
+                \item  \textit{PLL Lock Detected} ist aktiv. 
+                \item Am TXCO \qty{26}{\mega\hertz} und Oberwellen zu erkennen.
+            \end{itemize}
+        \end{column}
+    \end{columns}
 \end{frame}
 
 

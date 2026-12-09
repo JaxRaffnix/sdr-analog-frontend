@@ -5,18 +5,31 @@
 \begin{frame}[fragile]{SPI Master Programmierung}
     \begin{columns}[T, totalwidth=\textwidth]
         \centering
-        \begin{column}{0.5\textwidth}
-            \begin{minted}{bash}
-                uv run generate_register_words.py --output-frequency-ghz 1.6 --reference-frequency-mhz 26 --output-power-dbm 2
-            \end{minted}
+        \begin{column}{0.65\textwidth}
+            \begin{block}{Registerwerte berchnen}
+                \begin{minted}{bash}
+                    uv run generate_register_words.py --out 1.6 --ref 26 --power-dbm 2
+                \end{minted}
+            \end{block}
 
-            SPI-Programm wird auf FRDM-MXN236 \cite{mcxn} geflasht.
+            \begin{block}{Firmware erstellen}
+                \faSquareGithub\ \href{https://github.com/JaxRaffnix/lpspi-master}{github.com/JaxRaffnix/lpspi-master}
+
+                Für Development Board FRDM-MXN236 \cite{mcxn}.
+            \end{block}
+            
+            
+            \begin{block}{PLL konfigurieren}
+                SPI Interface, Firmwäre prüft \textit{MUXOUT} und \textit{PLL Lock Detected}.
+
+                ADF4351 \autocite{ADF4351} hat nur flüchtigen Speicher, Register müssen bei jedem Start neu beschrieben werden.
+            \end{block}
         \end{column}
         \hfill
-        \begin{column}{0.5\textwidth}
+        \begin{column}{0.35\textwidth}
             \centering
             \includegraphics[width=\linewidth]{media/register_values} 
-            \captionof{figure}{Registerwerte, MSB first.}
+            \captionof{figure}{Registerwerte.}
         \end{column}
     \end{columns}
 \end{frame}
@@ -38,14 +51,14 @@
                 \item Falscher Footprint im Layout
                 \item Falsch gekaufte SMD-Bauteile
                 \item Nicht gelieferte Komponenten
-                \item Lieferrückstand Bandpass SYBP-92+
+                \item \alert{Lieferrückstand Bandpass SYBP-92+}
                 \item Last-IC \(\rightarrow\) \textit{Power Enable } \(\rightarrow\) Treiber \(\rightarrow\) \qty{3.3}{\volt} \(\rightarrow\) LDO \(\rightarrow\) Last-IC
             \end{itemize}
 
             \onslide<2->
-            \begin{alertblock}{Live Demo}
+            \begin{block}{Live Demo}
                 PLL konfigurieren, Status-LEDs anzeigen
-            \end{alertblock}
+            \end{block}
         \end{column}
     \end{columns}
 \end{frame}
